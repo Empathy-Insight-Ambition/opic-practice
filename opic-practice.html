@@ -271,7 +271,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
             <p class="small">파일은 길이를 재고 다시 듣는 데만 써요. 받아쓰기는 클로바노트 같은 앱으로 텍스트를 만들어 아래에 붙여넣어 주세요. 시간 표시나 화자 표시는 자동으로 지워요.</p>
           </div>
           <div id="paneLive" class="block" style="border:0;padding:0" hidden>
-            <div class="row"><button id="recBtn">말하기 시작</button><span class="clock" id="clock">0:00</span></div>
+            <div class="row"><button id="recBtn">말하기 시작</button><button id="recStop" disabled>정지</button><button id="recReset" class="text danger" hidden>지우기</button><span class="clock" id="clock">0:00</span></div>
             <p class="partial" id="partial"></p>
             <p class="small" id="liveNote">영어로 받아써요. 음·어 같은 소리는 빠질 수 있어서 망설임 횟수가 실제보다 적게 나와요.</p>
           </div>
@@ -1131,10 +1131,10 @@ use("dictation").then(d => {
       if (state === "idle" && reason === "hidden" && EX.running) $("#exNote").textContent = "화면을 떠나서 받아쓰기가 멈췄어요. 다시 누르면 이어서 받아써요.";
       return;
     }
-    if (state === "listening") { t0 = performance.now(); clearInterval(tick); tick = setInterval(show, 250); btn.textContent = "멈추기"; }
+    if (state === "listening") { t0 = performance.now(); clearInterval(tick); tick = setInterval(show, 250); btn.disabled = true; btn.textContent = "말하는 중"; $("#recStop").disabled = false; }
     if (state === "idle") {
       if (t0) acc += (performance.now() - t0) / 1000; t0 = 0; clearInterval(tick); show();
-      liveSec = acc; btn.textContent = acc ? "이어서 말하기" : "말하기 시작"; refresh();
+      liveSec = acc; btn.disabled = false; btn.textContent = acc ? "이어서 말하기" : "말하기 시작"; $("#recStop").disabled = true; refresh();
       if (reason === "hidden") $("#liveNote").textContent = "화면을 떠나서 멈췄어요. 다시 누르면 이어서 받아써요.";
     }
   });
@@ -1148,6 +1148,23 @@ use("dictation").then(d => {
       else if (c === "dismissed") $("#liveNote").textContent = "허용 창이 닫혔어요. 다시 누르면 다시 물어봐요.";
       else if (c && c !== "stopped") $("#liveNote").textContent = "받아쓰기를 시작하지 못했어요 (" + c + ").";
     });
+  };
+  $("#recStop").onclick = () => { if (d.active()) d.stop().catch(() => {}); };
+  const reset = $("#recReset"); reset.hidden = false;
+  reset.onclick = () => {
+    if (!reset.dataset.armed) {
+      reset.dataset.armed = "1"; reset.textContent = "한 번 더 누르면 지우기";
+      setTimeout(() => { delete reset.dataset.armed; reset.textContent = "지우기"; }, 3000);
+      return;
+    }
+    delete reset.dataset.armed; reset.textContent = "지우기";
+    const clear = () => {
+      acc = 0; t0 = 0; clearInterval(tick); liveSec = null;
+      $("#transcript").value = ""; $("#partial").textContent = "";
+      durAuto = true; $("#dur").value = ""; $("#durSrc").textContent = "";
+      btn.textContent = "말하기 시작"; show(); refresh();
+    };
+    if (d.active()) d.stop().catch(() => {}).finally(clear); else clear();
   };
 });
 Promise.all([use("db"), use("user")]).then(async ([db, user]) => {
