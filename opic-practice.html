@@ -838,6 +838,7 @@ function refresh() {
   const pin = $("#pin");
   if (m.wpm) { pin.hidden = false; pin.style.left = Math.min(100, Math.max(0, (m.wpm - 60) / 120 * 100)) + "%"; } else pin.hidden = true;
   $("#go").disabled = !sample || m.words < 5;
+  if (sample) $("#goNote").textContent = m.words < 5 ? "받아쓰기 칸에 답변이 5단어 이상 있어야 눌려요." : "";
   return m;
 }
 $("#transcript").addEventListener("input", refresh);
@@ -1130,10 +1131,14 @@ use("dictation").then(d => {
   const btn = $("#recBtn");
   if (!d) { btn.disabled = true; if (!tabPicked) tab("file"); $("#liveNote").textContent = "이 화면에선 바로 말하기를 못 써요. 녹음 파일과 받아쓰기 붙여넣기는 그대로 쓸 수 있어요."; return; }
   dict = d;
-  let t0 = 0, acc = 0, tick = null;
+  let t0 = 0, acc = 0, tick = null, heard = false, quiet = null;
+  const NOTE = "영어로 받아써요. 음·어 같은 소리는 빠질 수 있어서 망설임 횟수가 실제보다 적게 나와요.";
+  const note = t => $("#liveNote").textContent = t;
+  const gotWords = () => { if (!heard && dictMode !== "exam") note(NOTE); heard = true; clearTimeout(quiet); };
   const show = () => $("#clock").textContent = fmt(acc + (t0 ? (performance.now() - t0) / 1000 : 0));
-  d.onPartial(({ text }) => { if (dictMode === "exam") $("#exPartial").textContent = text; else $("#partial").textContent = text; });
+  d.onPartial(({ text }) => { if (text.trim()) gotWords(); if (dictMode === "exam") $("#exPartial").textContent = text; else $("#partial").textContent = text; });
   d.onFinal(({ text }) => {
+    if (text.trim()) gotWords();
     if (dictMode === "exam") {
       const it = EX.items && EX.items[recIdx]; if (!it) return;
       it.transcript = (it.transcript.trim() ? it.transcript.trim() + " " : "") + text.trim();
@@ -1149,11 +1154,28 @@ use("dictation").then(d => {
       if (state === "idle" && reason === "hidden" && EX.running) $("#exNote").textContent = "화면을 떠나서 받아쓰기가 멈췄어요. 다시 누르면 이어서 받아써요.";
       return;
     }
-    if (state === "listening") { t0 = performance.now(); clearInterval(tick); tick = setInterval(show, 250); btn.disabled = true; btn.textContent = "말하는 중"; $("#recStop").disabled = false; }
+    if (state === "listening") {
+      t0 = performance.now(); clearInterval(tick); tick = setInterval(show, 250); btn.disabled = true; btn.textContent = "말하는 중"; $("#recStop").disabled = false;
+      heard = false; note("듣고 있어요. 말하면 아래에 글자가 바로 떠요.");
+      clearTimeout(quiet); quiet = setTimeout(() => { if (!heard) note("8초째 받아쓴 말이 없어요. 마이크가 연결돼 있는지, 브라우저에서 마이크가 허용돼 있는지 확인해 주세요."); }, 8000);
+    }
     if (state === "idle") {
+      clearTimeout(quiet);
       if (t0) acc += (performance.now() - t0) / 1000; t0 = 0; clearInterval(tick); show();
+      const left = $("#partial").textContent.trim();
+      if (left) { const ta = $("#transcript"); ta.value = (ta.value.trim() ? ta.value.trim() + " " : "") + left; $("#partial").textContent = ""; }
       liveSec = acc; btn.disabled = false; btn.textContent = acc ? "이어서 말하기" : "말하기 시작"; $("#recStop").disabled = true; refresh();
-      if (reason === "hidden") $("#liveNote").textContent = "화면을 떠나서 멈췄어요. 다시 누르면 이어서 받아써요.";
+      const why = {
+        hidden: "화면을 떠나서 멈췄어요. 다시 누르면 이어서 받아써요.",
+        upstream_error: "마이크나 받아쓰기 서비스에 문제가 생겨 멈췄어요. 다시 눌러 주세요.",
+        rate_limited: "다른 곳(Claude 채팅 등)에서 받아쓰기를 쓰고 있어요. 그쪽을 끄고 다시 눌러 주세요.",
+        unavailable: "이 계정에서는 받아쓰기를 쓸 수 없어요. 녹음 파일 탭을 써 주세요.",
+        not_granted: "마이크가 막혀 있어요. 브라우저 주소창의 마이크 권한을 허용한 뒤 다시 눌러 주세요.",
+        time_limit: "한 번에 60분까지만 받아써요. 다시 누르면 이어서 받아써요."
+      }[reason];
+      if (why) note(why);
+      else if (!heard && !$("#transcript").value.trim()) note("받아쓴 말이 하나도 없어요. 마이크 입력 장치와 권한을 확인한 뒤 지우기를 누르고 다시 해 주세요.");
+      else note(NOTE);
     }
   });
   btn.onclick = () => {
