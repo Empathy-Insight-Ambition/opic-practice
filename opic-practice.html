@@ -1224,7 +1224,7 @@ use("dictation").then(d => {
       rate_limited: "다른 곳(Claude 채팅 등)에서 받아쓰기를 쓰고 있어요. 그쪽을 끄고 다시 해 주세요.",
       unavailable: "이 계정에서는 받아쓰기를 쓸 수 없어요. 녹음 파일 탭을 써 주세요.",
       upstream_error: "마이크나 받아쓰기 서비스에 문제가 생겼어요. 잠시 뒤 다시 해 주세요."
-    }[reason] || "들린 말이 없어요. Claude 채팅의 마이크 받아쓰기는 되는지 확인해 보고, 채팅도 안 되면 Windows 소리 설정의 입력 장치를 확인해 주세요.") + ` (종료 이유: ${reason || "알 수 없음"})`;
+    }[reason] || "들린 말이 없어요. 브라우저가 다른 마이크를 잡고 있을 수 있어요. 크롬이면 주소창에 chrome://settings/content/microphone 을 넣고 맨 위에서 쓰는 마이크를 고른 뒤 새로고침해 주세요. Claude 데스크톱 앱에서 열어도 돼요.") + ` (종료 이유: ${reason || "알 수 없음"})`;
   };
   document.querySelectorAll(".mictest").forEach(box => {
     box.hidden = false;
