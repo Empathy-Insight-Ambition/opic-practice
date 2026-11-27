@@ -128,6 +128,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 .opts input{width:16px;height:16px;margin:4px 0 0;accent-color:var(--main);flex:none}
 .opts .lv{font-weight:600;width:16px;flex:none}
 .exam{display:flex;flex-direction:column;gap:24px;max-width:720px}
+.lhead{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .exhead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:16px}
 .exnum{font-size:var(--t5);font-weight:600;font-variant-numeric:tabular-nums}
 .exleft{font-variant-numeric:tabular-nums;color:var(--sub)}
@@ -316,9 +317,9 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
   <div id="view-history" hidden>
     <div class="two">
       <section>
-        <h2>모의고사</h2>
+        <div class="lhead"><h2>모의고사</h2><button id="clrMock" class="text danger" hidden>모두 지우기</button></div>
         <ul class="records" id="mockHist"></ul>
-        <h2 style="margin-top:48px">지난 피드백</h2>
+        <div class="lhead" style="margin-top:48px"><h2>지난 피드백</h2><button id="clrFb" class="text danger" hidden>모두 지우기</button></div>
         <p class="small" id="histNote" style="margin-top:4px">보기를 누르면 해당 화면에서 열려요. 삭제는 두 번 눌러야 지워져요.</p>
         <ul class="records" id="hist"></ul>
       </section>
@@ -330,7 +331,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
           <input id="newExp" type="text" placeholder="표현 직접 추가 (예: to be honest)" style="flex:1;min-width:0">
           <button id="addExp">추가</button>
         </div>
-        <h2 style="margin-top:48px">문장 확인</h2>
+        <div class="lhead" style="margin-top:48px"><h2>문장 확인</h2><button id="clrAsk" class="text danger" hidden>모두 지우기</button></div>
         <ul class="records" id="askHist"></ul>
       </section>
     </div>
@@ -1034,6 +1035,21 @@ function removeDoc(id, list) {
   col.doc(id).delete().then(() => { const i = list.findIndex(r => r.id === id); if (i >= 0) list.splice(i, 1); renderHistory(); })
     .catch(() => { $("#histNote").textContent = "삭제하지 못했어요. 다시 눌러 주세요."; });
 }
+async function clearAll(list, btn) {
+  if (!col || !list.length) return;
+  btn.disabled = true; btn.textContent = "지우는 중";
+  let fail = 0;
+  for (const r of list.slice()) {
+    try { await col.doc(r.id).delete(); const i = list.indexOf(r); if (i >= 0) list.splice(i, 1); } catch { fail++; }
+  }
+  btn.disabled = false; btn.textContent = "모두 지우기";
+  $("#histNote").textContent = fail ? `${fail}개는 지우지 못했어요. 다시 눌러 주세요.` : "보기를 누르면 해당 화면에서 열려요. 삭제는 두 번 눌러야 지워져요.";
+  renderHistory();
+}
+[["#clrMock", () => mocks, "모의고사"], ["#clrFb", () => fbs, "피드백"], ["#clrAsk", () => asks, "문장 확인"]].forEach(([sel, get, name]) => {
+  const b = $(sel);
+  b.onclick = () => armDelete(b, "모두 지우기", `${name} ${get().length}개 모두 지울까요? 한 번 더 누르기`, () => clearAll(get(), b));
+});
 function fillList(ul, rows, empty, label, open) {
   ul.replaceChildren();
   if (!col) { ul.append(h("li", "small", "로그인한 상태로 claude.ai에서 열면 기록이 저장돼요.")); return; }
@@ -1049,6 +1065,7 @@ function fillList(ul, rows, empty, label, open) {
   });
 }
 function renderHistory() {
+  $("#clrMock").hidden = !col || !mocks.length; $("#clrFb").hidden = !col || !fbs.length; $("#clrAsk").hidden = !col || !asks.length;
   fillList($("#mockHist"), mocks, "아직 본 모의고사가 없어요.",
     r => `${(r.items || []).filter(i => i.sec != null).length}/${(r.items || []).length}문항` + (r.overall && r.overall.estimate ? ` · 예상 ${r.overall.estimate}` : "") + (r.target ? ` · 목표 ${r.target}` : ""),
     r => {
