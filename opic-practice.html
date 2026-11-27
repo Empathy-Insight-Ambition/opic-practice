@@ -200,6 +200,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
       <div class="block">
         <div class="label">답변 받아쓰기</div>
         <p id="rdDict"></p>
+        <div class="mictest" hidden><div class="row"><button class="mtBtn">마이크 테스트</button></div><p class="partial mtLive"></p><p class="small mtRes">말하기 전에 마이크가 잘 들리는지 10초 안에 확인해요.</p></div>
       </div>
       <div class="block">
         <div class="label">설정</div>
@@ -270,6 +271,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
             <div class="row"><button id="recBtn">말하기 시작</button><button id="recStop" disabled>정지</button><button id="recReset" class="text danger" hidden>지우기</button><span class="clock" id="clock">0:00</span></div>
             <p class="partial" id="partial"></p>
             <p class="small" id="liveNote">영어로 받아써요. 음·어 같은 소리는 빠질 수 있어서 망설임 횟수가 실제보다 적게 나와요.</p>
+            <div class="mictest" hidden><div class="row"><button class="mtBtn">마이크 테스트</button></div><p class="partial mtLive"></p><p class="small mtRes">말하기 전에 마이크가 잘 들리는지 10초 안에 확인해요.</p></div>
           </div>
           <div id="paneFile" class="block" style="border:0;padding:0" hidden>
             <input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav">
@@ -1136,8 +1138,15 @@ use("dictation").then(d => {
   const note = t => $("#liveNote").textContent = t;
   const gotWords = () => { if (!heard && dictMode !== "exam") note(NOTE); heard = true; clearTimeout(quiet); };
   const show = () => $("#clock").textContent = fmt(acc + (t0 ? (performance.now() - t0) / 1000 : 0));
-  d.onPartial(({ text }) => { if (text.trim()) gotWords(); if (dictMode === "exam") $("#exPartial").textContent = text; else $("#partial").textContent = text; });
+  d.onPartial(({ text }) => { if (dictMode === "test") { if (mt) { mt.part = text; mt.box.querySelector(".mtLive").textContent = (mt.text + " " + text).trim(); } return; }
+    if (text.trim()) gotWords(); if (dictMode === "exam") $("#exPartial").textContent = text; else $("#partial").textContent = text; });
   d.onFinal(({ text }) => {
+    if (dictMode === "test") {
+      if (!mt) return;
+      mt.text = (mt.text + " " + text).trim(); mt.part = ""; mt.box.querySelector(".mtLive").textContent = mt.text;
+      if (countWords(mt.text) >= 3) d.stop().catch(() => {});
+      return;
+    }
     if (text.trim()) gotWords();
     if (dictMode === "exam") {
       const it = EX.items && EX.items[recIdx]; if (!it) return;
@@ -1149,6 +1158,15 @@ use("dictation").then(d => {
     $("#partial").textContent = ""; refresh();
   });
   d.onState(({ state, reason }) => {
+    if (dictMode === "test") {
+      if (!mt) return;
+      if (state === "listening") {
+        mt.box.querySelector(".mtRes").textContent = "듣고 있어요. 영어 자기소개 첫마디를 말해 보세요. (예: Hi, my name is …)";
+        clearTimeout(mt.timer); mt.timer = setTimeout(() => d.stop().catch(() => {}), 10000);
+      }
+      if (state === "idle") mtEnd(reason);
+      return;
+    }
     if (dictMode === "exam") {
       $("#exStart").textContent = state === "listening" ? "받아쓰기 멈추기" : "답변 받아쓰기";
       if (state === "idle" && reason === "hidden" && EX.running) $("#exNote").textContent = "화면을 떠나서 받아쓰기가 멈췄어요. 다시 누르면 이어서 받아써요.";
@@ -1190,6 +1208,37 @@ use("dictation").then(d => {
     });
   };
   $("#recStop").onclick = () => { if (d.active()) d.stop().catch(() => {}); };
+  let mt = null;
+  const mtEnd = reason => {
+    if (!mt) return;
+    const m = mt; mt = null; clearTimeout(m.timer);
+    const all = (m.text + " " + m.part).trim();
+    m.box.querySelector(".mtBtn").textContent = "다시 테스트";
+    m.box.querySelector(".mtLive").textContent = all ? "받아쓴 말: " + all : "";
+    const res = m.box.querySelector(".mtRes");
+    if (countWords(all)) { res.className = "small mtRes"; res.textContent = "통과. 마이크가 잘 들려요."; return; }
+    res.className = "msg mtRes";
+    res.textContent = "실패. " + ({
+      not_granted: "마이크 권한이 막혀 있어요. 주소창 왼쪽 아이콘에서 마이크를 허용한 뒤 다시 해 주세요.",
+      dismissed: "허용 창이 닫혔어요. 다시 누르고 허용해 주세요.",
+      rate_limited: "다른 곳(Claude 채팅 등)에서 받아쓰기를 쓰고 있어요. 그쪽을 끄고 다시 해 주세요.",
+      unavailable: "이 계정에서는 받아쓰기를 쓸 수 없어요. 녹음 파일 탭을 써 주세요.",
+      upstream_error: "마이크나 받아쓰기 서비스에 문제가 생겼어요. 잠시 뒤 다시 해 주세요."
+    }[reason] || "들린 말이 없어요. Windows 설정 > 시스템 > 소리 > 입력에서 쓰려는 마이크가 골라져 있는지, 말할 때 입력 막대가 움직이는지 확인해 주세요.");
+  };
+  document.querySelectorAll(".mictest").forEach(box => {
+    box.hidden = false;
+    const b = box.querySelector(".mtBtn");
+    b.onclick = () => {
+      if (mt) { d.stop().catch(() => {}); return; }
+      if (d.active()) { box.querySelector(".mtRes").textContent = "받아쓰기가 켜져 있어요. 먼저 정지한 뒤 테스트해 주세요."; return; }
+      mt = { box, text: "", part: "", timer: null };
+      dictMode = "test";
+      const res = box.querySelector(".mtRes"); res.className = "small mtRes"; res.textContent = "마이크를 여는 중…";
+      box.querySelector(".mtLive").textContent = ""; b.textContent = "테스트 멈추기";
+      d.start({ language: "en" }).catch(e => { const c = e && e.code; if (mt && c && c !== "stopped") mtEnd(c); });
+    };
+  });
   const reset = $("#recReset"); reset.hidden = false;
   reset.onclick = () => {
     if (!reset.dataset.armed) {
