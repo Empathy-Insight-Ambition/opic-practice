@@ -865,7 +865,7 @@ function emptyResult() {
   const d = h("div");
   d.append(h("h2", null, "피드백"), h("p", "sub", "질문과 받아쓰기를 넣고 피드백 받기를 누르면 여기 나와요."));
   const ul = h("ul", "plain");
-  ["틀린 문장과 고친 문장, 이유", "길이 · 말 속도 · 망설임", "목표 등급에 필요한 요소 체크", "내 말투를 살려 고친 스크립트"].forEach(x => ul.append(h("li", null, x)));
+  ["틀린 문장과 고친 문장, 이유", "길이 · 말 속도 · 구성", "목표 등급에 필요한 요소 체크", "내 말투를 살려 고친 스크립트"].forEach(x => ul.append(h("li", null, x)));
   d.append(ul); box.append(d);
 }
 function renderFeedback(box, res, m, opts = {}) {
