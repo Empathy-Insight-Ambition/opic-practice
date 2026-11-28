@@ -78,6 +78,16 @@ button.danger{color:var(--error)}
 audio{width:100%;height:var(--h)}
 .clock{font-size:var(--t4);font-weight:600;font-variant-numeric:tabular-nums}
 .partial{color:var(--sub);font-style:italic;min-height:1.6em}
+button.sm{height:28px;padding:0 10px;font-size:var(--t1)}
+button.toggle{display:inline-flex;align-items:center;gap:8px;height:32px;padding:0 12px 0 8px;font-size:var(--t1);color:var(--sub);border-radius:999px}
+button.toggle::before{content:"";flex:none;width:28px;height:16px;border-radius:999px;background:var(--line) radial-gradient(circle at 8px 8px,var(--bg) 5.5px,transparent 6px);transition:background .15s}
+button.toggle[aria-pressed="true"]{color:var(--main);font-weight:600;background:var(--soft);border-color:var(--main)}
+button.toggle[aria-pressed="true"]::before{background:var(--main) radial-gradient(circle at 20px 8px,var(--bg) 5.5px,transparent 6px)}
+.push{margin-left:auto}
+.mictest.mini{margin-bottom:12px}
+.mictest.mini .row{gap:10px}
+.mictest.mini .mtRes{margin:0;flex:1 1 200px;min-width:0}
+.mictest.mini .mtLive:empty{display:none}
 .tx-off #partial,.tx-off #exPartial,.tx-off.tx-live #txWrap{display:none}
 .dur{width:88px!important;font-variant-numeric:tabular-nums}
 
@@ -220,7 +230,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
           <div class="bigclock" id="exClock">0:00</div>
           <p class="partial" id="exPartial"></p>
           <p class="small" id="exWords"></p>
-          <button class="text txToggle" aria-pressed="false">받아쓰기 보기: 끔</button>
+          <button class="toggle txToggle push" aria-pressed="false">받아쓰기 보기</button>
         </div>
         <div class="row">
           <button id="exReplay" disabled>다시 듣기</button>
@@ -257,10 +267,13 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
   <div id="view-record" hidden>
     <div class="cols">
       <section aria-label="답변 넣기">
+        <div class="mictest mini" hidden><div class="row"><button class="mtBtn sm">마이크 테스트</button><p class="small mtRes">말하기 전에 마이크가 잘 들리는지 10초 안에 확인해요.</p></div><p class="partial mtLive"></p></div>
         <div class="block">
           <label class="label" for="q">질문<span class="hint">영어 질문 붙여넣기</span></label>
           <textarea id="q" placeholder="Tell me about a memorable experience you have had at a coffee shop."></textarea>
           <div class="row"><button id="speakQ">질문 듣기</button></div>
+          <label class="label" for="script" style="margin-top:8px">내 스크립트<span class="hint">선택 · 넣으면 빠뜨린 부분도 짚어요</span></label>
+          <textarea id="script" placeholder="이 질문에 준비한 영어 스크립트"></textarea>
         </div>
         <div class="block">
           <div class="label">답변</div>
@@ -269,10 +282,9 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
             <button id="tabFile" role="tab" aria-selected="false">녹음 파일</button>
           </div>
           <div id="paneLive" class="block" style="border:0;padding:0">
-            <div class="row"><button id="recBtn">말하기 시작</button><button id="recStop" disabled>정지</button><button id="recReset" class="text danger" hidden>지우기</button><span class="clock" id="clock">0:00</span><button class="text txToggle" aria-pressed="false">받아쓰기 보기: 끔</button></div>
+            <div class="row"><button id="recBtn">말하기 시작</button><button id="recStop" disabled>정지</button><button id="recReset" class="text danger" hidden>지우기</button><span class="clock" id="clock">0:00</span><button class="toggle txToggle push" aria-pressed="false">받아쓰기 보기</button></div>
             <p class="partial" id="partial"></p>
             <p class="small" id="liveNote">영어로 말하면 받아써요.</p>
-            <div class="mictest" hidden><div class="row"><button class="mtBtn">마이크 테스트</button></div><p class="partial mtLive"></p><p class="small mtRes">말하기 전에 마이크가 잘 들리는지 10초 안에 확인해요.</p></div>
           </div>
           <div id="paneFile" class="block" style="border:0;padding:0" hidden>
             <input id="file" type="file" accept="audio/*,.m4a,.mp3,.wav">
@@ -299,10 +311,6 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
             <div class="scale"><span>60</span><span>100</span><span>140</span><span>180 WPM</span></div>
           </div>
           <p class="small">세로선 사이(100~140 WPM)는 참고 구간. 답변 길이는 1분 30초~2분 기준.</p>
-        </div>
-        <div class="block">
-          <label class="label" for="script">내 스크립트<span class="hint">선택 · 넣으면 빠뜨린 부분도 짚어요</span></label>
-          <textarea id="script" placeholder="이 질문에 준비한 영어 스크립트"></textarea>
         </div>
         <div class="block">
           <div class="row"><label class="small" for="recTarget">목표 등급</label><select id="recTarget" class="target"></select></div>
@@ -851,7 +859,7 @@ function tab(which) {
 let txOn = LS.get("txOn", false);
 function setTx(on) {
   txOn = on; LS.set("txOn", on); document.body.classList.toggle("tx-off", !on);
-  document.querySelectorAll(".txToggle").forEach(b => { b.textContent = "받아쓰기 보기: " + (on ? "켬" : "끔"); b.setAttribute("aria-pressed", on); });
+  document.querySelectorAll(".txToggle").forEach(b => { b.setAttribute("aria-pressed", on); });
 }
 document.querySelectorAll(".txToggle").forEach(b => b.onclick = () => setTx(!txOn));
 setTx(txOn); tab("live");
