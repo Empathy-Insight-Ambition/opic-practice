@@ -80,8 +80,7 @@ audio{width:100%;height:var(--h)}
 .partial{color:var(--sub);font-style:italic;min-height:1.6em}
 .dur{width:88px!important;font-variant-numeric:tabular-nums}
 
-.meters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-@media (max-width:480px){.meters{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .meter .v{font-size:var(--t4);font-weight:600;font-variant-numeric:tabular-nums}
 .meter .k{font-size:var(--t1);color:var(--sub)}
 .wpmbar{position:relative;height:8px;background:var(--soft);margin-top:8px}
@@ -270,7 +269,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
           <div id="paneLive" class="block" style="border:0;padding:0">
             <div class="row"><button id="recBtn">말하기 시작</button><button id="recStop" disabled>정지</button><button id="recReset" class="text danger" hidden>지우기</button><span class="clock" id="clock">0:00</span></div>
             <p class="partial" id="partial"></p>
-            <p class="small" id="liveNote">영어로 말하면 받아써요. 음·어 같은 소리는 빠질 수 있어서 망설임 횟수가 실제보다 적게 나와요.</p>
+            <p class="small" id="liveNote">영어로 말하면 받아써요.</p>
             <div class="mictest" hidden><div class="row"><button class="mtBtn">마이크 테스트</button></div><p class="partial mtLive"></p><p class="small mtRes">말하기 전에 마이크가 잘 들리는지 10초 안에 확인해요.</p></div>
           </div>
           <div id="paneFile" class="block" style="border:0;padding:0" hidden>
@@ -292,8 +291,6 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
             <div class="meter"><div class="v" id="mLen">—</div><div class="k">길이</div></div>
             <div class="meter"><div class="v" id="mWords">—</div><div class="k">단어</div></div>
             <div class="meter"><div class="v" id="mWpm">—</div><div class="k">분당 단어</div></div>
-            <div class="meter"><div class="v" id="mHes">—</div><div class="k">음·어</div></div>
-            <div class="meter"><div class="v" id="mPause">—</div><div class="k">2초+ 멈춤</div></div>
           </div>
           <div>
             <div class="wpmbar"><div class="band"></div><div class="pin" id="pin" hidden></div></div>
@@ -778,7 +775,7 @@ $("#dnAll").onclick = async () => {
     const t = clean(it.transcript || ""), w = countWords(t);
     return `Q${it.n} (${it.topic}) [${it.sec ? fmt(it.sec) : "no time"}, ${w} words]\nQuestion: ${it.en}\nAnswer: ${w ? '"' + t.slice(0, 2500) + '"' : "(not answered or no transcript)"}`;
   }).join("\n\n");
-  const prompt = `You are an OPIc practice coach. A Korean learner targeting ${EX.target || target} just took a 15-question practice test (self-assessment level ${EX.level || "?"} of 6). Judge ONLY from these speech-to-text transcripts and answer times. Transcripts may misrecognize articles, plural -s and filler sounds; do not judge those. Questions without a transcript were either skipped or recorded elsewhere: say so briefly, do not guess their content.
+  const prompt = `You are an OPIc practice coach. A Korean learner targeting ${EX.target || target} just took a 15-question practice test (self-assessment level ${EX.level || "?"} of 6). Judge ONLY from these speech-to-text transcripts and answer times. Transcripts may misrecognize articles, plural -s and filler sounds; do not judge those. Ignore stuttering, repeated words, false starts, um/uh and pauses completely: never mention them. Questions without a transcript were either skipped or recorded elsewhere: say so briefly, do not guess their content.
 Reply with JSON only. Write in short Korean (해요체). Problems first, no praise sentences.
 
 ${lines}
@@ -835,8 +832,6 @@ function refresh() {
   $("#mLen").textContent = fmt(m.sec);
   $("#mWords").textContent = m.words || "—";
   $("#mWpm").textContent = m.wpm ?? "—";
-  $("#mHes").textContent = m.words ? m.hes : "—";
-  $("#mPause").textContent = m.pauses ?? "—";
   const pin = $("#pin");
   if (m.wpm) { pin.hidden = false; pin.style.left = Math.min(100, Math.max(0, (m.wpm - 60) / 120 * 100)) + "%"; } else pin.hidden = true;
   $("#go").disabled = !sample || m.words < 5;
@@ -879,7 +874,7 @@ function renderFeedback(box, res, m, opts = {}) {
   if (opts.title) top.append(h("h2", null, opts.title));
   if (opts.when) top.append(h("p", "small", opts.when));
   if (opts.question) top.append(h("p", "sub", opts.question));
-  if (m) top.append(h("p", "small", `길이 ${fmt(m.sec)} · 단어 ${m.words} · ${m.wpm ?? "—"} WPM · 음·어 ${m.hes}` + (m.pauses != null ? ` · 2초+ 멈춤 ${m.pauses}` : "")));
+  if (m) top.append(h("p", "small", `길이 ${fmt(m.sec)} · 단어 ${m.words} · ${m.wpm ?? "—"} WPM`));
   if (res.summary) { const s = h("p", "summary", res.summary); if (opts.title) s.style.marginTop = "8px"; top.append(s); }
   box.append(top);
   const errs = Array.isArray(res.errors) ? res.errors : [];
@@ -932,14 +927,15 @@ Rules
 - Write all feedback in short Korean (해요체). Start with problems. No praise sentences.
 - The transcript comes from speech-to-text. Articles (a/an/the), plural -s and filler sounds may be misrecognized: for errors that hinge on those, set "sure": false.
 - Natural spoken fillers (you know, I mean, let me see, how can I put this) are good for OPIc; never list them as errors.
-- "errors": every grammar or word-choice mistake, quoting the exact words said, most important first. Past events must use past tense.
-- "delivery": comments on length, pace (WPM), long pauses, hesitation sounds and structure. If an original script is given, say which key parts were skipped.
+- IGNORE disfluency completely: stuttering, repeated words ("I I"), false starts and self-corrections ("re- um really"), um/uh/mm sounds and pauses. Never mention them in any field. Read the transcript as if they were not there.
+- "errors": every grammar or word-choice mistake, most important first. In "said", quote the words with the stutters, repeats and um/uh removed. Past events must use past tense.
+- "delivery": comments on length, pace (WPM) and structure only. If an original script is given, say which key parts were skipped.
 - "ih": check the elements raters look for at ${goal} (for example tense control, concrete details, feelings or reactions, a wrap-up line, linking words), 4-6 items, item names in Korean.
 - "script": rewrite the answer as a model script for THIS learner at ${goal} level. Keep their story, facts and order. Reuse their own habitual expressions (list below and ones in the transcript). Fix grammar. About ${goal === "AL" ? "170-220" : goal === "IH" ? "130-170" : "90-130"} words. Do not add new facts or vocabulary they would not use. One sentence per item, each with a natural Korean translation in "ko" (반말).
 - "expressions": habitual phrases the learner actually used in the transcript (2-6 words, lowercase), up to 8.
 
 Question: ${q || "(not given)"}
-Measured: length ${m.sec ? Math.round(m.sec) + " s" : "unknown"}, ${m.words} words, ${m.wpm ?? "unknown"} WPM, ${m.hes} hesitation sounds${m.pauses != null ? ", " + m.pauses + " pauses of 2s+" : ""}
+Measured: length ${m.sec ? Math.round(m.sec) + " s" : "unknown"}, ${m.words} words, ${m.wpm ?? "unknown"} WPM
 Learner's saved habitual expressions: ${style.length ? style.join(" | ") : "(none yet)"}
 Original script: ${scr ? "\n\"\"\"\n" + scr + "\n\"\"\"" : "(not given)"}
 Transcript:
@@ -1134,7 +1130,7 @@ use("dictation").then(d => {
   if (!d) { btn.disabled = true; if (!tabPicked) tab("file"); $("#liveNote").textContent = "이 화면에선 바로 말하기를 못 써요. 녹음 파일과 받아쓰기 붙여넣기는 그대로 쓸 수 있어요."; return; }
   dict = d;
   let t0 = 0, acc = 0, tick = null, heard = false, quiet = null;
-  const NOTE = "영어로 말하면 받아써요. 음·어 같은 소리는 빠질 수 있어서 망설임 횟수가 실제보다 적게 나와요.";
+  const NOTE = "영어로 말하면 받아써요.";
   const note = t => $("#liveNote").textContent = t;
   const gotWords = () => { if (!heard && dictMode !== "exam") note(NOTE); heard = true; clearTimeout(quiet); };
   const show = () => $("#clock").textContent = fmt(acc + (t0 ? (performance.now() - t0) / 1000 : 0));
