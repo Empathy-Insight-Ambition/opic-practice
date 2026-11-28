@@ -7,14 +7,14 @@
 /* 바탕 한 색, 구역은 1px 선, 그림자·그라디언트·배지·이모지 없음, 모서리 2px, 채운 버튼은 화면당 하나,
    버튼·입력칸 40px, 글자 5단계·굵기 2가지, 간격 4의 배수, 색 6개(쓰임새 이름), 상태는 글자로. */
 :root{
-  --main:#1F2A44; --bg:#FFFFFF; --sub:#667085; --line:#E4E7EC; --soft:#F5F6F8; --error:#B42318;
+  --main:#1F2A44; --bg:#FFFFFF; --sub:#667085; --line:#E4E7EC; --soft:#F5F6F8; --error:#B42318; --go:#15803D; --on-go:#FFFFFF;
   --font:"IBM Plex Sans KR","Malgun Gothic","Apple SD Gothic Neo",system-ui,sans-serif;
   --t1:12px; --t2:14px; --t3:16px; --t4:20px; --t5:28px; --r:2px; --h:40px;
 }
 @media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
-  --main:#D0D8EA; --bg:#12151B; --sub:#98A2B3; --line:#2A303A; --soft:#1B2029; --error:#F97066; color-scheme:dark}}
+  --main:#D0D8EA; --bg:#12151B; --sub:#98A2B3; --line:#2A303A; --soft:#1B2029; --error:#F97066; --go:#22C55E; --on-go:#0B1F12; color-scheme:dark}}
 :root[data-theme="dark"]{
-  --main:#D0D8EA; --bg:#12151B; --sub:#98A2B3; --line:#2A303A; --soft:#1B2029; --error:#F97066; color-scheme:dark}
+  --main:#D0D8EA; --bg:#12151B; --sub:#98A2B3; --line:#2A303A; --soft:#1B2029; --error:#F97066; --go:#22C55E; --on-go:#0B1F12; color-scheme:dark}
 
 body{background:var(--bg);color:var(--main);font-family:var(--font);font-size:var(--t2);line-height:1.6;font-weight:400}
 .wrap{max-width:1120px;margin:0 auto;padding-block:32px 64px;
@@ -66,6 +66,8 @@ button{font:inherit;font-size:var(--t2);height:var(--h);padding:0 16px;cursor:po
 button:hover{border-color:var(--sub)}
 button:focus-visible{outline:2px solid var(--main);outline-offset:2px}
 button:disabled{opacity:.4;cursor:not-allowed}
+#recBtn{background:var(--go);border-color:var(--go);color:var(--on-go);font-weight:600}
+#recBtn:hover{filter:brightness(1.08)}
 button.fill{background:var(--main);border-color:var(--main);color:var(--bg);font-weight:600}
 button.text{border-color:transparent;padding:0 8px;color:var(--sub)}
 button.text:hover{color:var(--main)}
