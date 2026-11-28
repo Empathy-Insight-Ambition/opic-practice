@@ -78,6 +78,7 @@ button.danger{color:var(--error)}
 audio{width:100%;height:var(--h)}
 .clock{font-size:var(--t4);font-weight:600;font-variant-numeric:tabular-nums}
 .partial{color:var(--sub);font-style:italic;min-height:1.6em}
+.tx-off #partial,.tx-off #exPartial,.tx-off.tx-live #txWrap{display:none}
 .dur{width:88px!important;font-variant-numeric:tabular-nums}
 
 .meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -219,6 +220,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
           <div class="bigclock" id="exClock">0:00</div>
           <p class="partial" id="exPartial"></p>
           <p class="small" id="exWords"></p>
+          <button class="text txToggle" aria-pressed="false">받아쓰기 보기: 끔</button>
         </div>
         <div class="row">
           <button id="exReplay" disabled>다시 듣기</button>
@@ -267,7 +269,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
             <button id="tabFile" role="tab" aria-selected="false">녹음 파일</button>
           </div>
           <div id="paneLive" class="block" style="border:0;padding:0">
-            <div class="row"><button id="recBtn">말하기 시작</button><button id="recStop" disabled>정지</button><button id="recReset" class="text danger" hidden>지우기</button><span class="clock" id="clock">0:00</span></div>
+            <div class="row"><button id="recBtn">말하기 시작</button><button id="recStop" disabled>정지</button><button id="recReset" class="text danger" hidden>지우기</button><span class="clock" id="clock">0:00</span><button class="text txToggle" aria-pressed="false">받아쓰기 보기: 끔</button></div>
             <p class="partial" id="partial"></p>
             <p class="small" id="liveNote">영어로 말하면 받아써요.</p>
             <div class="mictest" hidden><div class="row"><button class="mtBtn">마이크 테스트</button></div><p class="partial mtLive"></p><p class="small mtRes">말하기 전에 마이크가 잘 들리는지 10초 안에 확인해요.</p></div>
@@ -277,8 +279,8 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
             <audio id="player" controls hidden></audio>
             <p class="small">파일은 길이를 재고 다시 듣는 데만 써요. 받아쓰기는 클로바노트 같은 앱으로 텍스트를 만들어 아래에 붙여넣어 주세요. 시간 표시나 화자 표시는 자동으로 지워요.</p>
           </div>
-          <label class="label" for="transcript" style="margin-top:8px">받아쓰기</label>
-          <textarea id="transcript" placeholder="받아쓰기 텍스트"></textarea>
+          <div id="txWrap"><label class="label" for="transcript" style="margin-top:8px">받아쓰기</label>
+          <textarea id="transcript" placeholder="받아쓰기 텍스트"></textarea></div>
           <div class="row">
             <label class="small" for="dur">답변 길이</label>
             <input id="dur" class="dur" type="text" placeholder="1:30" inputmode="numeric">
@@ -844,7 +846,15 @@ function tab(which) {
   $("#tabFile").setAttribute("aria-selected", which === "file");
   $("#tabLive").setAttribute("aria-selected", which === "live");
   $("#paneFile").hidden = which !== "file"; $("#paneLive").hidden = which !== "live";
+  document.body.classList.toggle("tx-live", which === "live");
 }
+let txOn = LS.get("txOn", false);
+function setTx(on) {
+  txOn = on; LS.set("txOn", on); document.body.classList.toggle("tx-off", !on);
+  document.querySelectorAll(".txToggle").forEach(b => { b.textContent = "받아쓰기 보기: " + (on ? "켬" : "끔"); b.setAttribute("aria-pressed", on); });
+}
+document.querySelectorAll(".txToggle").forEach(b => b.onclick = () => setTx(!txOn));
+setTx(txOn); tab("live");
 let tabPicked = false;
 $("#tabLive").onclick = () => { tabPicked = true; tab("live"); };
 $("#tabFile").onclick = () => { tabPicked = true; tab("file"); };
@@ -1170,7 +1180,7 @@ use("dictation").then(d => {
     }
     if (state === "listening") {
       t0 = performance.now(); clearInterval(tick); tick = setInterval(show, 250); btn.disabled = true; btn.textContent = "말하는 중"; $("#recStop").disabled = false;
-      heard = false; note("듣고 있어요. 말하면 아래에 글자가 바로 떠요.");
+      heard = false; note(txOn ? "듣고 있어요. 말하면 아래에 글자가 바로 떠요." : "듣고 있어요.");
       clearTimeout(quiet); quiet = setTimeout(() => { if (!heard) note("8초째 받아쓴 말이 없어요. 마이크가 연결돼 있는지, 브라우저에서 마이크가 허용돼 있는지 확인해 주세요."); }, 8000);
     }
     if (state === "idle") {
