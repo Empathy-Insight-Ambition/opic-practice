@@ -153,6 +153,8 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 .item{display:flex;flex-direction:column;gap:8px;padding-block:24px;border-top:1px solid var(--line)}
 .item .en{font-size:var(--t3)}
 .item textarea{min-height:96px}
+.note textarea{min-height:96px;margin-top:8px}
+.note .small{margin-top:4px}
 .item .result{margin-top:8px;padding:16px;border-left:2px solid var(--line)}
 </style>
 
@@ -760,7 +762,8 @@ function renderDone() {
     ta.addEventListener("input", () => { it.transcript = ta.value; upd(); clearTimeout(t); t = setTimeout(saveMock, 1500); });
     upd();
     const res = h("div", "result"); res.hidden = !it.result;
-    if (it.result) renderFeedback(res, it.result, null, {});
+    const fbOpts = () => ({ note: it.note, onNote: col ? (txt => { it.note = txt; return saveMock(); }) : null });
+    if (it.result) renderFeedback(res, it.result, null, fbOpts());
     const err = h("p", "msg"); err.hidden = true;
     btn.onclick = async () => {
       const text = clean(ta.value), w = countWords(text);
@@ -770,7 +773,7 @@ function renderDone() {
       try {
         const r = await sample.json(buildPrompt(m, it.en, ""), { modelTier: "default" });
         if (!r || typeof r !== "object") throw { message: "답이 비어 있어요. 다시 눌러 주세요." };
-        it.result = r; res.hidden = false; renderFeedback(res, r, null, {}); addExpressions(r); saveMock();
+        it.result = r; res.hidden = false; renderFeedback(res, r, null, fbOpts()); addExpressions(r); saveMock();
       } catch (e) { err.textContent = errText(e); err.hidden = false; }
       finally { btn.textContent = "이 문항 피드백"; upd(); }
     };
@@ -816,8 +819,8 @@ let mockChain = Promise.resolve();
 function saveMock() {
   if (!col || !EX.id) return;
   const rec = { id: EX.id, at: EX.at, endedAt: EX.endedAt || null, reason: EX.reason || null, survey: EX.survey, level: EX.level, adjust: EX.adjust, target: EX.target, overall: EX.overall || null,
-    items: EX.items.map(it => ({ n: it.n, topic: it.topic, en: it.en, ko: it.ko, transcript: (it.transcript || "").slice(0, 4000), sec: it.sec, result: it.result || null })) };
-  mockChain = mockChain.then(() => col.doc(rec.id).set(rec)).then(() => {
+    items: EX.items.map(it => ({ n: it.n, topic: it.topic, en: it.en, ko: it.ko, transcript: (it.transcript || "").slice(0, 4000), sec: it.sec, result: it.result || null, note: it.note || "" })) };
+  return mockChain = mockChain.then(() => col.doc(rec.id).set(rec)).then(() => {
     const i = mocks.findIndex(r => r.id === rec.id); if (i >= 0) mocks[i] = rec; else mocks.unshift(rec); renderHistory();
   }).catch(() => { $("#dnNote").textContent = "기록 저장에 실패했어요. 결과는 이 화면에 남아 있어요."; });
 }
@@ -944,6 +947,24 @@ function renderFeedback(box, res, m, opts = {}) {
     lines.forEach(l => { const li = h("li"); li.append(h("span", "en", l.en || ""), h("span", "ko", l.ko || "")); ul.append(li); });
     d.append(ul); box.append(d);
   }
+  box.append(noteBox(opts));
+}
+function noteBox(opts) {
+  const d = h("div", "note");
+  d.append(h("h3", null, "오답노트"), h("p", "sub", "틀린 문장, 헷갈린 점, 다음에 고칠 것을 적어 두세요. 스크립트 고칠 때 같이 반영돼요."));
+  const ta = h("textarea"); ta.value = opts.note || ""; ta.setAttribute("aria-label", "오답노트");
+  ta.placeholder = "예: 과거 얘기에 현재형 씀 → was / went 의식하기";
+  const st = h("p", "small");
+  if (!opts.onNote) st.textContent = "로그인한 상태로 claude.ai에서 열면 오답노트가 저장돼요.";
+  let t = null;
+  ta.addEventListener("input", () => {
+    if (!opts.onNote) return;
+    st.textContent = "저장 중…"; clearTimeout(t);
+    t = setTimeout(() => Promise.resolve(opts.onNote(ta.value.slice(0, 4000)))
+      .then(() => { st.textContent = "저장됨"; })
+      .catch(() => { st.textContent = "저장하지 못했어요. 한 글자 더 입력하면 다시 저장해요."; }), 800);
+  });
+  d.append(ta, st); return d;
 }
 
 const ERR = { not_granted: "Claude에게 묻는 권한이 꺼져 있어요. 페이지 권한 메뉴에서 켜 주세요.", rate_limited: "사용량 한도에 걸렸어요. 잠시 후 다시 눌러 주세요.", prompt_too_large: "글이 너무 길어요. 줄여서 넣어 주세요.", cancelled: "중간에 멈췄어요." };
@@ -994,11 +1015,11 @@ $("#go").onclick = async () => {
     const question = $("#q").value.trim();
     const res = await sample.json(buildPrompt(m, question, $("#script").value.trim()), { modelTier: "default" });
     if (!res || typeof res !== "object") throw { message: "답이 비어 있어요. 다시 눌러 주세요." };
-    renderFeedback($("#result"), res, m, { title: "피드백", question });
+    const at = Date.now();
+    const rec = col ? { id: "s" + at, at, question, transcript: m.text.slice(0, 8000), metrics: { sec: m.sec, words: m.words, wpm: m.wpm, hes: m.hes, pauses: m.pauses }, result: res, note: "" } : null;
+    renderFeedback($("#result"), res, m, { title: "피드백", question, onNote: rec ? (txt => { rec.note = txt; return col.doc(rec.id).set(rec); }) : null });
     addExpressions(res);
-    if (col) {
-      const at = Date.now();
-      const rec = { id: "s" + at, at, question, transcript: m.text.slice(0, 8000), metrics: { sec: m.sec, words: m.words, wpm: m.wpm, hes: m.hes, pauses: m.pauses }, result: res };
+    if (rec) {
       col.doc(rec.id).set(rec).then(() => { fbs.unshift(rec); renderHistory(); })
         .catch(() => { $("#goErr").textContent = "피드백은 나왔는데 기록 저장은 실패했어요."; $("#goErr").hidden = false; });
     }
@@ -1104,10 +1125,11 @@ function renderHistory() {
       renderDone(); showStep("done"); location.hash = "mock";
     });
   fillList($("#hist"), fbs, "아직 기록이 없어요. 녹음 피드백을 받으면 여기 남아요.",
-    r => (r.question || r.transcript || "").slice(0, 120) + (r.metrics && r.metrics.wpm ? ` · ${r.metrics.wpm} WPM` : ""),
+    r => (r.question || r.transcript || "").slice(0, 120) + (r.metrics && r.metrics.wpm ? ` · ${r.metrics.wpm} WPM` : "") + (r.note ? " · 오답노트" : ""),
     r => {
       $("#q").value = r.question || ""; $("#transcript").value = r.transcript || ""; $("#dur").value = fmt(r.metrics && r.metrics.sec); durAuto = false; $("#durSrc").textContent = "";
-      refresh(); renderFeedback($("#result"), r.result || {}, r.metrics, { title: "피드백", when: new Date(r.at).toLocaleString("ko-KR"), question: r.question });
+      refresh(); renderFeedback($("#result"), r.result || {}, r.metrics, { title: "피드백", when: new Date(r.at).toLocaleString("ko-KR"), question: r.question,
+        note: r.note, onNote: txt => { r.note = txt; return col.doc(r.id).set(r); } });
       location.hash = "record";
     });
   fillList($("#askHist"), asks, "문장 확인 기록이 없어요.",
