@@ -361,6 +361,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
       <div class="block">
         <label class="label" for="askText">궁금한 영어 문장</label>
         <textarea id="askText" placeholder="What time do you open?"></textarea>
+        <div class="row"><button id="askSay">발음 듣기</button></div>
         <label class="label" for="askCtx" style="margin-top:8px">상황<span class="hint">선택 · 예: 롤플에서 카페에 전화로 묻기</span></label>
         <input id="askCtx" type="text">
         <div class="row" style="margin-top:8px"><button id="askGo" class="fill" disabled>확인하기</button><span class="small" id="askNote"></span></div>
@@ -550,24 +551,35 @@ function pickVoice() {
 }
 if (synth) { pickVoice(); try { synth.addEventListener("voiceschanged", pickVoice); } catch (e) {} }
 const hasVoice = () => !!(ttsCap || synth);
-function speakSynth(text) {
+function speakSynth(text, rate) {
   return new Promise(res => {
     if (!synth) { res(); return; }
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; if (enVoice) u.voice = enVoice; u.rate = 0.95;
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; if (enVoice) u.voice = enVoice; u.rate = rate || 0.95;
     let done = false; const fin = () => { if (!done) { done = true; clearTimeout(guard); res(); } };
     u.onend = fin; u.onerror = fin;
     const guard = setTimeout(fin, text.split(/\s+/).length * 450 + 3000);
     synth.speak(u);
   });
 }
-function speak(text) {
-  if (ttsCap) return ttsCap.speak(text.slice(0, 2000), { voice: "airy", language: "en" }).catch(e => {
-    if (e && e.code === "not_granted") { ttsCap = null; return speakSynth(text); }
+function speak(text, rate) {
+  const o = { voice: "airy", language: "en" }; if (rate) o.rate = rate;
+  if (ttsCap) return ttsCap.speak(text.slice(0, 2000), o).catch(e => {
+    if (e && e.code === "not_granted") { ttsCap = null; return speakSynth(text, rate); }
   });
-  return speakSynth(text);
+  return speakSynth(text, rate);
 }
 function stopSpeak() { if (ttsCap) { try { ttsCap.stop(); } catch (e) {} } if (synth) synth.cancel(); }
+/* 듣기 버튼: 누른 버튼만 "멈추기"로 바뀌고, 다시 누르면 멈춤 */
+const SAY = { speakQ: "질문 듣기", askSay: "발음 듣기" };
+let sayFrom = null;
+function sayLabel(on) { for (const id in SAY) $("#" + id).textContent = on && sayFrom === id ? "멈추기" : SAY[id]; }
+function sayBtn(id, text, rate) {
+  if (sayFrom === id && $("#" + id).textContent === "멈추기") { stopSpeak(); sayLabel(false); return; }
+  sayFrom = id;
+  if (!ttsCap) sayLabel(true);
+  Promise.resolve(speak(text, rate)).finally(() => { if (!ttsCap && sayFrom === id) sayLabel(false); });
+}
 
 /* ---------- 모의고사: 서베이 · 자가 평가 ---------- */
 function radios(box, name, items, saved) {
@@ -891,7 +903,10 @@ function copyText(btn, txt) {
   navigator.clipboard.writeText(txt).then(() => { btn.textContent = "복사됨"; setTimeout(() => btn.textContent = o, 1500); })
     .catch(() => { btn.textContent = "복사 안 됨, 직접 선택해 주세요"; setTimeout(() => btn.textContent = o, 2500); });
 }
-$("#speakQ").onclick = () => { const q = $("#q").value.trim(); if (!q) { $("#q").focus(); return; } speak(q); };
+$("#speakQ").onclick = () => { const q = $("#q").value.trim(); if (!q) { $("#q").focus(); return; } sayBtn("speakQ", q); };
+/* 발음 듣기: 보통보다 약간 빠른 말 속도(1.1배) */
+$("#askSay").onclick = () => { const t = $("#askText").value.trim(); if (!t) { $("#askText").focus(); return; } sayBtn("askSay", t, 1.1); };
+$("#askSay").hidden = !hasVoice();
 
 function emptyResult() {
   const box = $("#result"); box.replaceChildren();
@@ -1175,7 +1190,8 @@ use("sample").then(s => {
 use("tts").then(t => {
   if (!t) return;
   ttsCap = t;
-  t.onState(({ state }) => { $("#speakQ").textContent = state === "speaking" ? "멈추기" : "질문 듣기"; });
+  $("#askSay").hidden = false;
+  t.onState(({ state }) => sayLabel(state === "speaking"));
 });
 use("dictation").then(d => {
   const btn = $("#recBtn");
