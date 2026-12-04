@@ -624,7 +624,7 @@ $("#lvNext").onclick = () => {
   $("#rdShow").checked = LS.get("showText", false) || !hasVoice();
   $("#rdShow").disabled = !hasVoice();
   $("#rdVoice").textContent = ttsCap ? "Claude 음성으로 질문을 읽어 줘요." : synth ? "브라우저 음성으로 질문을 읽어 줘요. 소리가 안 나면 질문 글자 보기를 켜 주세요." : "이 화면에선 질문을 소리로 들을 수 없어요. 질문을 글자로 보여 줄게요.";
-  $("#rdDict").textContent = dict ? "답변 받아쓰기 버튼을 누르면 말한 내용을 받아써요. 처음 한 번 마이크 허용을 물어봐요."
+  $("#rdDict").textContent = dict ? "질문이 끝나면 받아쓰기가 저절로 켜져요. 그냥 말하면 돼요. 처음 한 번 마이크 허용을 물어봐요."
     : "이 화면에선 받아쓰기를 쓸 수 없어요. 휴대폰 녹음기로 답변을 녹음하고, 끝난 뒤 받아쓰기 텍스트를 붙여넣으면 피드백을 받을 수 있어요.";
   showStep("ready");
 };
@@ -659,7 +659,7 @@ $("#exGo").onclick = () => {
   const { items, spare } = assemble(SV);
   const now = Date.now();
   Object.assign(EX, { id: "m" + now, at: now, items, spare, i: 0, deadline: now + 40 * 60 * 1000, phase: "", replayed: false, replayUntil: 0, ansStart: 0,
-    showText: $("#rdShow").checked || !hasVoice(), running: true, survey: Object.assign({}, SV), level: SV.level, adjust: null, target, overall: null, endedAt: null });
+    showText: $("#rdShow").checked || !hasVoice(), running: true, survey: Object.assign({}, SV), level: SV.level, adjust: null, target, overall: null, endedAt: null, dictOff: false });
   route(); showStep("exam");
   $("#exNote").textContent = dict ? "" : "받아쓰기를 쓸 수 없어서 답변 시간만 재요. 휴대폰으로 녹음해 두세요.";
   $("#exStart").hidden = !dict;
@@ -683,8 +683,19 @@ async function play() {
   if (tok !== playTok || !EX.running) return;
   EX.phase = "answer"; EX.ansStart = Date.now();
   if (!EX.replayed && hasVoice()) EX.replayUntil = Date.now() + 5000;
-  $("#exState").textContent = dict ? "답변하세요. 답변 받아쓰기를 누르고 말하면 돼요." : "답변하세요.";
+  $("#exState").textContent = dict ? "답변하세요. 말하면 받아써요." : "답변하세요.";
   $("#exStart").disabled = false; $("#exNext").disabled = false; updReplay();
+  if (dict && !dict.active() && !EX.dictOff) startExamDict();
+}
+function startExamDict() {
+  dictMode = "exam"; recIdx = EX.i;
+  dict.start().catch(e => {
+    const c = e && e.code;
+    if (c === "not_granted") { EX.dictOff = true; $("#exStart").hidden = true; $("#exNote").textContent = "마이크 받아쓰기를 거절해서 꺼뒀어요. 휴대폰으로 녹음해 두세요."; }
+    else if (c === "dismissed") { EX.dictOff = true; $("#exNote").textContent = "허용 창이 닫혔어요. 답변 받아쓰기를 누르면 다시 물어봐요."; }
+    else if (c === "unavailable") { EX.dictOff = true; $("#exStart").hidden = true; $("#exNote").textContent = "이 계정에서는 받아쓰기를 쓸 수 없어요. 휴대폰으로 녹음해 두세요."; }
+    else if (c && c !== "stopped") $("#exNote").textContent = "받아쓰기를 시작하지 못했어요 (" + c + "). 답변 받아쓰기를 눌러 다시 켜 주세요.";
+  });
 }
 function updReplay() {
   const b = $("#exReplay");
@@ -712,13 +723,8 @@ $("#exStart").onclick = () => {
   if (!dict) return;
   EX.replayUntil = 0; updReplay();
   if (dict.active()) { dict.stop().catch(() => {}); return; }
-  dictMode = "exam"; recIdx = EX.i;
-  dict.start().catch(e => {
-    const c = e && e.code;
-    if (c === "not_granted") { $("#exStart").hidden = true; $("#exNote").textContent = "마이크 받아쓰기를 거절해서 꺼뒀어요. 휴대폰으로 녹음해 두세요."; }
-    else if (c === "dismissed") $("#exNote").textContent = "허용 창이 닫혔어요. 다시 누르면 다시 물어봐요.";
-    else if (c && c !== "stopped") $("#exNote").textContent = "받아쓰기를 시작하지 못했어요 (" + c + ").";
-  });
+  EX.dictOff = false;
+  startExamDict();
 };
 async function closeItem() {
   const it = EX.items[EX.i];
@@ -1200,7 +1206,10 @@ use("dictation").then(d => {
   let t0 = 0, acc = 0, tick = null, heard = false, quiet = null;
   const NOTE = "영어로 말하면 받아써요.";
   const note = t => $("#liveNote").textContent = t;
-  const gotWords = () => { if (!heard && dictMode !== "exam") note(NOTE); heard = true; clearTimeout(quiet); };
+  const gotWords = () => {
+    if (!heard) { if (dictMode === "exam") $("#exNote").textContent = ""; else note(NOTE); }
+    heard = true; clearTimeout(quiet);
+  };
   const show = () => $("#clock").textContent = fmt(acc + (t0 ? (performance.now() - t0) / 1000 : 0));
   d.onPartial(({ text }) => { if (dictMode === "test") { if (mt) { mt.part = text; mt.box.querySelector(".mtLive").textContent = (mt.text + " " + text).trim(); } return; }
     if (text.trim()) gotWords(); if (dictMode === "exam") $("#exPartial").textContent = text; else $("#partial").textContent = text; });
@@ -1233,7 +1242,25 @@ use("dictation").then(d => {
     }
     if (dictMode === "exam") {
       $("#exStart").textContent = state === "listening" ? "받아쓰기 멈추기" : "답변 받아쓰기";
-      if (state === "idle" && reason === "hidden" && EX.running) $("#exNote").textContent = "화면을 떠나서 받아쓰기가 멈췄어요. 다시 누르면 이어서 받아써요.";
+      if (state === "listening") {
+        heard = false; $("#exNote").textContent = "";
+        clearTimeout(quiet); quiet = setTimeout(() => { if (!heard && EX.running) $("#exNote").textContent = "15초째 받아쓴 말이 없어요. 마이크가 연결돼 있는지, 브라우저에서 마이크가 허용돼 있는지 확인해 주세요."; }, 15000);
+      }
+      if (state === "idle") {
+        clearTimeout(quiet);
+        const it = EX.items && EX.items[recIdx], left = $("#exPartial").textContent.trim();
+        if (it && left) it.transcript = (it.transcript.trim() ? it.transcript.trim() + " " : "") + left;
+        $("#exPartial").textContent = "";
+        const why = {
+          hidden: "화면을 떠나서 받아쓰기가 멈췄어요. 답변 받아쓰기를 누르면 이어서 받아써요.",
+          upstream_error: "마이크나 받아쓰기 서비스에 문제가 생겨 멈췄어요. 답변 받아쓰기를 눌러 다시 켜 주세요.",
+          rate_limited: "다른 곳(Claude 채팅 등)에서 받아쓰기를 쓰고 있어요. 그쪽을 끄고 답변 받아쓰기를 눌러 주세요.",
+          unavailable: "이 계정에서는 받아쓰기를 쓸 수 없어요. 휴대폰으로 녹음해 두세요.",
+          not_granted: "마이크가 막혀 있어요. 주소창의 마이크 권한을 허용한 뒤 답변 받아쓰기를 눌러 주세요.",
+          time_limit: "받아쓰기 시간이 다 돼서 멈췄어요. 답변 받아쓰기를 누르면 이어서 받아써요."
+        }[reason];
+        if (why && EX.running) $("#exNote").textContent = why;
+      }
       return;
     }
     if (state === "listening") {
