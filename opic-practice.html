@@ -504,7 +504,7 @@ const BANK = {
       ["What do you usually talk about with your family or friends? Tell me about the most recent conversation you had with them.", "가족·친구와 나누는 대화"]] }
   ]
 };
-/* 회차 모의고사: 영상이나 실제 시험 후기의 15문항을 그대로 묶은 것. 자기소개(1번)는 자동으로 붙어요.
+/* 회차 모의고사: 영상이나 실제 시험 후기의 15문항을 그대로 묶은 것. fox1~fox28은 여우오픽 모의고사 영상 댓글에서 모은 질문(26회는 댓글이 없어 빠짐). 자기소개(1번)는 자동으로 붙어요.
    새 회차는 groups에 [묶음 이름, [[영어 질문, 한글 뜻], ...]]로 14문항을 넣으면 돼요. */
 const SETS = [
   { id: "exam2", name: "내 2차 실제 시험 복기 (12/4)", src: "실제 시험 후기로 다시 쓴 질문이에요. 실제 문장과는 조금 달라요.", groups: [
@@ -521,6 +521,571 @@ const SETS = [
     ["카페 · 비교와 이슈", [
       ["How have cafes changed compared to the past? What were they like back then, and what are they like now?", "예전과 지금 카페 비교"],
       ["These days, cafes play many different roles. What roles do they play, and what do you think about it?", "요즘 카페의 다양한 역할과 내 생각"]]]
+  ] },
+  { id: "fox1", name: "여우오픽 1회 (날씨 / 집 / 식당)", src: "여우오픽 모의고사 1회 영상(youtu.be/-kapDJVUUD0) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["날씨", [
+      ["What is the weather like in your country? Also tell me about the seasons.", "우리나라 날씨와 계절"],
+      ["How is the weather today where you are? What is happening now?", "오늘 날씨"],
+      ["How has the weather changed in your country over time? Was the weather different when you were a child?", "날씨 변화 (어릴 때 vs 지금)"]]],
+    ["집", [
+      ["I would like to know about your house. How many rooms are there? Also tell me about your favorite room.", "집 묘사 · 좋아하는 방"],
+      ["Tell me about some problems you have experienced in your house. (For example, noise from neighbors, something broken, uncooperative roommate, etc.)", "집에서 겪은 문제들"],
+      ["Tell me about one of the problems you've mentioned above. What was the problem? And how did you deal with it?", "그중 한 문제와 해결"]]],
+    ["식당", [
+      ["Tell me about a typical restaurant in your country. What are they like and what kind of food do they serve?", "우리나라 식당"],
+      ["When was the last time you ate out? Where did you go? Who did you go there with? What did you eat?", "마지막 외식"],
+      ["Tell me about a special dish you had at a restaurant. How was the food? Was it memorable? Why?", "식당에서 먹은 특별한 음식"]]],
+    ["롤플레이 · 영화표", [
+      ["You want to watch a movie with your friend. Call a theater and ask 3 or 4 questions about the movie tickets.", "영화관에 표 질문 3~4개"],
+      ["You just found out you've been sold the wrong tickets. Ask someone at the movie theater for a solution, giving him/her 2 or 3 alternatives.", "표를 잘못 받음, 대안 2~3개"],
+      ["Have you ever had a problem with buying tickets or making a reservation? What was the situation, and how did you solve it?", "표 구매 · 예약 문제 경험"]]],
+    ["국내여행 · 비교와 이슈", [
+      ["You take vacations domestically. How is traveling different now compared to the past? Do you think traveling is easier or more difficult now than before?", "국내여행 과거 vs 지금"],
+      ["Tell me about some issues concerning traveling. How do people handle those issues or problems?", "여행 관련 이슈"]]]
+  ] },
+  { id: "fox2", name: "여우오픽 2회 (음악 감상 / 해변 / 모임·행사)", src: "여우오픽 모의고사 2회 영상(youtu.be/decnnBMC-0E) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["음악 감상", [
+      ["What type of music do you like listening to? Who is your favorite singer or composer?", "좋아하는 음악 · 가수"],
+      ["When and where do you listen to music? Do you listen to the radio? Or do you go to concert?", "언제 어디서 음악 듣나"],
+      ["When did you first become interested in listening to music? What kind of music did you listen to when you were a child? How has your interest in music changed over time?", "음악에 관심 갖게 된 계기"]]],
+    ["해변", [
+      ["Tell me about a beach you like to go to. Where is it? What does it look like? How often do you go to the beach?", "좋아하는 해변"],
+      ["Tell me about a beach you recently went to. What did it look like? What did you like about the beach?", "최근 간 해변"],
+      ["Tell me about a memorable trip to a beach. Where did you go? What did you do there? What made it so memorable?", "기억에 남는 해변 여행"]]],
+    ["모임 · 행사", [
+      ["Tell me about gatherings and celebration in your country. How do people celebrate them? And what do they do when they get together?", "우리나라 모임 · 행사"],
+      ["Tell me about the last gathering or celebration you went to. What was it? And what did you do there?", "마지막으로 간 모임"],
+      ["Tell me about a memorable experience you had at a gathering or celebration. What happened? And why is it unforgettable?", "모임에서 기억에 남는 경험"]]],
+    ["롤플레이 · 가구", [
+      ["I'd like to give you a situation and ask you to act it out. You want to buy a piece of furniture for your house. Ask the sales person at the furniture store 3 or 4 questions about the furniture you want to buy.", "가구 사려고 질문 3~4개"],
+      ["I'm sorry but there is a problem I want you to resolve. You just found out that there is a problem with the furniture you bought. Call the store, explain the situation and suggest 2 or 3 solutions.", "산 가구에 문제, 대안 2~3개"],
+      ["Have you ever had a problem with something you bought? What was the problem and how did you solve it?", "산 물건에 문제 있었던 경험"]]],
+    ["가족 · 친구 · 비교와 대화", [
+      ["Pick 2 of your friends or family members. How are they similar and how are they different?", "가족 · 친구 두 명 비교"],
+      ["What do you usually talk about with your friends or family members? Tell me about the last conversation you had with one of them.", "가족 · 친구와 나누는 대화"]]]
+  ] },
+  { id: "fox3", name: "여우오픽 3회 (집 / 가족·친구 / 약속)", src: "여우오픽 모의고사 3회 영상(youtu.be/McsOSM8Parc) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["집", [
+      ["Describe your house to me. What does it look like? What types of room does it have? Also tell me about your favorite room.", "집 묘사 · 좋아하는 방"],
+      ["What activities do you usually do when you are at home? What do you do on weekdays and what do you do on weekends?", "집에서 하는 일 (평일 · 주말)"],
+      ["Tell me about the house you lived in when you were a child. How is it different from the house you live in now?", "어릴 때 집 vs 지금 집"]]],
+    ["가족 · 친구", [
+      ["Tell me about one of your family members or friends. What is he or she like? Tell me about the person in detail.", "가족 · 친구 한 명 소개"]]],
+    ["약속", [
+      ["What kind of appointments do you usually make? Who do you make appointments with and how do you make them?", "평소 잡는 약속"],
+      ["Tell me about an appointment you made when you were a child. What was the appointment for? Was it with a doctor or a dentist? How did it go?", "어릴 때 약속 (병원 등)"],
+      ["Tell me about a memorable experience you had during an appointment. Was it unexpected? What happened? And how did you deal with the situation?", "약속 중 기억에 남는 경험"]]],
+    ["해외여행", [
+      ["Tell me about your first trip abroad. Where did you go? And who did you go with? What did you do there?", "첫 해외여행"],
+      ["Tell me about a memorable or unforgettable experience you had while traveling abroad. What happened and why was the experience memorable?", "해외여행 중 잊지 못할 경험"]]],
+    ["롤플레이 · 공원 약속", [
+      ["I'd like to give you a situation and ask you to act it out. Your friend wants to go to a park this weekend and invited you to go together. Call your friend and ask 3 or 4 questions about your friend's plan.", "친구에게 공원 계획 질문 3~4개"],
+      ["I'm sorry but there is a problem I want you to resolve. You were supposed to pick up your friend to go to park together but something came up, so you can't make it. Call your friend, explain the situation and suggest 2 or 3 alternatives.", "친구를 데리러 못 감, 대안 2~3개"],
+      ["Tell me about a memorable experience you had at a park. What happened and why was it memorable to you, also how did you deal with the situation.", "공원에서 기억에 남는 경험"]]],
+    ["인터넷 · 이슈", [
+      ["Tell me about some issues people are concerned about related to internet these days, maybe there are security or safety related issues? Also how do they affect people's lives.", "인터넷 관련 우려"],
+      ["How is using the internet different among people in different age groups? What do younger people normally do on the internet and what do older people do on the internet?", "세대별 인터넷 사용 차이"]]]
+  ] },
+  { id: "fox4", name: "여우오픽 4회 (교통수단 / 캠핑 / 자유시간)", src: "여우오픽 모의고사 4회 영상(youtu.be/LU9x3B8PTbk) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["교통수단", [
+      ["Tell me about transportation in your country. What types of transportation do people use?", "우리나라 교통수단"],
+      ["What kind of transportation do you use to get around? Do you use public transportation? Or do you drive?", "내가 쓰는 교통수단"],
+      ["Sometimes riding a subway or bus can be uncomfortable, have you ever had any problems while taking public transportation?", "대중교통 이용 중 문제 경험"]]],
+    ["캠핑", [
+      ["Where do you enjoy going camping? Describe the place where you often go camping and as much details as you can.", "자주 가는 캠핑장"],
+      ["When did you first start camping? How did you become interested in camping?", "캠핑 시작한 계기"],
+      ["Tell me about your most memorable camping trip. Where did you go? What did you do while you were camping? Why was it so memorable?", "가장 기억에 남는 캠핑"]]],
+    ["자유시간", [
+      ["I'd like to know what people in your country do in their free time. What activities do people do? And how do they spend their free time?", "사람들의 여가 활동"],
+      ["How have the ways you spend your free time changed over the years? What did you do when you had free time in the past? And what do you do when you have free time now?", "여가 보내는 방식 변화"],
+      ["Tell me about the last time you had free time? When was it? And what did you do? Who did you spend the time with?", "마지막 자유시간"]]],
+    ["롤플레이 · 여행사", [
+      ["You want to go on a trip. Call a travel agency, and ask 3 or 4 questions about the trip you want to take.", "여행사에 질문 3~4개"],
+      ["You made a reservation for a trip. But something came up, so you cannot go. You have to change your flight schedule. Call a travel agency, explain the situation and give 2 or 3 alternatives.", "일정 변경 요청, 대안 2~3개"],
+      ["Have you ever had a problem while planning for a trip? What was the problem? And how did you solve the problem?", "여행 계획 중 문제 경험"]]],
+    ["영화 · 비교와 이슈", [
+      ["Compare the movies today to movies you watched when you were a child. How have movies changed over the years? Tell me the similarities and differences between them.", "예전 영화 vs 요즘 영화"],
+      ["What issues about movies do you talk about with your friends or your family members these days? What are they and why are they big issues?", "요즘 영화 관련 이야깃거리"]]]
+  ] },
+  { id: "fox5", name: "여우오픽 5회 (은행 / 지형·야외활동 / 카페)", src: "여우오픽 모의고사 5회 영상(youtu.be/f_69Heub-1A) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["은행", [
+      ["Tell me about banks in your country. Where are they located? and What do they look like?", "우리나라 은행"],
+      ["What do you do when you go to the bank? Tell me what you typically do when you go the bank in as much detail as you can.", "은행에서 하는 일"],
+      ["How have banks changed over the years? How were banks when you were young? and How are they now?", "은행 변화 (어릴 때 vs 지금)"]]],
+    ["지형 · 야외활동", [
+      ["Tell me about your country's geography. Are there mountains, rivers or lakes in your country?", "우리나라 지형"],
+      ["What are some typical activities people in your country do? Do they go hiking, go swimming or ride their bicycle?", "사람들이 하는 야외활동"],
+      ["Tell me about a special landscape you've seen. What is special about it? When did you see it?", "특별한 풍경을 본 경험"]]],
+    ["카페", [
+      ["Tell me about cafes or coffee shops in your country. What are they like? What do people usually do there?", "우리나라 카페"],
+      ["Tell me about the first time you went to a coffee shop. When was it? Who did you go with? What do you remember the most about it?", "처음 카페 간 기억"],
+      ["Tell me about the most memorable event you've had when you were a cafe. What happened? and What made it so memorable to you?", "카페에서 기억에 남는 일"]]],
+    ["롤플레이 · 친척 집", [
+      ["I'd like to give you a situation and ask you to act it out. Your relatives are going to travel and their house is going to be empty. You are asked to watch the house while they are gone on the trip. Call your relatives and ask 3 or 4 questions about what you need to do.", "친척 집 봐주기, 질문 3~4개"],
+      ["I'm sorry, but there is a problem I need you to resolve. You just arrived at your relatives' house. But you cannot get into the house because you cannot find the key to the house. Call your relatives and a couple of questions to solve the problem.", "집에 못 들어감, 대안 2~3개"],
+      ["That's the end of the situation. Have you ever been in a situation you couldn't keep a promise of the friend of family member? What was the reason you couldn't keep the promise? and How did you deal with the situation?", "약속을 못 지킨 경험"]]],
+    ["음악 · 비교와 이슈", [
+      ["Talk about two different kinds of music or musician do you like. What are some dissimilarities and differences between them?", "좋아하는 음악 두 종류 비교"],
+      ["Tell me about some music gadgets or equipment people in your country are interested in. Why are people interested in these music gadgets or equipment?", "사람들이 관심 갖는 음악 기기"]]]
+  ] },
+  { id: "fox6", name: "여우오픽 6회 (산업 / 콘서트 / 국내여행)", src: "여우오픽 모의고사 6회 영상(youtu.be/gUbGn2hzlIE) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["산업", [
+      ["Tell me about a rising industry or company in your country. What is it? And why is that industry or company rising and becoming popular?", "떠오르는 산업 · 회사"],
+      ["Tell me about a promising company in that industry you mention about. Why is the company promising? What benefit does it bring to your society?", "그 산업의 유망 기업"],
+      ["Tell me about recent changes in that company you mention about. For example, the company released a new product.", "그 회사의 최근 변화"]]],
+    ["콘서트", [
+      ["What kind of concert do you like to go to? Why do you like those kinds of concerts?", "좋아하는 콘서트"],
+      ["When did you start going to concerts? How did you first become interested in going concerts?", "콘서트 가기 시작한 계기"],
+      ["Tell me about the last time you went to a concert. Who's concert was it? Where was it? And who did you go with?", "마지막 콘서트"]]],
+    ["국내여행", [
+      ["You indicated on the survey that you enjoy traveling domestically. What is your favorite location? And why do you like that place?", "좋아하는 국내 여행지"],
+      ["Tell me about your trip you took in your youth, where did you go? And who did you go with? Why did you go there?", "어릴 때 국내 여행"],
+      ["Have you had any interesting or unforgettable experiences while you are traveling in your own country? Tell me what happened in detail.", "국내여행 중 잊지 못할 경험"]]],
+    ["롤플레이 · 병원 예약", [
+      ["I'd like to give you a situation and ask you to act it out. You want to make a doctor appointment . Call the doctor's office and ask 3 or 4 questions about making an appointment.", "병원 예약 질문 3~4개"],
+      ["I'm sorry but there's a problem i want you to resolve. You made an appointment with your doctor, but something came up. So you cannot make it. Call the doctor's office, explain the situation and reschedule the appointment.", "예약 변경, 대안 2~3개"],
+      ["Tell me about an experience when you had to cancel an appointment you made. What happened? Why did you had to cancel the appointment? And how did you deal with the situation?", "예약을 취소한 경험"]]],
+    ["지형 · 비교와 이슈", [
+      ["Tell me about a country that has similar geographical features to your country. What changes has that country had in a recent year?", "지형이 비슷한 나라"],
+      ["Tell me about an article you read about the country you mentioned about. Was it political or economical news about the country? What was the news about?", "그 나라 관련 기사"]]]
+  ] },
+  { id: "fox7", name: "여우오픽 7회 (재활용 / 명절 / 영화)", src: "여우오픽 모의고사 7회 영상(youtu.be/lHDYRihKo3c) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["재활용", [
+      ["Tell me about recycling in your country, How do people recycle? And what do they recycle?", "우리나라 재활용 방식"],
+      ["How do you recycle? Do you recycle everyday? where do you take the recycling items to? Tell me all the steps you take for recycling.", "내가 재활용하는 방법"],
+      ["Tell me about a memorable or unexpected accident you've experienced while you were recycling. what happened? Why was it memorable to you?", "재활용 중 기억에 남는 일"]]],
+    ["명절", [
+      ["Let's talk about Holidays in your country. What holidays are there? How were they celebrate it?", "우리나라 명절"],
+      ["Tell me about Holiday experience to had when you were a child. What did you do? And who did you spend a holiday with?", "어릴 때 명절 경험"],
+      ["Tell me about the last Holiday you had. What did you do? Was there anything about that holiday?", "지난 명절"]]],
+    ["영화", [
+      ["What is your favorite kind of movie? Why do you like watch that type of movie?", "좋아하는 영화 장르"],
+      ["Tell me about the last time you went to a movie. Who did you go with? What did you do before and after going to the movie?", "마지막 영화관 (전후 포함)"],
+      ["Tell me about the most memorable movie you've seen. What was it about? How did you feel while watching it?", "가장 기억에 남는 영화"]]],
+    ["롤플레이 · 해변 약속", [
+      ["You want to go to the beach with your friend. Call your friend, And ask 3 or 4 questions to make plan to go to the beach.", "친구에게 해변 계획 질문 3~4개"],
+      ["I'm sorry, But there a problem I want you to resolve. you were suppose to go to the beach with your friend. But you just heard the weather will be very bad that day. Call your friend, explain a situation and give 2 or 3 solutions.", "해변에 못 감, 대안 2~3개"],
+      ["Have you ever had a problem or unexpected you've been at the beach? What was the situation? and How did you handle it?", "해변에서 문제 · 뜻밖의 경험"]]],
+    ["집 · 비교와 이슈", [
+      ["I'd like to know where you live. How do you solve problems when something happened in your house? How are the ways to solve problems at your home different from the ways your parents solve problems at their home.", "집 문제 해결 방식 비교"],
+      ["Tell me about some issues people have when they rent a house or an apartment? What are the things people are concerned about when renting a house or an apartment? And how do they dill with them?", "집 렌트 관련 이슈"]]]
+  ] },
+  { id: "fox8", name: "여우오픽 8회 (패션 / 공원 / 호텔)", src: "여우오픽 모의고사 8회 영상(youtu.be/T8wrBYvtbpc) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["패션", [
+      ["What kind of clothes do people wear in your country? What are some fashion trends or special fashion styles in your country?", "우리나라 패션"],
+      ["What clothes you like to wear? What do you usually wear? What are you wearing now?", "내 옷 스타일 · 지금 입은 옷"],
+      ["Fashion trends change all the time. What kind of clothes were popular when you were younger? What kind of clothes are popular now?", "예전 유행 vs 지금"]]],
+    ["공원", [
+      ["Please describe the park you often go to. Where is it located? What does it look like? What do people do there?", "자주 가는 공원"],
+      ["How did you first become interested in going to parks? How has your interest in going the parks changed over time?", "공원에 관심 갖게 된 계기"],
+      ["Tell me one memorable experience you had at a park. What happened and why was it memorable?", "공원에서 기억에 남는 경험"]]],
+    ["호텔", [
+      ["Tell me about hotels in your country. What are they like? Where they located?", "우리나라 호텔"],
+      ["Can you tell me about the last time you stayed at a hotel? Where did you stay? What did you do at the hotel?", "마지막 호텔 숙박"],
+      ["Tell me about a memorable hotel you stayed at. Which hotel was it and why was that hotel special to you?", "기억에 남는 호텔"]]],
+    ["롤플레이 · 생일파티", [
+      ["I would like to give you a situation and ask you to act it out. You have been invited to your friend's birthday party. And the party is going to be held at a bar. Call your friend and ask 3 or 4 questions about the location of the party.", "생일파티 초대, 친구에게 질문 3~4개"],
+      ["I'm sorry. But there's a problem I want you to resolve. You have to take a test tomorrow. So you cannot make it to your friend's birthday party. Call your friend explain the situation and give 2 or 3 alternatives.", "시험 때문에 못 감, 대안 2~3개"],
+      ["Have you ever been in a situation you had to cancel or change your plan because something came up? What was the situation? And how did you solve the problem?", "일이 생겨 계획을 바꾼 경험"]]],
+    ["해외여행 · 비교와 이슈", [
+      ["You indicated in the survey that you take vacations internationally. How has the traveling abroad changed over the years? Is it easier or more difficult to travel compare to the past?", "해외여행의 변화"],
+      ["Tell me about things that are important to people when they travel to overseas? What are the things people are interested in seeing? What are the things that unimportant to do to travelers?", "해외여행 때 사람들이 중요하게 여기는 것"]]]
+  ] },
+  { id: "fox9", name: "여우오픽 9회 (국내여행 / 전화 / 건강)", src: "여우오픽 모의고사 9회 영상(youtu.be/61ww8uGvDe8) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["국내여행", [
+      ["You indicated the survey that you take vacations domestically. Tell me about some of the places that you would like to visit. Describe the places and also tell me why you would like to visit those places.", "좋아하는 국내 여행지"],
+      ["What do you usually prepare when you take a trip? What are the things you do to prepare for your trips?", "여행 준비"],
+      ["Tell me about a memorable or unforgettable thing that happened when you traveled in your own country. What happened and what made the experience memorable to you?", "국내여행 중 잊지 못할 일"]]],
+    ["전화", [
+      ["You may talk on the phone with your family or friends. When you talk on the phone, what do you normally talk about?", "통화할 때 주로 하는 얘기"],
+      ["When and where do you chat on the phone? Who do you usually talk to on the phone?", "언제 어디서 누구와 통화"],
+      ["Tell me about a memorable phone conversation you had. When was it and who did you talk to? Why is it memorable to you?", "기억에 남는 통화"]]],
+    ["건강", [
+      ["Tell me about a healthy person you know. Why do you think that person is healthy?", "건강한 사람 소개"],
+      ["What things have you tried to stay healthy? Did you eat healthy food? Did you regularly work out?", "건강을 위해 해본 것"],
+      ["Tell me about some health problems we can have. What are things I can happened related to health? And how can make it fixed?", "건강 문제와 예방"]]],
+    ["롤플레이 · 콘서트", [
+      ["I would like to give you a situation and ask you to act it out. You want to buy two tickets to a concert. Call the ticket office and ask 3 or 4 questions about buying the tickets.", "콘서트 표 2장 질문 3~4개"],
+      ["I'm sorry. But there's a problem I want you to resolve. You were supposed to go to a concert with your friend. But you can't because you're very sick. Call your friend explain the situation and give 2 or 3 alternatives.", "콘서트에 못 가게 됨, 대안 2~3개"],
+      ["Have you ever been in a situation you had to cancel a plan at the last minutes because something suddenly came up? What was the problem and how did you solve the problem?", "막판에 계획을 취소한 경험"]]],
+    ["공원 · 비교와 이슈", [
+      ["Compare two different parks you know. How are they different? How are they similar? Which one do you like better? And why do you like it better?", "공원 두 곳 비교"],
+      ["Let's talk about the issues that parks are face with these days. What do you think are the challenges that parks face? What is current(?) concerns? And how can they be solved?", "공원이 겪는 문제"]]]
+  ] },
+  { id: "fox10", name: "여우오픽 10회 (술집 / 가구 / 음악 감상)", src: "여우오픽 모의고사 10회 영상(youtu.be/bNfdngo7QMc) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["술집", [
+      ["Please describe the bar you often go to. What does it look like?", "자주 가는 술집"],
+      ["Who do you usually go to the bar with. When you go, what do you usually drink and what do you do there?", "술집에 누구와 가서 무엇을"],
+      ["Have you ever had a memorable experience at a bar? What happened and why is it so memorable?", "술집에서 기억에 남는 경험"]]],
+    ["가구", [
+      ["Tell me about your favorite piece of furniture in your house? What does it look like and why do you like that piece of furniture?", "좋아하는 가구"],
+      ["Tell me about the furniture you had when you were a child. How was it different from the furniture you have now?", "어릴 때 가구 vs 지금"],
+      ["Have you ever had any problems with a piece of furniture. Was it broken? did it have a stain? tell me what happened and how you solved the problem.", "가구에 문제 있었던 경험"]]],
+    ["음악 감상", [
+      ["What kind of music do you listen to? Who is your favorite musician or composer?", "좋아하는 음악 · 가수"],
+      ["How did you first become interested in listening to music? How has your taste in music developed and changed over time?", "음악 관심 계기와 취향 변화"],
+      ["Do you have any experience of listening to live music? What was it? who were you with? and how did you like it?", "라이브 음악 경험"]]],
+    ["롤플레이 · MP3", [
+      ["I'd like to give you a situation and ask you to act it out. You want to buy an mp3 player. Call your friend and ask 3 or 4 questions about your friend's mp3 player to help you decide which mp3 player to buy.", "MP3 사려고 친구에게 질문 3~4개"],
+      ["I'm sorry but there's a problem I want you to resolve. You borrowed an mp3 player from your friend but you accidently broke it. Call your friend, explain a situation and just suggest 2 or 3 alternatives.", "빌린 MP3를 고장 냄, 대안 2~3개"],
+      ["That's the end of the situation. Have you ever been in a situation where you or someone you know broke a piece of equipment? What was the problem and how did you solve it?", "물건을 고장 낸 경험"]]],
+    ["건강 · 비교와 이슈", [
+      ["How has the way people maintain their health change in your country over the years? What things are different about maintaing health from the past to the present?", "건강 관리 방식 변화"],
+      ["Tell me about some health related issues that are in the news recently. Why are the issues and what are people saying about them? Talk about problems that are related to health in detail.", "최근 건강 관련 이슈"]]]
+  ] },
+  { id: "fox11", name: "여우오픽 11회 (캠핑 / 집 / 포장·배달 음식)", src: "여우오픽 모의고사 11회 영상(youtu.be/mEkfQQXTm0Q) 댓글 받아쓰기가 어색하고 6·14번이 겹쳐 있어, 문장을 다듬고 그 두 문제는 같은 주제 기출로 채웠어요.", groups: [
+    ["캠핑", [
+      ["Where do you enjoy going camping? Describe the campground you often go to in as much detail as you can.", "자주 가는 캠핑장"],
+      ["What do you usually do when you go camping? Tell me about some activities you do while camping.", "캠핑 가서 하는 일"],
+      ["Tell me about a memorable experience you had while camping. What happened, and why was it so memorable?", "기억에 남는 캠핑"]]],
+    ["집", [
+      ["Describe your house to me. What does it look like? What types of rooms does it have? Also, tell me about your favorite room.", "집 묘사 · 좋아하는 방"],
+      ["What do you usually do at home? Tell me about your typical day at home.", "집에서 하는 일"],
+      ["Can you tell me about a change you made to your home? What was the change, and why did you decide to make it?", "집에 준 변화"]]],
+    ["포장 · 배달 음식", [
+      ["Tell me about take-out or delivery restaurants you like. How often do you order from them? What are they like, and what kind of food do they offer?", "좋아하는 포장 · 배달 음식점"],
+      ["Can you tell me about the last time you ate something from a take-out or delivery restaurant? Who did you eat with, and what did you eat?", "마지막 포장 · 배달"],
+      ["Tell me about a special occasion when you used a take-out or delivery restaurant. What food did you get, and how was it?", "특별한 날 포장 · 배달"]]],
+    ["롤플레이 · 렌터카", [
+      ["I'd like to give you a situation and ask you to act it out. You want to rent a car for a week. Call a car rental company and ask three or four questions about renting a car.", "렌터카 회사에 질문 3~4개"],
+      ["I'm sorry, but there's a problem I need you to resolve. You rented a car, but there are some problems with it. Call the car rental company, explain the situation, and suggest two or three alternatives.", "빌린 차에 문제, 대안 2~3개"],
+      ["That's the end of the situation. Have you ever rented a car? Why did you rent it? Tell me in detail about your experience of renting a car.", "차를 빌린 경험"]]],
+    ["재활용 · 비교와 이슈", [
+      ["How has recycling changed over the years? How did people recycle in the past, and how do they recycle now?", "재활용 변화"],
+      ["Tell me about a recycling-related issue that was in the news recently. What was the news about, and why was it an issue?", "최근 재활용 관련 뉴스"]]]
+  ] },
+  { id: "fox12", name: "여우오픽 12회 (해변 / 영화 / 인터넷)", src: "여우오픽 모의고사 12회 영상(youtu.be/6jaqjlhyv2E) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["해변", [
+      ["Tell me about a beach you like to go to. Where is it? What does it look like? How often do you go to that beach?", "좋아하는 해변"],
+      ["When do you go to the beach? Who do you usually go to the beach with? What do you do when you go to the beach?", "해변에 언제 · 누구와 · 무엇을"],
+      ["Tell me about a memorable trip to the beach? Where did you go? What did you do there? What made it so memorable?", "기억에 남는 해변 여행"]]],
+    ["영화", [
+      ["What is the movie theater you go to the most often? Where is it? What does it look like?", "자주 가는 영화관"],
+      ["Tell me about the most memorable movie you watched. What was it about? Why was the movie memorable are special to you?", "가장 기억에 남는 영화"],
+      ["Tell me about actor or actress who's on the news recently. Why was he or she on the news. And what was the issue about?", "뉴스에 나온 배우"]]],
+    ["인터넷", [
+      ["What do you usually do on the internet? Do you shop online? read books? or post of the videos?", "인터넷으로 하는 일"],
+      ["Tell me about your first internet surfing experience. What are the things you remember about that experience?", "처음 인터넷 써본 경험"],
+      ["You may have things that you remember seen on the internet. Tell me about the memorable things you have seen on the internet. Why were they memorable to you?", "인터넷에서 본 기억에 남는 것"]]],
+    ["롤플레이 · 은행", [
+      ["I would like to give you a situation and ask you to act it out. You are at in bank now. Because you want to open a bank account. Ask the banker tell her 3 or 4 questions about opening in new account.", "은행 계좌 개설 질문 3~4개"],
+      ["I'm sorry but there is a problem I need you to resolve. You just found out that you left your credit card at a restaurant. Call the restaurant and explain the situation. Describe in the table the you sat at and the card you left. Then discuss how to get the card back.", "식당에 카드를 두고 옴, 해결"],
+      ["That's the end of the situation. Have you ever had any problems at a bank? What happened? How did you solve the problem?", "은행에서 문제 있었던 경험"]]],
+    ["공원 · 비교와 이슈", [
+      ["Compare the activities that children do at parks with does adults do at parks. Also, compare facilities at parks for children and adults. How are they different.", "공원: 아이 vs 어른 비교"],
+      ["Let's talk about some issues that parks are face with these days. What do you think are the challenges that park face? What is the closest concerned? And how can they be solved?", "공원이 겪는 문제"]]]
+  ] },
+  { id: "fox13", name: "여우오픽 13회 (카페 / 기술 / 해외여행)", src: "여우오픽 모의고사 13회 영상(youtu.be/3Wlboe3g5WA) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["카페", [
+      ["Tell me about the cafe you often go to. What does it look like? What is special about that cafe?", "자주 가는 카페"],
+      ["When you go to a cafe? What do you usually do there? Do you read, do you eat something, or do you have a gathering?", "카페에서 하는 일"],
+      ["How have coffee shops changed over the years? What were they like when you were a child? And what are they like now?", "카페 변화 (어릴 때 vs 지금)"]]],
+    ["기술", [
+      ["What is the technology you use most often? Is it your computer, or your phone? How often do you use it? And what do you do with it?", "가장 자주 쓰는 기술"],
+      ["How has technology changed over the years? Which things have changed since you were a child?", "기술 변화"],
+      ["Have you had trouble using new technology? What was the problem? Explain the problem you had with technology in detail.", "새 기술 쓰다 겪은 문제"]]],
+    ["해외여행", [
+      ["Where do people in your country like to visit? What are the reasons they like to go to the those places or areas?", "사람들이 좋아하는 여행지"],
+      ["Tell me about an overseas trip you took when you were a child. Where did you go? And who did you go with? What did you do there?", "어릴 때 해외여행"],
+      ["Tell me about unforgettable experience you or someone you know experienced while travelling abroad. What happened? And why was the experience memorable?", "해외여행 중 잊지 못할 경험"]]],
+    ["롤플레이 · 해외 친구 방문", [
+      ["You're going to visit your friend who lives abroad. Call your friend and ask 3 or 4 questions about the country including as geography to help you plan the trip.", "해외 사는 친구에게 질문 3~4개"],
+      ["You were supposed to travel abroad and visit your friend who lives there. But something happened to you, so you cannot go. Call your friend, explain the situation. And suggest 2 or 3 alternatives.", "못 가게 됨, 친구에게 설명 · 대안"],
+      ["Have you ever traveled overseas? How was the geography of the place you visited different from the geography of your country?", "다녀온 나라와 우리나라 지형 비교"]]],
+    ["직업 · 비교와 이슈", [
+      ["Tell me about the things people do to prepare for their job. Do they get job-training, or do they go to a school?", "사람들의 취업 준비"],
+      ["What companies do people in your country want to work for these days? Also, tell me about the reasons people want to work at those companies.", "요즘 인기 있는 회사와 이유"]]]
+  ] },
+  { id: "fox14", name: "여우오픽 14회 (해외여행 / 가족·친구 / 약속)", src: "여우오픽 모의고사 14회 영상(youtu.be/IxnKY1OjDjA) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["해외여행", [
+      ["Tell me about a city or country you visited. What was it like?", "가본 도시 · 나라"],
+      ["What do you usually do when you travel abroad? Tell me some activities you do, or your travelling overseas.", "해외여행 때 하는 일"],
+      ["Tell me about your first trip abroad. Where did you go, and who did you go with? What did you do there?", "첫 해외여행"]]],
+    ["가족 · 친구", [
+      ["Tell me about one of your family members or friends. What is he or she like? Tell me about the person in detail.", "가족 · 친구 한 명"],
+      ["What have you done recently with your family members or friends? Tell me about the last time you did something with them.", "최근 가족 · 친구와 한 일"],
+      ["Tell me about a time you visited a friend or family member. Who did you visit, and what did you do with that person?", "가족 · 친구를 방문한 경험"]]],
+    ["약속", [
+      ["What kinds of appointments do you usually make with people? How do you make the appointments, and who do you make them with?", "평소 잡는 약속"],
+      ["What was the last appointment you made? What was it about? What did you do to make the appointment?", "마지막 약속"],
+      ["Tell me about an appointment you had that gave you a memorable experience. What happened? And why was it memorable?", "기억에 남는 약속"]]],
+    ["롤플레이 · 집 구하기", [
+      ["You want to find a new house to move to. Call a real estate agency, and ask 3 or 4 questions about getting a house.", "부동산에 질문 3~4개"],
+      ["You just moved in, but you found out that the window is broken. Call the repair shop, explain the situation. And also tell the person why you need to get it fixed as soon as possible.", "창문이 깨짐, 수리점에 설명 · 대안"],
+      ["Have you ever broken something in your house? What was the situation, and how did you solve the problem?", "집에서 뭔가 고장 낸 경험"]]],
+    ["술집 · 비교와 이슈", [
+      ["How have bars changed over the years? How bars and activities people do at bars change?", "술집 변화"],
+      ["You may hear news about bars or pubs. Tell me about a media report about bars or pubs. Were the police involved? Tell me what happened in detail.", "술집 관련 뉴스"]]]
+  ] },
+  { id: "fox15", name: "여우오픽 15회 (음식 / 휴대폰 / 공원)", src: "여우오픽 모의고사 15회 영상(youtu.be/yn0VFIKyJRE) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["음식", [
+      ["Tell me about some popular food or dish in your country. Why is it popular and special?", "우리나라 인기 음식"],
+      ["What do you usually eat? Tell me about the food you typically eat.", "평소 먹는 음식"],
+      ["Have you ever had a memorable experience while you were eating something? What happened? And why is it so memorable to you?", "먹다가 기억에 남는 경험"]]],
+    ["휴대폰", [
+      ["What do you like most about your phone? For example, you like certain applications or the camera? Tell me what you like most about your phone and also why you like it.", "폰에서 가장 좋은 점"],
+      ["Tell me about your first phone. How was it different from the phone you have now? Tell me about the differences between the phone you used back then and the one you use now.", "첫 폰 vs 지금 폰"],
+      ["Have you ever had a problem using your phone? What was the problem? And how did you deal with the situation?", "폰 문제 경험"]]],
+    ["공원", [
+      ["Please describe the park you often go to. Where is it located? What does it look like? What do people do there?", "자주 가는 공원"],
+      ["Tell me about the last time you went to the park. When was it? Who did you go with? And what did you do there?", "마지막 공원 방문"],
+      ["Tell me one memorable experience you had at a park. What happened? And why was it memorable?", "공원에서 기억에 남는 경험"]]],
+    ["롤플레이 · 카페 주문", [
+      ["You want to drink a coffee from a coffee shop that has recently opened. Call the coffee shop, and ask 3 or 4 questions. For example, the menu they have, and how to order a coffee.", "새 카페에 질문 3~4개"],
+      ["You just found out that you got the wrong coffee. Call the coffee shop, explain the situation, and suggest 2 or 3 solutions.", "커피가 잘못 나옴, 대안 2~3개"],
+      ["Have you ever ordered something and there was something wrong with it? Tell me about the situation and detail.", "주문한 게 잘못된 경험"]]],
+    ["집 · 비교와 이슈", [
+      ["How have houses changed over the years? Talk to me about some changes in housing structures in your country.", "집 구조 변화"],
+      ["What are some problems that people go through when they rent a house or apartment? How do they deal with them?", "집 렌트할 때 문제"]]]
+  ] },
+  { id: "fox16", name: "여우오픽 16회 (건강 / 카페 / 음악 감상)", src: "여우오픽 모의고사 16회 영상(youtu.be/tDd601t-sbY) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["건강", [
+      ["What kinds of healthy foods do people eat in your country? What are these foods, and where do people buy them?", "우리나라 건강식"],
+      ["What do you do to stay healthy? Tell me about the things you do to maintain your health.", "건강 유지 방법"],
+      ["How has the way people maintain their health changed? What did people do to stay healthy when you were a child, and what do they do now?", "건강 관리 방식 변화"]]],
+    ["카페", [
+      ["You indicated in the survey that you go to coffee shops. Tell me about a coffee shop you like to visit. What is special about that café or coffee shop?", "좋아하는 카페"],
+      ["What do you usually do when you're at a coffee shop? Do you read, eat something, or have meetings?", "카페에서 하는 일"],
+      ["Share a memorable experience you had at a coffee shop. What happened? How did you deal with the situation?", "카페에서 기억에 남는 경험"]]],
+    ["음악 감상", [
+      ["You indicated in the survey that you like to listen to music. What kind of music do you listen to? Who is your favorite musician or composer?", "좋아하는 음악 · 가수"],
+      ["How did you first become interested in listening to music? What kinds of music did you like listening to, and how has your taste in music changed over time?", "음악 관심 계기와 취향 변화"],
+      ["Tell me about a time you listened to live music. Was it at a concert? Who did you go with? Was it memorable?", "라이브 음악 경험"]]],
+    ["롤플레이 · 미용실", [
+      ["You have an important meeting in two days, so you want to get a haircut. Call the hair salon and ask three or four questions to make an appointment no later than tomorrow afternoon.", "미용실에 질문 3~4개"],
+      ["You just got your hair cut, but you are not happy with it. You think the haircut was done badly. Call the hair salon, explain the situation, and ask if there is a solution.", "머리가 마음에 안 듦, 대안 2~3개"],
+      ["Do you have a memorable experience at a hair salon? What happened? What made it so memorable?", "미용실에서 기억에 남는 경험"]]],
+    ["집 · 비교와 이슈", [
+      ["How do you deal with problems at home? How do your parents handle these kinds of problems? What are the differences between how you and your parents solve problems at home?", "집 문제 해결: 나 vs 부모님"],
+      ["What are some common problems people face when renting a home? Why do these problems occur, and how do people solve them?", "집 렌트할 때 문제"]]]
+  ] },
+  { id: "fox17", name: "여우오픽 17회 (인터넷 / 해변 / 집)", src: "여우오픽 모의고사 17회 영상(youtu.be/Tw03mteq9dE) 댓글에 한글로만 적혀 있어 영어로 옮긴 질문이에요.", groups: [
+    ["인터넷", [
+      ["What do people usually do on the internet? Do they watch videos or play games? Tell me about the things people do online.", "사람들이 인터넷으로 하는 일"],
+      ["What do you usually do on the internet? Do you like shopping, reading the news, or using social media? Tell me what you like to do online.", "내가 인터넷으로 하는 일"],
+      ["When did you first start using the internet, and what did you do? Tell me about your first experience using the internet in detail.", "처음 인터넷 쓴 경험"]]],
+    ["해변", [
+      ["Tell me about your favorite beach. What does it look like? Where is it, and how often do you go there?", "좋아하는 해변"],
+      ["What do you usually do when you go to the beach, and who do you go with?", "해변에서 하는 일 · 누구와"],
+      ["When was the last time you went to the beach? What did the beach look like? What did you do, and who did you go with?", "마지막 해변"]]],
+    ["집", [
+      ["Let's talk about where you live. Tell me about your home. What does it look like? How many rooms does it have? Also, tell me about your favorite room.", "집 묘사 · 좋아하는 방"],
+      ["Tell me about the house you lived in when you were a child. How is it different from the house you live in now?", "어릴 때 집 vs 지금"],
+      ["Tell me about a change you made to your home. Why did you make the change, and what do you think about it?", "집에 준 변화"]]],
+    ["롤플레이 · 여행 날씨", [
+      ["I'd like to give you a situation and ask you to act it out. You are going on vacation to another country. Call the place you are staying and ask about the weather there, because you want to know what clothes to bring. Also ask two or three more questions about your trip.", "숙소에 날씨 · 여행 질문 3~4개"],
+      ["I'm sorry, but there is a problem I need you to resolve. You have arrived at your destination, but the clothes you brought are not right for the weather. Call a clothing store and explain the situation.", "옷이 날씨에 안 맞음, 옷가게에 설명"],
+      ["That's the end of the situation. Have you ever had trouble because of unexpected weather? What happened, who were you with, and how did you deal with it?", "예상 못한 날씨로 곤란했던 경험"]]],
+    ["해외여행 · 비교와 이슈", [
+      ["How has traveling abroad changed over time? Is it easier or harder now compared to the past?", "해외여행 변화"],
+      ["What do people consider important when they travel abroad? What do they usually want to see or do during their trips?", "해외여행 때 중요하게 여기는 것"]]]
+  ] },
+  { id: "fox18", name: "여우오픽 18회 (재활용 / 국내여행 / 휴대폰)", src: "여우오픽 모의고사 18회 영상(youtu.be/PSeO7O1gALc) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["재활용", [
+      ["Let's talk about recycling. How do people recycle? What types of things do they recycle?", "사람들의 재활용 방식"],
+      ["How do you recycle in your daily life? What types of things do you typically recycle?", "내가 재활용하는 법"],
+      ["I'd like to know how people recycled when you were a child. How did they recycle, and what did they recycle? Where did they put recyclables?", "어릴 때 재활용"]]],
+    ["국내여행", [
+      ["In the survey, you indicated that you travel domestically. Tell me about a city or place you enjoy visiting. What do you like about it?", "좋아하는 국내 여행지"],
+      ["What do you usually prepare before a trip? Please list everything you prepare.", "여행 전 준비"],
+      ["Tell me about a trip you took when you were a child. Where did you go, who did you go with, and what did you do?", "어릴 때 여행"]]],
+    ["휴대폰", [
+      ["What do you like about your phone? Is there a specific feature you enjoy, such as the camera or a particular app? Also, explain why you like that feature.", "폰에서 좋은 점"],
+      ["Tell me about your first phone. How is it different from your current one?", "첫 폰 vs 지금 폰"],
+      ["Have you ever had any problems with your phone, such as poor connectivity or battery issues? Tell me about a time when you had trouble using it.", "폰 문제 경험"]]],
+    ["롤플레이 · 공원 약속", [
+      ["I'd like to give you a situation and ask you to act it out. Your friend has invited you to the park this weekend. Call your friend and ask three or four questions about going to the park", "친구에게 공원 계획 질문 3~4개"],
+      ["I'm sorry, but there's a problem I need you to resolve. You were supposed to go to a park with your friend this weekend, but you just found out that the park will be closed for renovations. Call your friend to explain the situation and suggest alternative plans.", "공원에 못 감, 대안 2~3개"],
+      ["That's the end of the situation. Have you ever had a memorable experience at a park? What happened? Was it a good or bad experience? Why was it so memorable?", "공원에서 기억에 남는 경험"]]],
+    ["음악 · 비교와 이슈", [
+      ["In the background survey, you mentioned that you like to listen to music. Choose two different kinds of music or two composers and compare them in detail. What are their similarities and differences?", "음악 두 종류 · 작곡가 비교"],
+      ["Can you tell me about some electronic gadgets or equipment related to music that people are interested in these days? What makes them special, and why are they so popular?", "요즘 관심 끄는 음악 기기"]]]
+  ] },
+  { id: "fox19", name: "여우오픽 19회 (음악 감상 / 교통수단 / 해외여행)", src: "여우오픽 모의고사 19회 영상(youtu.be/OMmBsg6Oxm8) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["음악 감상", [
+      ["You indicated in the survey that you listen to music. What kind of music do you listen to and Who is your favorite musician or composer?", "좋아하는 음악 · 가수"],
+      ["When and where do you usually listen to music? do you listen to the radio or do you go to concerts?", "언제 어디서 음악 듣나"],
+      ["How did you first become interested in music? What kinds of music did you listen in the past and how has your taste in music changed over the years?", "음악 관심 계기와 취향 변화"]]],
+    ["교통수단", [
+      ["describe transportation in your country. How do people usually get around and what modes of transportation are available?", "우리나라 교통수단"],
+      ["How do you get around? what types of Transportation do you use? Do you drive or do you use public transportation?", "내가 쓰는 교통수단"],
+      ["What means of transportation did you use when you were a child? How did people get around in your city back then?", "어릴 때 교통수단"]]],
+    ["해외여행", [
+      ["You indicated in the survey that you take a vacation internationally. Tell me about a city or country you visited. what was it like and what were the people like?", "가본 도시 · 나라"],
+      ["Tell me about your first trip abroad. When and where did you go? Who did you travel with and what did you do?", "첫 해외여행"],
+      ["Have you had an unforgettable experience while traveling? What happened and what made it so memorable?", "여행 중 잊지 못할 경험"]]],
+    ["롤플레이 · 차 고장", [
+      ["I'd like to give you a situation and act it out. you are driving in a small town and have a car trouble. go to a service station and help. Ask three or four questions to get the information you need to get your car fixed.", "정비소에 질문 3~4개"],
+      ["I'm sorry but there's a problem I need you to resolve. You will miss an important business meeting because of your car trouble. Call your client and explain the situation and offer some possible solutions. 13: 27:43 That's the end of the situation. Tell me about a time when you had trouble with your car. What was the problem and how did you solve it?", "차 고장으로 회의에 못 감, 고객에게 설명 · 대안"],
+      ["That's the end of the situation. Tell me about a time when you had trouble with your car. What was the problem and how did you solve it?", "차에 문제 있었던 경험"]]],
+    ["카페 · 비교와 이슈", [
+      ["How have the reasons for visiting coffee shops changed over the years? What do people usually do at coffee shops? Why do people go to coffee shops other than just drinking coffee?", "카페 가는 이유의 변화"],
+      ["Coffee shops and coffee houses are popular all around the world. Why have they become so popular? What role did they play in people's daily lives?", "카페가 인기 있는 이유와 역할"]]]
+  ] },
+  { id: "fox20", name: "여우오픽 20회 (집 / 영화 / 모임·행사)", src: "여우오픽 모의고사 20회 영상(youtu.be/MCvZO2XALnk) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["집", [
+      ["Let's talk about where you live. Could you describe your home? What does it look like, and how many rooms does it have?", "집 묘사"],
+      ["What do you usually do at home? How does your routine differ on weekdays compared to weekends? Tell me about your typical day.", "집에서 하는 일 (평일 · 주말)"],
+      ["Tell me about the home you lived in as a child. How is it different from the home you live in now?", "어릴 때 집 vs 지금"]]],
+    ["영화", [
+      ["You indicated in the survey that you go to the movies. What kinds of movies do you like to watch? Why do you like those movies?", "좋아하는 영화"],
+      ["Tell me about the last time you went to the movies. What did you do before and after the movie?", "마지막 영화관 (전후 포함)"],
+      ["Share a story about an actor or actress you saw in the news. What was the news about? Was it interesting? Tell me the details of what happened.", "뉴스에 나온 배우"]]],
+    ["모임 · 행사", [
+      ["Tell me about the gatherings and celebrations where you live. What are they like?", "사는 곳의 모임 · 행사"],
+      ["Can you tell me about a gathering or a celebration that you attended? Where was it held? What did you do? Who did you meet there?", "다녀온 모임 · 행사"],
+      ["You might experience something unexpected at a gathering or a celebration. Do you have a memorable experience from a gathering or celebration? What happened?", "모임에서 기억에 남는 경험"]]],
+    ["롤플레이 · 비행기 지연", [
+      ["I'd like to give you a situation and ask you to act it out. You are at the airport and just found out that your flight is delayed by two hours. At the airline counter, ask three or four questions about the delay.", "비행기 지연, 질문 3~4개"],
+      ["I'm sorry, but there's a problem I need you to resolve. Your flight was delayed, so you can't attend an important meeting today. Call your client and leave a message about the situation. Suggest two or three alternative options.", "회의에 못 감, 설명 · 대안"],
+      ["That's the end of the situation. You may have had problems while you were on a trip. Talk about a problem you had while traveling. What was the problem, and how did you deal with the situation?", "여행 중 문제 경험"]]],
+    ["식당 · 비교와 이슈", [
+      ["Many restaurants are changing their menus to appeal to health-conscious customers. Tell me about some of the changes restaurants are making.", "건강 지향 메뉴 변화"],
+      ["You know what to expect from menus in chain restaurants, but small local independent restaurants have their own unique menus. Tell me about your experience at a chain restaurant and a local independent restaurant.", "동네 식당만의 메뉴"]]]
+  ] },
+  { id: "fox21", name: "여우오픽 21회 (해외여행 / 가구 / 카페)", src: "여우오픽 모의고사 21회 영상(youtu.be/UL9UtmyclI8) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["해외여행", [
+      ["You indicated in the survey that you take vacations internationally. Tell me about a city or country you've visited. What was it like, and what were the people like?", "가본 도시 · 나라"],
+      ["What do you usually do when you travel abroad? Tell me about some activities you enjoy doing when visiting another country.", "해외여행 때 하는 일"],
+      ["Tell me about your first trip abroad—when and where did you go, who did you travel with, and what did you do?", "첫 해외여행"]]],
+    ["가구", [
+      ["Tell me about your favorite piece of furniture in your home. Why do you like that piece of furniture?", "좋아하는 가구"],
+      ["Tell me about the furniture you had when you were a child. How is it different from the furniture you have now?", "어릴 때 가구 vs 지금"],
+      ["Have you ever had a problem with furniture? For example, it broke, got stained, or ripped? What was the problem and how did you handle the situation?", "가구 문제 경험"]]],
+    ["카페", [
+      ["You indicated in the survey that you go to coffee shops. Tell me about a coffee shop you like to go to. What is special about that cafe or coffee shop?", "좋아하는 카페"],
+      ["Tell me about the last time you went to a coffee shop. Where did you go? Who did you go with? What did you do there?", "마지막 카페 방문"],
+      ["Share a memorable experience you had at a coffee shop. What happened? How did you deal with the situation?", "카페에서 기억에 남는 경험"]]],
+    ["롤플레이 · 헬스장", [
+      ["I'd like to give you a situation and ask you to act it out. You are planning to join a new gym. Call the gym, ask three or four questions about what they have available, and find out whether they meet your needs.", "헬스장에 질문 3~4개"],
+      ["I'm sorry, but there's a problem I need you to resolve. When you first visit the gym, it isn't what you expected. Call the manager, tell them your concerns, and then ask for a full refund.", "헬스장이 기대와 다름, 설명 · 대안"],
+      ["That's the end of the situation. Staying healthy can be difficult. Tell me about a challenge you faced with your health. For example, tell me about a time when you tried to go on a diet or quit smoking.", "건강 관리하며 겪은 어려움"]]],
+    ["휴대폰 · 비교와 이슈", [
+      ["How did people use phones five years ago? What phone functions and applications were available? What are some of the biggest changes in how people use their phones today?", "5년 전 vs 지금 폰 사용"],
+      ["There is a concern that young people spend too much time on their phones and are not developing face-to-face communication skills. What do most people in your country think about the way young people use their phones?", "젊은 세대 폰 사용 우려"]]]
+  ] },
+  { id: "fox22", name: "여우오픽 22회 (약속 / 가족·친구 / 공원)", src: "여우오픽 모의고사 22회 영상(youtu.be/lyGb6fsH9Yw) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["약속", [
+      ["What kinds of appointments do you usually make, and how do you arrange or schedule them?", "평소 잡는 약속"],
+      ["Can you tell me about an appointment you had when you were a child? Maybe it was a doctor's or dentist's appointment. Tell me about your experience with an appointment from your childhood.", "어릴 때 약속 (병원 · 치과)"],
+      ["Do you have a memorable experience related to an appointment? Was it interesting or surprising? What happened, and what made it so memorable for you?", "기억에 남는 약속"]]],
+    ["가족 · 친구", [
+      ["Can you tell me about one of your friends or a family member? What is he or she like?", "가족 · 친구 한 명"],
+      ["What do you usually do when you spend time with your friends or family? What activities do you like to do with them?", "가족 · 친구와 하는 일"],
+      ["Can you describe the last time you spent time with a friend or family member? When was it? Who did you meet, and what did you do?", "마지막으로 가족 · 친구와 보낸 시간"]]],
+    ["공원", [
+      ["You indicated in the survey that you go to parks. Tell me about a park you like to visit. What is it like? What do people do at the park?", "좋아하는 공원"],
+      ["When did you first start visiting parks? How did you become interested in going to parks? What made you go?", "공원에 다니기 시작한 계기"],
+      ["Can you tell me about a memorable experience you had at a park? Was it interesting? Tell me what happened in detail.", "공원에서 기억에 남는 경험"]]],
+    ["롤플레이 · 여행사", [
+      ["I'd like to give you a situation and ask you to act it out. You are planning a vacation with a friend. Call a travel agency, explain the vacation you and your friend would like, and ask three or four questions about how to plan the trip.", "여행사에 질문 3~4개"],
+      ["I'm sorry, but there's a problem that I need you to resolve. You bought a non-refundable plane ticket, but you can't travel because something came up. Call the travel agent, explain the situation, and suggest some alternative solutions.", "환불 안 되는 표, 못 감, 대안"],
+      ["That's the end of the situation. Have you ever had trouble making vacation plans? Talk about what happened and how you solved the problem.", "휴가 계획 중 문제 경험"]]],
+    ["가전 · 비교와 이슈", [
+      ["Many homes nowadays have new appliances or electronic devices that make life more convenient. Tell me about some new home appliances or electronic devices. How have they changed households?", "새 가전제품"],
+      ["Tell me about a modern household appliance or device that people find useful or convenient. What do people think about this home appliance or device?", "유용한 가전과 사람들 생각"]]]
+  ] },
+  { id: "fox23", name: "여우오픽 23회 (영화 / 식당 / 기술)", src: "여우오픽 모의고사 23회 영상(youtu.be/hcrhr6uSEKo) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["영화", [
+      ["You mentioned in the survey that you go to the movies. What kinds of movies do you like to watch? Why do you enjoy those kinds of movies?", "좋아하는 영화"],
+      ["Tell me about a memorable movie you have watched. What was it about? What made it special?", "기억에 남는 영화"],
+      ["Can you tell me about an actor or actress you recently saw in the news? What was the news about? Did you find it interesting?", "뉴스에 나온 배우"]]],
+    ["식당", [
+      ["Tell me about the restaurants in your country. What are they like?", "우리나라 식당"],
+      ["What do you usually do when you go to a restaurant? What steps do you take when you eat out?", "외식할 때 하는 일"],
+      ["Can you tell me about a time you ate at a restaurant when you were a child? Where did you go? What was the restaurant like? Who did you go with? Was the experience special to you?", "어릴 때 외식"]]],
+    ["기술", [
+      ["What kinds of technology are commonly used in your country? Tell me about some of the technology people use, such as phones and computers.", "사람들이 쓰는 기술"],
+      ["You may have noticed that technology has changed over the years. What was technology like when you were a child? How has it changed since then?", "기술 변화"],
+      ["Have you ever had problems dealing with technology? Maybe one of your devices stopped working or broke. Tell me about one of your experiences. How did you solve the problem?", "기술 문제 경험"]]],
+    ["롤플레이 · 렌터카", [
+      ["I'd like to give you a situation and ask you to act it out. You are visiting New York on vacation, and you want to rent a car from an agency. Ask the agent three or four questions about renting a car for a week.", "뉴욕에서 렌터카 질문 3~4개"],
+      ["I'm sorry, but there's a problem that I need you to resolve. The agency isn't sure they can rent you a car because you have a non-US driver's license. Explain what kind of license you have and why it is valid for renting a car.", "해외 면허라 렌트 불확실, 대안"],
+      ["That's the end of the situation. Tell me about an interesting experience that you had while you were on vacation. Why was it memorable? Was it a positive or negative experience? Tell me when and where it happened, and who you were with.", "휴가 중 흥미로운 경험"]]],
+    ["명절 · 비교와 이슈", [
+      ["Tell me about some holidays in your country. What do people do on those holidays? How do they celebrate them?", "우리나라 명절"],
+      ["Talk about some issues or concerns people have about holidays. Why do people have concerns about them, and how do they deal with them?", "명절 관련 걱정 · 이슈"]]]
+  ] },
+  { id: "fox24", name: "여우오픽 24회 (은행 / 자유시간 / 국내여행)", src: "여우오픽 모의고사 24회 영상(youtu.be/LsY_J15VMn4) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["은행", [
+      ["Tell me about the banks in your country. What are they like? Where are they typically located?", "우리나라 은행"],
+      ["What do you usually do when you go to the bank? Tell me about the kinds of things you do there.", "은행에서 하는 일"],
+      ["How have banks in your country changed over time? What were banks like when you were a child, and how are they different now?", "은행 변화"]]],
+    ["자유시간", [
+      ["Where do people in your country usually go in their free time, and what do they like to do there?", "사람들이 여가에 가는 곳"],
+      ["How did you spend your free time in the past? How has the way you spend your free time changed over the years?", "여가 보내는 방식 변화"],
+      ["Can you tell me about the last time you had some free time? What did you do? Where did you go? Who did you spend time with?", "마지막 자유시간"]]],
+    ["국내여행", [
+      ["You indicated in the survey that you take vacations domestically. Tell me about some of the cities or places you like to visit. Why do you enjoy going there?", "좋아하는 국내 여행지"],
+      ["Tell me about a trip you took when you were a child. Where did you go? Who did you go with? What did you do?", "어릴 때 여행"],
+      ["You may have experienced something unexpected while traveling. Tell me about an unforgettable experience you had during a trip. What happened? What made it so memorable?", "여행 중 잊지 못할 경험"]]],
+    ["롤플레이 · 연말 파티", [
+      ["I'd like to give you a situation and ask you to act it out. Your friend invited you to a holiday party at their home. Call them and ask when the party is and what time it starts, and if you should bring anything. Ask two or three more questions about the party.", "친구 집 파티, 질문 3~4개"],
+      ["I'm sorry, but there is a problem that I need you to resolve. You just had a car accident and are going to be late for the holiday party. Call your friend, let them know what happened, and discuss two or three ideas about what you should do.", "교통사고로 늦음, 대안 2~3개"],
+      ["That's the end of the situation. Have you ever been in a situation where you made plans for a trip or a party but had to cancel at the last minute because of an emergency? Talk about the situation and how you dealt with it.", "여행 · 파티를 막판에 취소한 경험"]]],
+    ["집 · 비교와 이슈", [
+      ["I'd like to talk about where you live. How has the style of homes where you live changed over the past five or ten years? Are the homes being built today different from the homes built 10 years ago? What developments or changes have you noticed?", "주택 스타일 변화"],
+      ["Sometimes, the issue of having too many new homes or not enough new homes can create controversy in a community. Think of a time when a housing issue was in the news in your area. What was the issue, and why were people talking about it?", "신축 주택 과잉 · 부족 논란"]]]
+  ] },
+  { id: "fox25", name: "여우오픽 25회 (산업·직업 / 음악 감상 / 호텔)", src: "여우오픽 모의고사 25회 영상(youtu.be/eXJtkIcGnhg) 댓글에 시청자가 받아 적은 질문이에요. 댓글에 14·15번이 없어 13문항으로 끝나요.", groups: [
+    ["산업 · 직업", [
+      ["Can you tell me about some companies that young people want to work for? Why do they want to work at these companies?", "젊은 사람들이 가고 싶어 하는 회사"],
+      ["Tell me about a rising company or industry in your country. Why is it growing? How has this company or industry achieved success?", "떠오르는 회사 · 산업"],
+      ["What have you done for your career? What efforts have you made to get your job or improve your work skills?", "커리어를 위해 한 노력"]]],
+    ["음악 감상", [
+      ["You indicated in the survey that you like to listen to music. What kind of music do you listen to? Who is your favorite musician or composer?", "좋아하는 음악 · 가수"],
+      ["How did you first become interested in listening to music? What kinds of music did you like listening to in the past, and how has your taste in music changed over time?", "음악 관심 계기와 취향 변화"],
+      ["Tell me about a time you listened to live music. Was it at a concert? Who did you go with? Was it memorable?", "라이브 음악 경험"]]],
+    ["호텔", [
+      ["Tell me about the hotels in your country. What are they like? Where are they usually located?", "우리나라 호텔"],
+      ["Can you tell me about a memorable hotel experience? What was the hotel called, and where was it? What was the place like? Why do you remember that hotel?", "기억에 남는 호텔"],
+      ["When was the last time you stayed in a hotel? Where was it? Why did you go there? Tell me in detail what you did at the hotel.", "마지막 호텔 숙박"]]],
+    ["롤플레이 · 재활용", [
+      ["I'd like to give you a situation and ask you to act it out. You just moved into a new apartment and you are wondering about recycling. Call the management office and ask three or four questions about how to recycle.", "관리사무소에 재활용 질문 3~4개"],
+      ["I'm sorry, but there's a problem I need you to resolve. Your new neighbor from abroad put garbage in the recycling bin, and tenants are complaining about it. Talk to your neighbor and explain how to recycle properly.", "이웃이 재활용을 잘못함, 설명"],
+      ["That's the end of the situation. Tell me how people recycled when you were a child. Was there a place for recycling? How was recycling in the past different from how we recycle now?", "어릴 때 재활용 vs 지금"]]]
+  ] },
+  { id: "fox27", name: "여우오픽 27회 (국내여행 / 패션 / 음악 감상)", src: "여우오픽 모의고사 27회 영상(youtu.be/u1xMjZozlzY) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["국내여행", [
+      ["You indicated in the survey that you take vacations domestically. Tell me about a city or place you like to travel to. Why do you like going there?", "좋아하는 국내 여행지"],
+      ["What do you usually do to prepare before going on a trip? What are the things you do to get ready for a trip?", "여행 준비"],
+      ["A lot of unexpected things can happen when we travel. Tell me about an unforgettable experience you've had while traveling. What happened? What made it so memorable for you?", "여행 중 잊지 못할 경험"]]],
+    ["패션", [
+      ["Let's talk about fashion. What kinds of clothes do people typically wear in your country? What do they usually wear at work, and what do they wear at home?", "우리나라 패션"],
+      ["What kind of clothes do you usually like to wear? What are you wearing right now? Tell me about your fashion style.", "내 스타일 · 지금 입은 옷"],
+      ["How have fashion and clothing changed over time? What kinds of clothes were popular when you were a child? How is fashion different now compared to the past?", "패션 변화"]]],
+    ["음악 감상", [
+      ["You indicated in the survey that you like listening to music. What kind of music do you listen to? Who are some of your favorite musicians or composers?", "좋아하는 음악 · 가수"],
+      ["When did you first become interested in music? What kind of music did you first enjoy listening to, and how has your taste in music changed over the years?", "음악 관심 계기와 취향 변화"],
+      ["Can you tell me about a time when you listened to live music? When was it? Who were you with? What was the occasion? Was it memorable?", "라이브 음악 경험"]]],
+    ["롤플레이 · 호텔 · 택시", [
+      ["I'd like to give you a situation and ask you to act it out. You are visiting a new city and staying at a hotel. You have a free day and want to explore the city. Ask the front desk clerk three or four questions about activities or places to visit.", "자유 일정, 호텔에 질문 3~4개"],
+      ["I'm sorry, but there's a problem I need you to resolve. You left your bag in the taxi that took you to the hotel. Call the taxi company, explain the situation, describe your bag, and arrange to get it back.", "택시에 가방을 두고 내림, 설명"],
+      ["That's the end of the situation. Has anything similar ever happened to you? Have you ever lost an item somewhere, or misplaced something important? Talk about the situation in detail.", "물건을 잃어버린 경험"]]],
+    ["산업 · 비교와 이슈", [
+      ["How do people prepare for work in your country's industries? Do they study for the job in advance, or are they trained when they join the company? Do they get job training? How has job training changed over the past five years?", "일하기 위한 준비"],
+      ["What is an industry or a company that people in your country are talking about these days? Why are people interested in this field, and what are they saying about it?", "요즘 화제인 산업 · 회사"]]]
+  ] },
+  { id: "fox28", name: "여우오픽 28회 (날씨 / 집 / 해외여행)", src: "여우오픽 모의고사 28회 영상(youtu.be/ZsOXXYhAujQ) 댓글에 시청자가 받아 적은 질문이에요.", groups: [
+    ["날씨", [
+      ["Tell me about the seasons in your country. What is the weather like in each season?", "우리나라 계절 · 날씨"],
+      ["What is the weather like where you are today? What is happening with the weather right now?", "오늘 날씨"],
+      ["How has the weather changed over the years? What was the weather like when you were a child, and how is it different from the weather now?", "날씨 변화"]]],
+    ["집", [
+      ["I'd like to talk about where you live. Can you describe your home? What does it look like, and how many rooms does it have?", "집 묘사"],
+      ["What do you do when you are at home? What do you usually do on weekdays, and what do you usually do on weekends?", "집에서 하는 일 (평일 · 주말)"],
+      ["Tell me about some problems or issues you've had in your home. Maybe something broke, or someone you lived with didn't cooperate with you. Explain those problems in detail.", "집에서 겪은 문제"]]],
+    ["해외여행", [
+      ["You indicated in the survey that you take vacations internationally. Tell me about a place that people in your country like to visit when traveling abroad. Where is it, and why is it popular?", "사람들이 좋아하는 해외 여행지"],
+      ["Tell me about a trip you took when you were a child. What country did you visit, and what was your impression of that place?", "어릴 때 해외여행"],
+      ["Unexpected or unusual things can happen when we travel overseas. Have you ever had an unforgettable experience while traveling? What happened, and what made it so memorable?", "해외여행 중 잊지 못할 경험"]]],
+    ["롤플레이 · 면접", [
+      ["I'd like to give you a situation and ask you to act it out. You have a job interview at a major company, and you want to learn more about the company before the interview. Call the company and ask three or four questions about it.", "면접 회사에 질문 3~4개"],
+      ["I'm sorry, but there is a problem I need you to resolve. Something has come up, and you cannot go to the interview. Call the company, explain the situation, and offer two or three suggestions, so you won't lose the opportunity.", "면접에 못 감, 설명 · 대안"],
+      ["That's the end of the situation. Have you ever been in a situation where you had to cancel an important appointment or plan? What happened? When was it, and how did you resolve it?", "중요한 약속을 취소한 경험"]]],
+    ["모임 · 비교와 이슈", [
+      ["How are gatherings and celebrations in small towns different from those in big cities? Compare celebrations in small towns with those in big cities in your country. How are they different?", "작은 마을 vs 도시 행사 비교"],
+      ["It's sometimes difficult to plan gatherings. Tell me about some challenges related to making plans for gatherings. How do people deal with these problems?", "모임 계획의 어려움"]]]
   ] }
 ];
 const WORK = ["회사 · 사업", "재택근무 · 재택사업", "교사 · 교육자", "일 경험 없음"];
