@@ -147,7 +147,6 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 .lhead{display:flex;justify-content:space-between;align-items:center;gap:16px}
 .exhead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:16px}
 .exnum{font-size:var(--t5);font-weight:600;font-variant-numeric:tabular-nums}
-.exleft{font-variant-numeric:tabular-nums;color:var(--sub)}
 .extime{text-align:right;font-variant-numeric:tabular-nums}
 .extime b{font-size:var(--t5);font-weight:600}
 select.mkset{width:100%;margin-top:8px}
@@ -243,7 +242,7 @@ select.mkset{width:100%;margin-top:8px}
 
     <section class="step" data-step="exam" hidden>
       <div class="exam">
-        <div class="exhead"><span class="exnum" id="exN">1 / 15</span><span class="extime"><span class="small">흐른 시간</span> <b id="exElapsed">0:00</b> <span class="small">/ 40:00</span><br><span class="exleft" id="exLeft">남은 시간 40:00</span></span></div>
+        <div class="exhead"><span class="exnum" id="exN">1 / 15</span><span class="extime"><span class="small">흐른 시간</span> <b id="exElapsed">0:00</b> <span class="small">/ 40:00</span></span></div>
         <p class="exstate" id="exState">준비되면 질문 재생을 누르세요</p>
         <p class="exq" id="exQ" hidden></p>
         <div>
@@ -1340,7 +1339,6 @@ function updReplay() {
 function tick() {
   if (!EX.running) return;
   const left = EX.deadline - Date.now();
-  $("#exLeft").textContent = "남은 시간 " + fmt(Math.ceil(Math.max(0, left) / 1000));
   $("#exElapsed").textContent = fmt(Math.min(40 * 60, Math.floor((Date.now() - EX.at) / 1000)));
   if (EX.phase === "answer" && EX.ansStart) $("#exClock").textContent = fmt((Date.now() - EX.ansStart) / 1000);
   updReplay();
