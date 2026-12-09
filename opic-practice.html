@@ -88,8 +88,22 @@ button.toggle[aria-pressed="true"]::before{background:var(--main) radial-gradien
 .push{margin-left:auto}
 nav{align-items:center}
 nav[hidden]{visibility:hidden}
+nav a[hidden],.navtools[hidden]{display:none}
 .navtools{margin-left:auto;display:flex;align-items:center;gap:8px;position:relative;font-size:var(--t1);color:var(--sub)}
 .navtools select{height:28px;font-size:var(--t1);padding:0 6px}
+:root[data-exam="toeic"]{--main:#0F5E57}
+@media (prefers-color-scheme: dark){:root[data-exam="toeic"]:not([data-theme="light"]){--main:#7FD1C7}}
+:root[data-theme="dark"][data-exam="toeic"]{--main:#7FD1C7}
+.apphead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.apphead .sub{margin-top:4px}
+.examsw button{height:var(--h);padding:0 20px;font-size:var(--t3)}
+.examsw button[aria-selected="true"]{background:var(--main);color:var(--bg);font-weight:600}
+.examsw[hidden]{display:flex;visibility:hidden}
+.tguide h3{font-size:var(--t3)}
+ul.tpl{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:4px}
+ul.tpl li{padding:8px 12px;background:var(--soft);border-left:2px solid var(--main)}
+ul.tpl b{font-weight:600;color:var(--main)}
+a.btnlink{display:inline-flex;align-items:center;height:var(--h);padding:0 16px;border-radius:var(--r);background:var(--main);color:var(--bg);font-weight:600;text-decoration:none}
 .mtPop{position:absolute;top:calc(100% + 6px);right:0;z-index:5;width:min(300px,80vw);padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}
 .mtPop p{margin:0}
 .mtPop .mtRes:empty,.mtPop .mtLive:empty{display:none}
@@ -178,13 +192,20 @@ details summary{cursor:pointer;color:var(--sub)}
 </style>
 
 <div class="wrap">
-  <h1>오픽 연습실</h1>
+  <div class="apphead">
+    <div><h1 id="appTitle">오픽 연습실</h1><p class="sub" id="appSub">OPIc 말하기 연습</p></div>
+    <div class="switch examsw" id="examSw" role="tablist" aria-label="시험 고르기">
+      <button role="tab" id="modeOpic" aria-selected="true">오픽 OPIc</button>
+      <button role="tab" id="modeToeic" aria-selected="false">토스 TOEIC Speaking</button>
+    </div>
+  </div>
   <nav aria-label="화면" id="nav">
-    <a href="#mock" id="nav-mock">모의고사</a>
-    <a href="#toeic" id="nav-toeic">토스 모의고사</a>
-    <a href="#record" id="nav-record">녹음 피드백</a>
-    <a href="#history" id="nav-history">기록</a>
-    <a href="#ask" id="nav-ask">문장 확인</a>
+    <a href="#mock" id="nav-mock" data-exam="opic">모의고사</a>
+    <a href="#record" id="nav-record" data-exam="opic">녹음 피드백</a>
+    <a href="#history" id="nav-history" data-exam="opic">기록</a>
+    <a href="#ask" id="nav-ask" data-exam="opic">문장 확인</a>
+    <a href="#toeic" id="nav-toeic" data-exam="toeic" hidden>토스 모의고사</a>
+    <a href="#tguide" id="nav-tguide" data-exam="toeic" hidden>준비 방법</a>
     <div class="navtools" id="recTools" hidden>
       <label for="recTarget">목표 등급</label><select id="recTarget" class="target"></select>
       <div class="mictest mini" hidden><button class="mtBtn sm" title="말하기 전에 마이크가 잘 들리는지 10초 안에 확인해요.">마이크 테스트</button><div class="mtPop"><p class="small mtRes"></p><p class="partial mtLive"></p></div></div>
@@ -342,6 +363,77 @@ details summary{cursor:pointer;color:var(--sub)}
         <div id="txItems"></div>
       </div>
     </section>
+  </div>
+
+  <!-- 1-3. 토스 준비 방법 -->
+  <div id="view-tguide" hidden>
+    <div class="narrow">
+      <div class="block">
+        <h2>토스 준비 방법</h2>
+        <p class="sub">토스는 오픽과 달리 유형이 11문항으로 딱 정해져 있어서, 파트별 틀을 외우고 모의고사로 시간 감각을 익히면 빨리 올라가요.</p>
+      </div>
+      <div class="block">
+        <h3>일주일 계획</h3>
+        <ul class="plain">
+          <li>1일차: 3-4 사진 묘사, 11 의견 말하기 틀 외우기</li>
+          <li>2일차: 8-10 표 보고 답하기 (시간·가격 읽기, 9번 정정, 10번 나열)</li>
+          <li>3일차: 5-7 질문 답하기 (오픽 썰 재활용) + 1-2 지문 읽기 억양</li>
+          <li>4~7일차: 하루 한 번 토스 모의고사 → 피드백 모범 답안을 아래 틀에 맞춰 고쳐서 소리 내 3번 읽기</li>
+        </ul>
+      </div>
+      <div class="block tguide">
+        <h3>1-2 지문 읽기 · 준비 45초 / 답변 45초</h3>
+        <ul class="plain">
+          <li>준비 시간에 작게 소리 내서 한 번 끝까지 읽어 보기</li>
+          <li>쉼표·마침표에서 끊고, 나열은 올림 ↗ 올림 ↗ 내림 ↘ (fruits ↗, dairy products ↗, and baked goods ↘)</li>
+          <li>고유명사·숫자는 또박또박, 틀려도 멈추지 말고 이어 읽기</li>
+        </ul>
+      </div>
+      <div class="block tguide">
+        <h3>3-4 사진 묘사 · 준비 45초 / 답변 30초</h3>
+        <ul class="tpl">
+          <li>This picture was taken at <b>a coffee shop</b>.</li>
+          <li>The first thing I see is <b>a woman</b> who is <b>handing a cup of coffee to a customer</b>.</li>
+          <li>On the left side of the picture, <b>a woman is working on her laptop</b>.</li>
+          <li>On the right, <b>a man in a blue jacket is holding his phone</b>.</li>
+          <li>In the background, I can see <b>a menu board and two lamps</b>.</li>
+          <li>Overall, it looks like a <b>busy but relaxing</b> place.</li>
+        </ul>
+        <p class="small">사람 동작은 현재진행형(is ~ing), 옷은 wearing, 위치는 on the left / in the middle / in the background.</p>
+      </div>
+      <div class="block tguide">
+        <h3>5-7 질문 답하기 · 준비 3초 / 답변 15·15·30초</h3>
+        <ul class="tpl">
+          <li>5·6번: 질문 단어를 그대로 받아 첫 문장 → <b>I go to a coffee shop about three times a week, and I usually stay there for two hours.</b></li>
+          <li>이유 한 문장 → I think it's because <b>it is the best place to focus</b>.</li>
+          <li>7번: I think <b>a comfortable place to work</b> would make me visit. First of all, <b>…</b> Plus, <b>…</b> So yeah, that's why I think <b>…</b></li>
+        </ul>
+      </div>
+      <div class="block tguide">
+        <h3>8-10 표 보고 답하기 · 표 45초 / 답변 15·15·30초</h3>
+        <ul class="plain">
+          <li>45초 동안 볼 것: 제목 · 날짜 · 장소 · 가격 · canceled / not included / changed 같은 함정</li>
+        </ul>
+        <ul class="tpl">
+          <li>8번: The conference will be held at <b>Hotel Grandview</b> on <b>Friday, March 14</b>, and it starts at <b>9 A.M.</b></li>
+          <li>9번(정정): I'm sorry, but I'm afraid you have the wrong information. <b>Lunch is not included.</b> It costs <b>15 dollars</b>.</li>
+          <li>10번(나열): There are <b>two sessions</b> about <b>marketing</b>. First, at <b>10:45</b>, there is <b>a workshop on social media marketing</b> led by <b>Daniel Ortiz</b>. Second, at <b>2:30</b>, …</li>
+        </ul>
+        <p class="small">시간은 9:30 = nine thirty, 10:45 = ten forty-five, 가격 $15 = fifteen dollars.</p>
+      </div>
+      <div class="block tguide">
+        <h3>11 의견 말하기 · 준비 45초 / 답변 60초</h3>
+        <ul class="tpl">
+          <li>I <b>agree</b> with the statement that <b>…</b>. I have two reasons.</li>
+          <li>First of all, <b>it saves a lot of time</b>.</li>
+          <li>For example, when I <b>…</b>, I <b>…</b>.</li>
+          <li>Plus, <b>…</b>.</li>
+          <li>So yeah, that's why I think <b>…</b>.</li>
+        </ul>
+        <p class="small">만능 이유: 시간 절약 · 돈 절약 · 스트레스 줄이기 · 소통이 잘 됨 · 집중이 잘 됨. 예시는 오픽 썰을 짧게 줄여 쓰기.</p>
+      </div>
+      <div class="block"><div class="row"><a class="btnlink" href="#toeic">토스 모의고사 보러 가기</a></div></div>
+    </div>
   </div>
 
   <!-- 2. 녹음 피드백 -->
@@ -1168,7 +1260,7 @@ let target = LS.get("target", "IH");
 let dictMode = "record", recIdx = 0;
 
 /* ---------- 화면 전환 ---------- */
-const VIEWS = ["mock", "toeic", "record", "history", "ask"];
+const VIEWS = ["mock", "record", "history", "ask", "toeic", "tguide"], TVIEWS = ["toeic", "tguide"], lastView = { opic: "mock", toeic: "toeic" };
 const EX = { running: false }, TX = { running: false };
 function route() {
   if (EX.running && location.hash !== "#mock") { history.replaceState(null, "", "#mock"); }
@@ -1178,11 +1270,19 @@ function route() {
     $("#view-" + n).hidden = n !== v;
     const a = $("#nav-" + n); if (n === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  $("#nav").hidden = EX.running || TX.running;
+  const mode = TVIEWS.includes(v) ? "toeic" : "opic"; lastView[mode] = v;
+  document.documentElement.dataset.exam = mode;
+  $$("#nav a[data-exam]").forEach(a => a.hidden = a.dataset.exam !== mode);
+  $("#appTitle").textContent = mode === "toeic" ? "토스 연습실" : "오픽 연습실";
+  $("#appSub").textContent = mode === "toeic" ? "TOEIC Speaking 말하기 연습" : "OPIc 말하기 연습";
+  $("#modeOpic").setAttribute("aria-selected", mode === "opic"); $("#modeToeic").setAttribute("aria-selected", mode === "toeic");
+  $("#nav").hidden = $("#examSw").hidden = EX.running || TX.running;
   $("#recTools").hidden = v !== "record";
   if (v === "toeic" && !TX.running) txReadyNote();
 }
 window.addEventListener("hashchange", route);
+$("#modeOpic").onclick = () => { location.hash = "#" + lastView.opic; };
+$("#modeToeic").onclick = () => { location.hash = "#" + lastView.toeic; };
 document.addEventListener("click", e => {
   const t = $("#recTools"); if (t.contains(e.target) || t.querySelector(".mtBtn").textContent === "테스트 멈추기") return;
   t.querySelector(".mtRes").textContent = ""; t.querySelector(".mtLive").textContent = "";
