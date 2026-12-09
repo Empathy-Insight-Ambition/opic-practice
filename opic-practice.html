@@ -323,14 +323,14 @@ details summary{cursor:pointer;color:var(--sub)}
           <li>버튼 없이 자동으로 넘어가요. 파트마다 안내문을 읽어 주고, 준비 시간과 답변 시간이 화면에 보여요. (토스는 실제 시험도 시간이 보여요)</li>
           <li>1-2 지문 읽기 (준비 45초 · 답변 45초) / 3-4 사진 묘사 (45초 · 30초) / 5-7 질문 답하기 (3초 · 15·15·30초) / 8-10 표 보고 답하기 (표 읽기 45초, 3초 · 15·15·30초, 10번은 두 번 읽어 줘요) / 11 의견 말하기 (45초 · 60초)</li>
           <li>삐 소리가 나면 말하기 시작하세요. 답변 시간에만 받아써요.</li>
-          <li>끝나면 문항마다 피드백과 모범 답안, 전체 예상 레벨을 받을 수 있어요.</li>
+          <li>끝나면 문항마다 피드백과 모범 답안, 전체 예상 등급을 받을 수 있어요.</li>
         </ul>
         <p class="small">지문·질문·표는 공개된 토스 모의고사 영상의 출제 유형을 참고해 새로 쓴 연습용이고, 사진은 직접 그린 그림이에요. 실제 시험 문제와 다를 수 있어요.</p>
       </div>
       <div class="block">
         <label class="label" for="txSet">모의고사 고르기</label>
         <select id="txSet" class="mkset"></select>
-        <div class="row" style="margin-top:8px"><label class="small" for="txTarget">목표 레벨</label><select id="txTarget"></select></div>
+        <div class="row" style="margin-top:8px"><label class="small" for="txTarget">목표 등급</label><select id="txTarget"></select></div>
       </div>
       <div class="block">
         <div class="label">소리 · 받아쓰기</div>
@@ -371,6 +371,7 @@ details summary{cursor:pointer;color:var(--sub)}
       <div class="block">
         <h2>토스 준비 방법</h2>
         <p class="sub">토스는 오픽과 달리 유형이 11문항으로 딱 정해져 있어서, 파트별 틀을 외우고 모의고사로 시간 감각을 익히면 빨리 올라가요.</p>
+        <p class="small">등급은 오픽처럼 IM3 · IH · AL … 로 나와요 (0~200점). IM3 130 · IH 140~150 · AL 160~170 · AM 180~190 · AH 200</p>
       </div>
       <div class="block">
         <h3>일주일 계획</h3>
@@ -2134,7 +2135,7 @@ const TSETS = [
         "Can you tell me everything we're going to do on Sunday?"] },
     op: "Do you agree or disagree with the following statement? Children should learn to use computers from an early age. Give specific reasons and examples to support your opinion." }
 ];
-const TLEVELS = ["Level 5 (110~120점)", "Level 6 (130~150점)", "Level 7 (160~170점)", "Level 8 (180~200점)"];
+const TLEVELS = ["IM3 (130점)", "IH (140~150점)", "AL (160~170점)", "AM (180~190점)"];
 const TPART = { ra: "Read a Text Aloud", pic: "Describe a Picture", rq: "Respond to Questions", info: "Respond to Questions Using Information Provided", op: "Express an Opinion" };
 const TKO = { ra: "지문 읽기", pic: "사진 묘사", rq: "듣고 질문에 답하기", info: "표 보고 답하기", op: "의견 말하기" };
 const TDIR = {
@@ -2378,7 +2379,7 @@ $("#txAll").onclick = async () => {
   if (!sample) return;
   const btn = $("#txAll"); btn.disabled = true; btn.textContent = "분석 중…"; $("#txErr").hidden = true;
   const lines = TX.items.map(it => `Q${it.n} (${TPART[it.type]}, ${it.resp} s): ${it.type === "pic" ? "[picture: " + TPICS[it.pic].desc + "]" : it.en}\nAnswer: ${clean(it.transcript || "") || "(no response)"}`).join("\n\n");
-  const prompt = `You are a TOEIC Speaking rater. A Korean learner aiming for ${TX.target} took a full 11-question practice test. Transcripts come from speech-to-text, so pronunciation cannot be judged and disfluency should be ignored. Questions 8-10 were about this information:\n${infoText(TX.set.info)}\n\n${lines}\n\nEstimate the TOEIC Speaking level and reply with JSON only, all text in short Korean (해요체), problems first, no praise:\n{"estimate":"Level 6 (130~150점)","why":"근거 2-3문장","top":["가장 큰 문제 3개"],"per":[{"n":1,"note":"문항별 한 줄"}],"next":"다음 연습 한두 문장"}`;
+  const prompt = `You are a TOEIC Speaking rater. A Korean learner aiming for ${TX.target} took a full 11-question practice test. Transcripts come from speech-to-text, so pronunciation cannot be judged and disfluency should be ignored. Questions 8-10 were about this information:\n${infoText(TX.set.info)}\n\n${lines}\n\nEstimate the TOEIC Speaking grade on the current scale (AH 200, AM 180-190, AL 160-170, IH 140-150, IM3 130, IM2 120, IM1 110, IL 90-100, NH 60-80, NM/NL 0-50; do not use the old Level 1-8 scale) and reply with JSON only, all text in short Korean (해요체), problems first, no praise:\n{"estimate":"IH (140~150점)","why":"근거 2-3문장","top":["가장 큰 문제 3개"],"per":[{"n":1,"note":"문항별 한 줄"}],"next":"다음 연습 한두 문장"}`;
   try {
     const r = await sample.json(prompt, { modelTier: "default" });
     if (!r || typeof r !== "object") throw { message: "답이 비어 있어요. 다시 눌러 주세요." };
