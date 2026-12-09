@@ -87,6 +87,7 @@ button.toggle[aria-pressed="true"]{color:var(--main);font-weight:600;background:
 button.toggle[aria-pressed="true"]::before{background:var(--main) radial-gradient(circle at 20px 8px,var(--bg) 5.5px,transparent 6px)}
 .push{margin-left:auto}
 nav{align-items:center}
+nav[hidden]{visibility:hidden}
 .navtools{margin-left:auto;display:flex;align-items:center;gap:8px;position:relative;font-size:var(--t1);color:var(--sub)}
 .navtools select{height:28px;font-size:var(--t1);padding:0 6px}
 .mtPop{position:absolute;top:calc(100% + 6px);right:0;z-index:5;width:min(300px,80vw);padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:var(--r)}
@@ -147,6 +148,9 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 .exhead{display:flex;justify-content:space-between;align-items:baseline;gap:16px;border-bottom:1px solid var(--line);padding-bottom:16px}
 .exnum{font-size:var(--t5);font-weight:600;font-variant-numeric:tabular-nums}
 .exleft{font-variant-numeric:tabular-nums;color:var(--sub)}
+.extime{text-align:right;font-variant-numeric:tabular-nums}
+.extime b{font-size:var(--t5);font-weight:600}
+select.mkset{width:100%;margin-top:8px}
 .exstate{font-size:var(--t3);font-weight:600}
 .exq{font-size:var(--t3);background:var(--soft);padding:16px;border-radius:var(--r)}
 .bigclock{font-size:var(--t5);font-weight:600;font-variant-numeric:tabular-nums}
@@ -177,14 +181,20 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
       <div class="block">
         <h2>모의고사</h2>
         <p class="msg" role="note">실제 시험 화면과 다소 다를 수 있으니 유의하시기 바랍니다.</p>
-        <p>실제 시험 순서대로 진행해요. 서베이, 자가 평가를 고른 뒤 15문항에 답해요.</p>
+        <p>실제 시험 순서대로 진행해요. 자가 평가를 고른 뒤 15문항에 답해요.</p>
         <ul class="plain">
+          <li>문제마다 질문 재생을 눌러야 질문이 나와요. 그 전에 흐른 시간을 확인하고 준비하세요.</li>
           <li>질문은 소리로만 나와요. 다 듣고 5초 안에 한 번 다시 들을 수 있어요.</li>
-          <li>전체 제한 시간은 40분이에요.</li>
+          <li>전체 제한 시간은 40분이에요. 흐른 시간이 화면 위에 계속 보여요.</li>
           <li>7번이 끝나면 남은 문항의 난이도를 다시 고를 수 있어요.</li>
           <li>끝나면 문항마다 질문 글자를 보고 피드백을 받을 수 있어요.</li>
         </ul>
         <p class="small">질문은 공개된 모의고사 영상들의 출제 주제를 참고해 새로 쓴 연습용이에요. 실제 시험 문제와 다를 수 있어요.</p>
+      </div>
+      <div class="block">
+        <label class="label" for="mkSet">모의고사 고르기</label>
+        <select id="mkSet" class="mkset"></select>
+        <p class="small" id="mkSetInfo"></p>
       </div>
       <div class="block"><div class="row"><button class="fill" id="toSurvey">서베이 시작</button></div></div>
     </section>
@@ -207,7 +217,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
     <section class="step narrow" data-step="level" hidden>
       <div class="block"><h2>자가 평가</h2><p class="sub">내 말하기 수준과 가장 가까운 것을 고르세요. 기록에 함께 남아요.</p></div>
       <fieldset class="block"><legend class="small" style="font-weight:400">단계</legend><div class="opts" id="lvOpts"></div></fieldset>
-      <div class="block"><div class="row"><button class="fill" id="lvNext">다음</button><button class="text" data-go="survey">이전</button></div>
+      <div class="block"><div class="row"><button class="fill" id="lvNext">다음</button><button class="text" id="lvBack" data-go="survey">이전</button></div>
         <p class="msg" id="lvErr" hidden></p></div>
     </section>
 
@@ -233,8 +243,8 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 
     <section class="step" data-step="exam" hidden>
       <div class="exam">
-        <div class="exhead"><span class="exnum" id="exN">1 / 15</span><span class="exleft" id="exLeft">남은 시간 40:00</span></div>
-        <p class="exstate" id="exState">질문을 듣는 중이에요</p>
+        <div class="exhead"><span class="exnum" id="exN">1 / 15</span><span class="extime"><span class="small">흐른 시간</span> <b id="exElapsed">0:00</b> <span class="small">/ 40:00</span><br><span class="exleft" id="exLeft">남은 시간 40:00</span></span></div>
+        <p class="exstate" id="exState">준비되면 질문 재생을 누르세요</p>
         <p class="exq" id="exQ" hidden></p>
         <div>
           <div class="small">답변 시간</div>
@@ -244,6 +254,7 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
           <button class="toggle txToggle push" aria-pressed="false">받아쓰기 보기</button>
         </div>
         <div class="row">
+          <button id="exPlay" class="fill">질문 재생</button>
           <button id="exReplay" disabled>다시 듣기</button>
           <button id="exStart" disabled>답변 받아쓰기</button>
           <button id="exNext" class="fill" disabled>다음</button>
@@ -493,6 +504,25 @@ const BANK = {
       ["What do you usually talk about with your family or friends? Tell me about the most recent conversation you had with them.", "가족·친구와 나누는 대화"]] }
   ]
 };
+/* 회차 모의고사: 영상이나 실제 시험 후기의 15문항을 그대로 묶은 것. 자기소개(1번)는 자동으로 붙어요.
+   새 회차는 groups에 [묶음 이름, [[영어 질문, 한글 뜻], ...]]로 14문항을 넣으면 돼요. */
+const SETS = [
+  { id: "exam2", name: "내 2차 실제 시험 복기 (12/4)", src: "실제 시험 후기로 다시 쓴 질문이에요. 실제 문장과는 조금 달라요.", groups: [
+    ["음악 감상", BANK.topics.find(t => t.key === "music").qs],
+    ["해외 여행", BANK.topics.find(t => t.key === "travel_abroad").qs],
+    ["일터 · 돌발", [
+      ["Tell me about your workplace. Where is it, and what does it look like? Please describe it in detail.", "일터 묘사"],
+      ["What do you usually do at work? Tell me about your typical day at work from the beginning to the end.", "일터에서의 하루 일과"],
+      ["Tell me about a memorable experience you had at work. Maybe you had a problem. What happened, and how did you handle it?", "일터에서 기억에 남는 경험"]]],
+    ["롤플레이 · 휴대폰", [
+      [RP1 + "You want to buy a new cell phone. Go to a store and ask the salesperson three or four questions about the phone you want to buy.", "휴대폰 매장 직원에게 질문 3~4개"],
+      [RP2 + "You just bought a new phone, but it doesn't work properly. Call the store, explain the problem, and suggest two or three ways to solve it.", "산 폰이 고장 났어요. 매장에 설명하고 대안 2~3개"],
+      ["Have you ever had a problem with your phone? What happened, and how did you deal with it?", "폰에 문제가 있었던 경험"]]],
+    ["카페 · 비교와 이슈", [
+      ["How have cafes changed compared to the past? What were they like back then, and what are they like now?", "예전과 지금 카페 비교"],
+      ["These days, cafes play many different roles. What roles do they play, and what do you think about it?", "요즘 카페의 다양한 역할과 내 생각"]]]
+  ] }
+];
 const WORK = ["회사 · 사업", "재택근무 · 재택사업", "교사 · 교육자", "일 경험 없음"];
 const STUDENT = ["예", "아니요"];
 const HOMES = ["혼자 집이나 아파트에 산다", "친구나 룸메이트와 산다", "가족과 함께 산다", "학교 기숙사에 산다"];
@@ -607,7 +637,24 @@ ADJ.forEach(([k, label], i) => {
 });
 const radioVal = n => { const r = document.querySelector(`input[name="${n}"]:checked`); return r ? r.value : null; };
 
-$("#toSurvey").onclick = () => showStep("survey");
+/* 회차 고르기: 랜덤이면 서베이부터, 회차면 질문이 정해져 있어 자가 평가부터 */
+let setId = LS.get("mockSet", "random");
+if (setId !== "random" && !SETS.some(s => s.id === setId)) setId = "random";
+(() => {
+  const sel = $("#mkSet");
+  const o = h("option", null, "랜덤 (서베이 주제로 섞기)"); o.value = "random"; sel.append(o);
+  SETS.forEach(s => { const x = h("option", null, s.name); x.value = s.id; sel.append(x); });
+  sel.value = setId;
+  const upd = () => {
+    const s = SETS.find(x => x.id === setId);
+    $("#mkSetInfo").textContent = s ? s.src + " 서베이 없이 바로 자가 평가로 가요." : "서베이에서 고른 활동으로 매번 다른 질문이 섞여요.";
+    $("#toSurvey").textContent = s ? "시작" : "서베이 시작";
+    $("#lvBack").dataset.go = s ? "intro" : "survey";
+  };
+  sel.onchange = () => { setId = sel.value; LS.set("mockSet", setId); upd(); };
+  upd();
+})();
+$("#toSurvey").onclick = () => SETS.some(s => s.id === setId) ? showStep("level") : showStep("survey");
 $("#svNext").onclick = () => {
   const acts = $$('input[name="acts"]:checked').map(c => c.value);
   const err = $("#svErr");
@@ -652,13 +699,21 @@ function assemble(sv) {
   adv.qs.forEach(q => push(q, adv.label));
   return { items, spare: rnd };
 }
+function assembleSet(s) {
+  const items = [];
+  const push = (q, topic) => items.push({ n: items.length + 1, en: q[0], ko: q[1], topic, transcript: "", sec: null, result: null });
+  push(BANK.intro, "자기소개");
+  s.groups.forEach(([label, qs]) => qs.forEach(q => push(q, label)));
+  return { items, spare: [] };
+}
 
 /* ---------- 모의고사: 진행 ---------- */
 let tickTimer = null, playTok = 0;
 $("#exGo").onclick = () => {
-  const { items, spare } = assemble(SV);
+  const set = SETS.find(s => s.id === setId);
+  const { items, spare } = set ? assembleSet(set) : assemble(SV);
   const now = Date.now();
-  Object.assign(EX, { id: "m" + now, at: now, items, spare, i: 0, deadline: now + 40 * 60 * 1000, phase: "", replayed: false, replayUntil: 0, ansStart: 0,
+  Object.assign(EX, { id: "m" + now, at: now, items, spare, i: 0, setName: set ? set.name : "랜덤", deadline: now + 40 * 60 * 1000, phase: "", replayed: false, replayUntil: 0, ansStart: 0,
     showText: $("#rdShow").checked || !hasVoice(), running: true, survey: Object.assign({}, SV), level: SV.level, adjust: null, target, overall: null, endedAt: null, dictOff: false });
   route(); showStep("exam");
   $("#exNote").textContent = dict ? "" : "받아쓰기를 쓸 수 없어서 답변 시간만 재요. 휴대폰으로 녹음해 두세요.";
@@ -670,10 +725,21 @@ function askQ(i) {
   EX.i = i; EX.replayed = false; EX.replayUntil = 0; EX.ansStart = 0;
   const it = EX.items[i];
   $("#exN").textContent = `${i + 1} / ${EX.items.length}`;
-  $("#exQ").textContent = it.en; $("#exQ").hidden = !EX.showText;
+  $("#exQ").textContent = it.en; $("#exQ").hidden = true;
   $("#exClock").textContent = "0:00"; $("#exPartial").textContent = ""; $("#exWords").textContent = "";
-  play();
+  /* 실제 시험처럼 질문 재생을 눌러야 시작: 그 사이 흐른 시간을 보고 준비 */
+  EX.phase = "wait";
+  $("#exState").textContent = hasVoice() ? "준비되면 질문 재생을 누르세요" : "준비되면 질문 보기를 누르세요";
+  $("#exPlay").textContent = hasVoice() ? "질문 재생" : "질문 보기";
+  $("#exPlay").hidden = false; $("#exPlay").disabled = false; $("#exNext").hidden = true;
+  $("#exStart").disabled = true; updReplay();
 }
+$("#exPlay").onclick = () => {
+  if (EX.phase !== "wait") return;
+  $("#exPlay").hidden = true; $("#exNext").hidden = false;
+  $("#exQ").hidden = !EX.showText;
+  play();
+};
 async function play() {
   const tok = ++playTok;
   EX.phase = "playing"; EX.ansStart = 0;
@@ -700,6 +766,7 @@ function startExamDict() {
 function updReplay() {
   const b = $("#exReplay");
   if (!hasVoice()) { b.hidden = true; return; }
+  if (EX.phase === "wait") { b.disabled = true; b.textContent = "다시 듣기"; return; }
   if (EX.phase === "playing") { b.disabled = true; b.textContent = EX.replayed ? "다시 듣는 중" : "다시 듣기"; return; }
   const s = Math.ceil((EX.replayUntil - Date.now()) / 1000);
   if (!EX.replayed && s > 0) { b.disabled = false; b.textContent = `다시 듣기 ${s}초`; }
@@ -709,6 +776,7 @@ function tick() {
   if (!EX.running) return;
   const left = EX.deadline - Date.now();
   $("#exLeft").textContent = "남은 시간 " + fmt(Math.ceil(Math.max(0, left) / 1000));
+  $("#exElapsed").textContent = fmt(Math.min(40 * 60, Math.floor((Date.now() - EX.at) / 1000)));
   if (EX.phase === "answer" && EX.ansStart) $("#exClock").textContent = fmt((Date.now() - EX.ansStart) / 1000);
   updReplay();
   if (left <= 0) endExam("time");
@@ -764,7 +832,7 @@ function renderDone() {
   const answered = EX.items.filter(it => it.sec != null).length;
   const took = EX.endedAt ? (EX.endedAt - EX.at) / 1000 : null;
   const why = EX.reason === "time" ? "시간이 다 돼서 끝났어요. " : EX.reason === "quit" ? "중간에 끝냈어요. " : "";
-  $("#dnInfo").textContent = `${why}${stamp(EX.at)} · ${answered} / ${EX.items.length}문항 · 걸린 시간 ${fmt(took)} · 자가 평가 ${EX.level || "—"}단계` + (EX.adjust ? ` · 재조정 ${(ADJ.find(a => a[0] === EX.adjust) || [, ""])[1]}` : "");
+  $("#dnInfo").textContent = `${why}${stamp(EX.at)}${EX.setName ? " · " + EX.setName : ""} · ${answered} / ${EX.items.length}문항 · 걸린 시간 ${fmt(took)} · 자가 평가 ${EX.level || "—"}단계` + (EX.adjust ? ` · 재조정 ${(ADJ.find(a => a[0] === EX.adjust) || [, ""])[1]}` : "");
   $("#dnErr").hidden = true;
   const ov = $("#dnOverall"); ov.replaceChildren(); if (EX.overall) renderOverall(EX.overall);
   const box = $("#dnItems"); box.replaceChildren();
@@ -836,7 +904,7 @@ $("#dnNew").onclick = () => showStep("intro");
 let mockChain = Promise.resolve();
 function saveMock() {
   if (!col || !EX.id) return;
-  const rec = { id: EX.id, at: EX.at, endedAt: EX.endedAt || null, reason: EX.reason || null, survey: EX.survey, level: EX.level, adjust: EX.adjust, target: EX.target, overall: EX.overall || null,
+  const rec = { id: EX.id, at: EX.at, endedAt: EX.endedAt || null, reason: EX.reason || null, setName: EX.setName || null, survey: EX.survey, level: EX.level, adjust: EX.adjust, target: EX.target, overall: EX.overall || null,
     items: EX.items.map(it => ({ n: it.n, topic: it.topic, en: it.en, ko: it.ko, transcript: (it.transcript || "").slice(0, 4000), sec: it.sec, result: it.result || null, note: it.note || "" })) };
   return mockChain = mockChain.then(() => col.doc(rec.id).set(rec)).then(() => {
     const i = mocks.findIndex(r => r.id === rec.id); if (i >= 0) mocks[i] = rec; else mocks.unshift(rec); renderHistory();
@@ -1138,10 +1206,10 @@ function fillList(ul, rows, empty, label, open) {
 function renderHistory() {
   $("#clrMock").hidden = !col || !mocks.length; $("#clrFb").hidden = !col || !fbs.length; $("#clrAsk").hidden = !col || !asks.length;
   fillList($("#mockHist"), mocks, "아직 본 모의고사가 없어요.",
-    r => `${(r.items || []).filter(i => i.sec != null).length}/${(r.items || []).length}문항` + (r.overall && r.overall.estimate ? ` · 예상 ${r.overall.estimate}` : "") + (r.target ? ` · 목표 ${r.target}` : ""),
+    r => (r.setName && r.setName !== "랜덤" ? r.setName + " · " : "") + `${(r.items || []).filter(i => i.sec != null).length}/${(r.items || []).length}문항` + (r.overall && r.overall.estimate ? ` · 예상 ${r.overall.estimate}` : "") + (r.target ? ` · 목표 ${r.target}` : ""),
     r => {
       if (EX.running) return;
-      Object.assign(EX, { id: r.id, at: r.at, endedAt: r.endedAt, reason: r.reason, survey: r.survey, level: r.level, adjust: r.adjust, target: r.target, overall: r.overall,
+      Object.assign(EX, { id: r.id, at: r.at, endedAt: r.endedAt, reason: r.reason, setName: r.setName || null, survey: r.survey, level: r.level, adjust: r.adjust, target: r.target, overall: r.overall,
         items: (r.items || []).map(i => Object.assign({}, i)), running: false });
       renderDone(); showStep("done"); location.hash = "mock";
     });
