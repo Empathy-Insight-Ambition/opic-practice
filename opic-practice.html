@@ -189,6 +189,73 @@ select.mkset{width:100%;margin-top:8px}
 .txinfo th,.txinfo td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
 .txinfo th{background:var(--soft);font-weight:600}
 details summary{cursor:pointer;color:var(--sub)}
+/* 공부 달력 */
+.phead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
+.ddays{display:flex;flex-wrap:wrap;gap:8px}
+.dday{display:inline-flex;align-items:baseline;gap:6px;padding:6px 14px;border-radius:999px;background:var(--b);color:var(--ct);font-size:var(--t3);font-weight:600;font-variant-numeric:tabular-nums}
+.dday small{font-size:var(--t1);font-weight:400;opacity:.8}
+.pcal{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:32px;align-items:start;border-top:1px solid var(--line);padding-top:16px}
+@media (max-width:900px){.pcal{grid-template-columns:minmax(0,1fr)}}
+.pmonth{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+.pmonth h3{font-size:var(--t3);min-width:112px;text-align:center;font-variant-numeric:tabular-nums}
+.pgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.pwd{font-size:var(--t1);color:var(--sub);text-align:center;padding-bottom:4px}
+.pwd.sun{color:var(--error)}
+.pcell{position:relative;overflow:hidden;height:auto;min-height:78px;padding:6px 6px 6px 9px;display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--main)}
+.pcell::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--c,transparent)}
+.pcell.empty{border-color:transparent;background:none}
+.pcell.past:not([aria-pressed="true"]){opacity:.55}
+.pcell[aria-pressed="true"]{background:var(--soft);border-color:var(--main);box-shadow:inset 0 0 0 1px var(--main)}
+.pnum{font-size:var(--t1);font-weight:600;font-variant-numeric:tabular-nums;line-height:20px;min-width:20px;text-align:center}
+.pcell.today .pnum{background:var(--main);color:var(--bg);border-radius:999px;padding:0 6px}
+.pcell.full .pnum::after{content:" ✓";color:var(--go)}
+.pchip{display:inline-block;font-size:11px;line-height:18px;padding:0 7px;border-radius:999px;background:var(--b);color:var(--ct);font-weight:600;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.pbar{margin-top:auto;width:100%;height:4px;background:var(--soft);border-radius:999px;overflow:hidden}
+.pcell[aria-pressed="true"] .pbar{background:var(--line)}
+.pbar i{display:block;height:100%;background:var(--c,var(--main));border-radius:999px}
+.plegend{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 4px}
+@media (max-width:560px){.pcell{min-height:58px;padding:4px 4px 4px 7px}.pcell .pchip{font-size:0;width:10px;height:10px;padding:0}}
+.pday{position:sticky;top:16px;display:flex;flex-direction:column;gap:12px;padding:16px;border:1px solid var(--line);border-radius:6px}
+.pdayhead{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pdayhead h3{font-size:var(--t4);margin-right:4px}
+.pdayhead select{height:32px}
+.ptodaytag{font-size:var(--t1);font-weight:600;color:var(--bg);background:var(--main);border-radius:999px;padding:0 8px;line-height:20px}
+.plist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column}
+.prow{display:grid;grid-template-columns:18px 52px minmax(0,1fr) 28px;gap:6px;align-items:start;padding:2px 0}
+.prow.newslot{border-top:1px solid var(--line);margin-top:6px;padding-top:8px}
+.prow input[type=checkbox]{margin:8px 0 0;width:16px;height:16px;accent-color:var(--go);cursor:pointer}
+.prow .pslot{height:32px;padding:4px 2px;font-size:var(--t1);color:var(--sub);border-color:transparent;background:transparent;font-variant-numeric:tabular-nums}
+.prow.same .pslot{color:transparent}
+.prow.same .pslot:focus{color:var(--main)}
+.prow .ptext{min-height:32px;padding:5px 8px;border-color:transparent;background:transparent;resize:none;overflow:hidden;line-height:1.5}
+.prow .pslot:hover,.prow .ptext:hover{border-color:var(--line)}
+.prow.done .ptext{text-decoration:line-through;color:var(--sub)}
+.prow .pdel{height:32px;padding:0;opacity:0}
+.prow:hover .pdel,.prow .pdel:focus-visible{opacity:1}
+@media (hover:none){.prow .pdel{opacity:.6}}
+.pempty{padding:8px 0}
+#pMemo{min-height:72px}
+[data-k="sv"]{--c:#2F55C9;--b:#E7EDFC;--ct:#2F55C9}
+[data-k="dl"]{--c:#C2581B;--b:#FDEEE2;--ct:#C2581B}
+[data-k="rp"]{--c:#7A45B8;--b:#F1E8FB;--ct:#7A45B8}
+[data-k="is"]{--c:#B42D5C;--b:#FBE7EE;--ct:#B42D5C}
+[data-k="mk"]{--c:#1E7B3E;--b:#E5F4EA;--ct:#1E7B3E}
+[data-k="fn"]{--c:#526077;--b:#EEF0F4;--ct:#526077}
+[data-k="ts"]{--c:#0F5E57;--b:#E2F3F0;--ct:#0F5E57}
+[data-k="rs"]{--c:#8A94A6;--b:#F2F4F7;--ct:#8A94A6}
+[data-k="ex"]{--c:#1F2A44;--b:#1F2A44;--ct:#FFFFFF}
+[data-k="tx"]{--c:#0F5E57;--b:#0F5E57;--ct:#FFFFFF}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) [data-k="sv"]{--c:#8FA9F5;--b:rgba(143,169,245,.16);--ct:#8FA9F5} :root:not([data-theme="light"]) [data-k="dl"]{--c:#F2A36B;--b:rgba(242,163,107,.16);--ct:#F2A36B} :root:not([data-theme="light"]) [data-k="rp"]{--c:#C3A0EE;--b:rgba(195,160,238,.16);--ct:#C3A0EE} :root:not([data-theme="light"]) [data-k="is"]{--c:#F08BAE;--b:rgba(240,139,174,.16);--ct:#F08BAE} :root:not([data-theme="light"]) [data-k="mk"]{--c:#6FD08F;--b:rgba(111,208,143,.16);--ct:#6FD08F} :root:not([data-theme="light"]) [data-k="fn"]{--c:#A9B3C4;--b:rgba(169,179,196,.14);--ct:#A9B3C4} :root:not([data-theme="light"]) [data-k="ts"]{--c:#7FD1C7;--b:rgba(127,209,199,.16);--ct:#7FD1C7} :root:not([data-theme="light"]) [data-k="rs"]{--c:#98A2B3;--b:rgba(152,162,179,.12);--ct:#98A2B3} :root:not([data-theme="light"]) [data-k="ex"]{--c:#D0D8EA;--b:#D0D8EA;--ct:#12151B} :root:not([data-theme="light"]) [data-k="tx"]{--c:#7FD1C7;--b:#7FD1C7;--ct:#0B1F1C}}
+:root[data-theme="dark"] [data-k="sv"]{--c:#8FA9F5;--b:rgba(143,169,245,.16);--ct:#8FA9F5}
+:root[data-theme="dark"] [data-k="dl"]{--c:#F2A36B;--b:rgba(242,163,107,.16);--ct:#F2A36B}
+:root[data-theme="dark"] [data-k="rp"]{--c:#C3A0EE;--b:rgba(195,160,238,.16);--ct:#C3A0EE}
+:root[data-theme="dark"] [data-k="is"]{--c:#F08BAE;--b:rgba(240,139,174,.16);--ct:#F08BAE}
+:root[data-theme="dark"] [data-k="mk"]{--c:#6FD08F;--b:rgba(111,208,143,.16);--ct:#6FD08F}
+:root[data-theme="dark"] [data-k="fn"]{--c:#A9B3C4;--b:rgba(169,179,196,.14);--ct:#A9B3C4}
+:root[data-theme="dark"] [data-k="ts"]{--c:#7FD1C7;--b:rgba(127,209,199,.16);--ct:#7FD1C7}
+:root[data-theme="dark"] [data-k="rs"]{--c:#98A2B3;--b:rgba(152,162,179,.12);--ct:#98A2B3}
+:root[data-theme="dark"] [data-k="ex"]{--c:#D0D8EA;--b:#D0D8EA;--ct:#12151B}
+:root[data-theme="dark"] [data-k="tx"]{--c:#7FD1C7;--b:#7FD1C7;--ct:#0B1F1C}
 </style>
 
 <div class="wrap">
@@ -206,6 +273,7 @@ details summary{cursor:pointer;color:var(--sub)}
     <a href="#ask" id="nav-ask" data-exam="opic">문장 확인</a>
     <a href="#toeic" id="nav-toeic" data-exam="toeic" hidden>토스 모의고사</a>
     <a href="#tguide" id="nav-tguide" data-exam="toeic" hidden>준비 방법</a>
+    <a href="#plan" id="nav-plan" data-exam="both">공부 달력</a>
     <div class="navtools" id="recTools" hidden>
       <label for="recTarget">목표 등급</label><select id="recTarget" class="target"></select>
       <div class="mictest mini" hidden><button class="mtBtn sm" title="말하기 전에 마이크가 잘 들리는지 10초 안에 확인해요.">마이크 테스트</button><div class="mtPop"><p class="small mtRes"></p><p class="partial mtLive"></p></div></div>
@@ -476,6 +544,34 @@ details summary{cursor:pointer;color:var(--sub)}
         </ul>
       </div>
       <div class="block"><div class="row"><a class="btnlink" href="#toeic">토스 모의고사 보러 가기</a></div></div>
+    </div>
+  </div>
+
+  <!-- 1-4. 공부 달력 -->
+  <div id="view-plan" hidden>
+    <div class="block">
+      <div class="phead">
+        <div>
+          <h2>공부 달력</h2>
+          <p class="sub">날짜를 누르면 그날 할 일이 나와요. 글자를 눌러 바로 고치고, 끝낸 건 체크하세요.</p>
+        </div>
+        <div class="ddays" id="pDday"></div>
+      </div>
+      <p class="small"><span id="pTotal"></span> · <span id="pSave">이 기기에 자동 저장</span></p>
+    </div>
+    <div class="pcal">
+      <section aria-label="달력">
+        <div class="pmonth">
+          <button type="button" class="sm" id="pPrev" aria-label="이전 달">‹</button>
+          <h3 id="pMon"></h3>
+          <button type="button" class="sm" id="pNext" aria-label="다음 달">›</button>
+          <button type="button" class="sm push" id="pTodayBtn">오늘</button>
+        </div>
+        <div class="pgrid" id="pGrid"></div>
+        <div class="plegend" id="pLegend"></div>
+        <div class="row"><button type="button" class="text sm danger" id="pReset">전체 기본 계획으로 되돌리기</button></div>
+      </section>
+      <section aria-label="그날 할 일" class="pday" id="pDay"></section>
     </div>
   </div>
 
@@ -1303,7 +1399,7 @@ let target = LS.get("target", "IH");
 let dictMode = "record", recIdx = 0;
 
 /* ---------- 화면 전환 ---------- */
-const VIEWS = ["mock", "record", "history", "ask", "toeic", "tguide"], TVIEWS = ["toeic", "tguide"], lastView = { opic: "mock", toeic: "toeic" };
+const VIEWS = ["mock", "record", "history", "ask", "toeic", "tguide", "plan"], TVIEWS = ["toeic", "tguide"], lastView = { opic: "mock", toeic: "toeic" };
 const EX = { running: false }, TX = { running: false };
 function route() {
   if (EX.running && location.hash !== "#mock") { history.replaceState(null, "", "#mock"); }
@@ -1313,9 +1409,10 @@ function route() {
     $("#view-" + n).hidden = n !== v;
     const a = $("#nav-" + n); if (n === v) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   });
-  const mode = TVIEWS.includes(v) ? "toeic" : "opic"; lastView[mode] = v;
+  const mode = v === "plan" ? (document.documentElement.dataset.exam || "toeic") : TVIEWS.includes(v) ? "toeic" : "opic";
+  if (v !== "plan") lastView[mode] = v;
   document.documentElement.dataset.exam = mode;
-  $$("#nav a[data-exam]").forEach(a => a.hidden = a.dataset.exam !== mode);
+  $$("#nav a[data-exam]").forEach(a => a.hidden = a.dataset.exam !== mode && a.dataset.exam !== "both");
   $("#appTitle").textContent = mode === "toeic" ? "토스 연습실" : "오픽 연습실";
   $("#appSub").textContent = mode === "toeic" ? "TOEIC Speaking 말하기 연습" : "OPIc 말하기 연습";
   $("#modeOpic").setAttribute("aria-selected", mode === "opic"); $("#modeToeic").setAttribute("aria-selected", mode === "toeic");
@@ -2431,6 +2528,245 @@ $("#txAll").onclick = async () => {
 };
 txSetup();
 
+/* ---------- 공부 달력 ---------- */
+const PTAGS = [["설문", "sv"], ["돌발", "dl"], ["롤플", "rp"], ["14·15", "is"], ["모의고사", "mk"], ["마무리", "fn"], ["오픽 시험", "ex"], ["토스", "ts"], ["토스 시험", "tx"], ["휴식", "rs"], ["일정", "rs"]];
+const PK = Object.fromEntries(PTAGS);
+const WD = ["일", "월", "화", "수", "목", "금", "토"];
+const dkey = d => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+const kdate = k => { const [y, m, d] = k.split("-").map(Number); return new Date(y, m - 1, d); };
+function planDefault() {
+  const D = {};
+  const add = (k, tag, rows) => { D[k] = { tag, items: rows.map(([s, x]) => ({ s, x, d: false })), memo: "" }; };
+  const toss = p => ["10–11", "토스 30분: 1-2 지문 소리 내 읽기 15분 + " + p + " 15분"];
+  const each = (s, list, f) => list.map(t => [s, f ? f(t) : t]);
+  const T = { sv: "5-7 질문 답하기 1세트 (설문 주제로)", dl: "3-4 사진 묘사 1장", rp: "8-10 표 보고 답하기 1세트", is: "11 의견 말하기 1문제" };
+  add("2026-12-10", "설문", [toss(T.sv), ["10–11", "설문 공식 ①~④ · 고정 연결어 소리 내 읽기"],
+    ...each("12–18", ["사는 곳", "집에서 보내는 휴가", "동네 및 이웃", "영화 관람", "공원가기", "해변가기", "카페 가기"], t => t + " 복습 (45~50분)"),
+    ["19–21", "녹음 피드백: 사는 곳 · 영화 관람"], ["21–22", "오늘 7개 주제 키워드만 보고 한 바퀴"]]);
+  add("2026-12-11", "설문", [toss(T.sv), ["10–11", "어제 7개 주제 키워드 훑기"],
+    ...each("12–14", ["음악 감상하기", "요리하기"], t => t + " 복습"),
+    ["14–16", "치과 예약 (오가는 길에 키워드 보기)"],
+    ...each("16–18", ["조깅", "걷기"], t => t + " 복습"),
+    ...each("19–21", ["국내여행", "해외여행"], t => t + " 복습"),
+    ["21–22", "녹음 피드백: 음악 감상하기 · 해외여행 (2차 시험 출제)"]]);
+  add("2026-12-12", "돌발", [toss(T.dl), ["10–11", "설문 13개 주제 키워드 한 바퀴"],
+    ["12–16", "돌발 공식 읽기 (모르는 주제 · 일반 이야기 · 썰 재활용) 15분"],
+    ...each("12–16", ["일터", "재활용", "날씨, 계절", "교통수단"], t => t + " 깊게 (1시간)"),
+    ["16–18", "훑기 + 만능 구조로 말하기: 집안일 · 음식, 식당 · 명절/휴일 · 프로젝트 · 도서관"],
+    ["19–21", "녹음 피드백: 일터 · 재활용"], ["21–22", "처음 보는 돌발 3문제 만능 구조로 즉석 답변"]]);
+  add("2026-12-13", "돌발", [toss(T.dl), ["10–11", "어제 깊게 한 4개 키워드 훑기"],
+    ...each("12–16", ["인터넷 서핑", "기술", "산업", "은행"], t => t + " 깊게 (1시간)"),
+    ["16–18", "훑기 + 만능 구조로 말하기: 가구 · 가전제품 · 지역 축제 · 야외활동 · 패션"],
+    ["19–21", "녹음 피드백: 기술 · 산업"], ["21–22", "일요일 저녁은 쉬기"]]);
+  add("2026-12-14", "돌발", [toss(T.dl), ["10–11", "어제 깊게 한 4개 키워드 훑기"],
+    ...each("12–15", ["약속/모임", "지형", "자유시간"], t => t + " 깊게 (1시간)"),
+    ["15–17", "훑기 + 만능 구조로 말하기: 전화통화 · 미용실 · 호텔 · 건강 · 신분증"],
+    ["17–18", "처음 보는 돌발 3문제 즉석 답변"],
+    ["19–21", "녹음 피드백: 약속/모임 · 지형"], ["21–22", "돌발 26개 주제 키워드 한 바퀴"]]);
+  add("2026-12-15", "롤플", [toss(T.rp), ["10–11", "롤플 공식 읽기 (11 질문 · 12 대안 · 12 변형)"],
+    ...each("12–15", ["공원, 카페", "약속 잡기"], t => t + " 깊게 (11·12·13번)"),
+    ["15–18", "훑기 (11·12번 틀 대입, 20분씩): 병원 예약 · 차량 렌트 · 가구 구매 · MP3 구매 · 집 봐달라는 요청 · 영화 예매 · 헬스장 등록"],
+    ["19–21", "녹음 피드백: 공원, 카페 · 약속 잡기"], ["21–22", "아무 상황이나 12번 대안 2개 즉석 연습"]]);
+  add("2026-12-16", "롤플", [toss(T.rp), ["10–11", "어제 롤플 키워드 훑기"],
+    ...each("12–15", ["호텔 예약", "공연 관람"], t => t + " 깊게 (11·12·13번)"),
+    ["15–18", "훑기: 보컬 레슨 · 지인 초대 · 재활용 · 파티 · 식당/음식점 · 은행 · 날씨"],
+    ["19–21", "녹음 피드백: 호텔 예약 · 공연 관람"], ["21–22", "오늘 훑은 7개 11번만 한 바퀴"]]);
+  add("2026-12-17", "롤플", [toss(T.rp), ["10–11", "어제 롤플 키워드 훑기"],
+    ...each("12–15", ["가전제품 구입", "핸드폰 구매 (2차 시험 출제)"], t => t + " 깊게"),
+    ["15–18", "훑기: 여행사 · 인터넷 · 부동산 · 패션/의상 · 영양 전문가 · 도서관 · Ava에게 질문하기 · 요리 재료 장보기"],
+    ["19–21", "녹음 피드백: 가전제품 구입 · 핸드폰 구매"], ["21–22", "롤플 28개 주제 키워드 한 바퀴"]]);
+  add("2026-12-18", "14·15", [toss(T.is), ["10–11", "사회 이슈 템플릿 소리 내 읽기"],
+    ["12–15", "카페: 예전 vs 지금 · 다양한 역할 (2차 시험 출제)"], ["15–18", "음식 산업: 외식 물가 (1차 시험 출제)"],
+    ["19–21", "녹음 피드백: 카페 14·15"], ["21–22", "음식 산업 14·15 한 번 더 말하기"]]);
+  add("2026-12-19", "14·15", [toss(T.is), ["10–11", "어제 14·15 키워드 훑기"],
+    ["12–14", "AI"], ["14–16", "SNS · 숏폼"], ["16–18", "온라인 쇼핑"],
+    ["19–21", "녹음 피드백: AI · SNS"], ["21–22", "14·15 다섯 주제 키워드 한 바퀴"]]);
+  add("2026-12-20", "14·15", [toss(T.is), ["10–11", "어제 14·15 키워드 훑기"],
+    ["12–16", "만능 구조 즉석 적용: 동네 변화 · 영화/음악 산업 · 여행 트렌드 · 기술/인터넷 · 재활용/환경"],
+    ["16–18", "14·15 전체 키워드 한 바퀴"],
+    ["19–20", "오픽 모의고사: 내 2차 실제 시험 복기 (실력 점검)"], ["20–21", "피드백 보고 내일 고칠 주제 표시 → 21시부터 쉬기"]]);
+  let n = 1;
+  for (let i = 21; i <= 28; i++, n += 2) {
+    const k = "2026-12-" + i;
+    add(k, "모의고사", [
+      i === 25 ? ["10–11", "토스 모의고사 1회 (감 확인)"] : ["10–11", "토스: 1-2 지문 소리 내 읽기 15분"],
+      ["10–11", "어제 고친 스크립트 소리 내 읽기"],
+      ["12–13", `오픽 모의고사: 여우오픽 ${n}회`], ["13–14", "피드백 읽고 오답노트"],
+      ["14–18", "막힌 주제 Claude랑 고치기 → 다시 외우기"],
+      ["19–20", `오픽 모의고사: 여우오픽 ${n + 1}회`], ["20–21", "피드백 → 오답노트"],
+      i === 27 ? ["21–22", "일요일 저녁은 쉬기"] : ["21–22", "오답노트 + 누적 키워드 훑기"]]);
+  }
+  add("2026-12-29", "마무리", [["10–11", "토스: 지문 읽기 15분"], ["10–11", "설문 공식 · 고정 연결어 · 썰 재활용 목록 소리 내 읽기"],
+    ["12–13", "오픽 모의고사: 여우오픽 17회"], ["13–18", "오답노트 전체 훑기 → 자주 나오는 주제 키워드"],
+    ["19–21", "키워드 가볍게 한 바퀴"], ["21–22", "일찍 자기 (시험 전날)"]]);
+  add("2026-12-30", "오픽 시험", [["시험 전", "30분 일찍 가서 자기소개 · 고정 연결어 중얼거리기"], ["시험", "오픽 3차 시험 (목표 IH)"], ["저녁", "푹 쉬기"]]);
+  add("2026-12-31", "토스", [["10–11", "1-2 지문 소리 내 읽기 30분"], ["10–11", "토스 준비 방법 탭 전체 읽기"],
+    ["12–15", "3-4 사진 묘사 틀 완성 (사진 10장)"], ["15–18", "8-10 표 틀 완성 (표 5세트)"],
+    ["19–20", "토스 모의고사 1회"], ["20–22", "피드백 → 틀 고치기"]]);
+  add("2027-01-01", "토스", [["10–11", "1-2 지문 읽기 (F·R · 장모음 · 복수 s)"],
+    ["12–15", "5-7 이유 은행: 주제마다 내 쪽 2개 + 반대쪽 1개"], ["15–18", "7번 15문제 즉석 답변"],
+    ["19–22", "11번 10문제 (입장 → 일반적인 이유 → 경험담 예시)"]]);
+  add("2027-01-02", "토스", [["10–11", "1-2 지문 읽기 30분"],
+    ["12–15", "11번 예시 경험담 은행 (오픽 썰 줄이기)"], ["15–18", "3-4 사진 10장 · 8-10 표 3세트 복습"],
+    ["19–20", "토스 모의고사 1회"], ["20–22", "피드백 → 고치기"]]);
+  for (let i = 3; i <= 8; i++) {
+    const rows = [["10–11", "1-2 지문 소리 내 읽기 30분"], ["12–13", "토스 모의고사 1회"], ["13–15", "피드백 → 약한 파트 고치기"],
+      ["15–18", "약한 파트 집중 (7번 5문제 · 11번 5문제 포함)"], ["19–20", "토스 모의고사 1회"], ["20–22", "피드백 → 오답노트"]];
+    if (i === 4) rows.unshift(["확인", "오픽 결과 확인 → IH 아니면 Claude랑 Waiver · 토스 일정 다시 짜기"]);
+    add("2027-01-0" + i, "토스", rows);
+  }
+  add("2027-01-09", "마무리", [["10–11", "1-2 지문 읽기"], ["12–13", "토스 모의고사 1회"], ["13–18", "틀 · 이유 은행 · 오답노트 훑기"], ["19–21", "가볍게 복습 → 일찍 자기"]]);
+  add("2027-01-10", "토스 시험", [["시험 전", "신분증 챙기기 (학생증 안 됨) · 30분 일찍 가서 틀 중얼거리기"], ["시험", "토스 시험 (목표 AL) · 접수한 날짜로 옮기기"]]);
+  return { v: 1, days: D, updatedAt: 0 };
+}
+let PLAN = LS.get("plan", null);
+if (!PLAN || !PLAN.days) PLAN = planDefault();
+let pSel = null, pMonth = null, pTimer = null;
+function planSave() {
+  PLAN.updatedAt = Date.now(); LS.set("plan", PLAN);
+  clearTimeout(pTimer);
+  if (col) pTimer = setTimeout(() => col.doc("plan").set(PLAN).catch(() => {}), 800);
+}
+async function planSync() {
+  try {
+    const s = await col.doc("plan").get();
+    const r = s.exists ? s.data() : null;
+    if (r && r.days && (r.updatedAt || 0) > (PLAN.updatedAt || 0)) { PLAN = r; LS.set("plan", PLAN); planRender(); }
+    else if (!r || (PLAN.updatedAt || 0) > (r.updatedAt || 0)) await col.doc("plan").set(PLAN);
+    $("#pSave").textContent = "자동 저장 · 다른 기기에서도 같이 보여요";
+  } catch (e) {}
+}
+const pToday = () => dkey(new Date());
+const pCount = items => [items.filter(i => i.d).length, items.length];
+function planHead() {
+  const today = pToday(), keys = Object.keys(PLAN.days).sort(), dd = $("#pDday"); dd.textContent = "";
+  [["오픽 시험", "오픽"], ["토스 시험", "토스"]].forEach(([tag, nm]) => {
+    const k = keys.find(k => PLAN.days[k].tag === tag && k >= today); if (!k) return;
+    const n = Math.round((kdate(k) - kdate(today)) / 864e5), d = kdate(k);
+    const c = h("span", "dday"); c.dataset.k = PK[tag];
+    c.append(nm + " " + (n ? "D-" + n : "D-DAY"), h("small", null, `${d.getMonth() + 1}/${d.getDate()}`));
+    dd.append(c);
+  });
+  let a = 0, b = 0; keys.forEach(k => { const [x, y] = pCount(PLAN.days[k].items); a += x; b += y; });
+  const t = PLAN.days[today], [tx, ty] = t ? pCount(t.items) : [0, 0];
+  $("#pTotal").textContent = (ty ? `오늘 ${tx}/${ty} · ` : "") + `전체 ${a}/${b} 완료`;
+}
+function planGrid() {
+  const today = pToday(), [y, m] = pMonth;
+  $("#pMon").textContent = `${y}년 ${m + 1}월`;
+  const g = $("#pGrid"); g.textContent = "";
+  WD.forEach((w, i) => g.append(h("div", "pwd" + (i === 0 ? " sun" : i === 6 ? " sat" : ""), w)));
+  const start = new Date(y, m, 1).getDay(), n = new Date(y, m + 1, 0).getDate();
+  for (let i = 0; i < start; i++) g.append(h("div", "pcell empty"));
+  for (let d = 1; d <= n; d++) {
+    const k = dkey(new Date(y, m, d)), day = PLAN.days[k];
+    const b = h("button", "pcell"); b.type = "button";
+    if (k === today) b.classList.add("today");
+    if (k < today) b.classList.add("past");
+    b.setAttribute("aria-pressed", k === pSel ? "true" : "false");
+    b.append(h("span", "pnum", String(d)));
+    let label = `${m + 1}월 ${d}일`;
+    if (day) {
+      if (day.tag) { b.dataset.k = PK[day.tag] || "rs"; b.append(h("span", "pchip", day.tag)); label += " " + day.tag; }
+      const [x, t] = pCount(day.items);
+      if (t) {
+        const bar = h("span", "pbar"), f = h("i"); f.style.width = (x / t * 100) + "%"; bar.append(f); b.append(bar);
+        if (x === t) b.classList.add("full");
+        label += `, ${t}개 중 ${x}개 완료`;
+      }
+    }
+    b.setAttribute("aria-label", label);
+    b.onclick = () => { pSel = k; planGrid(); planDay(); };
+    g.append(b);
+  }
+}
+const pFit = t => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
+function pArm(btn, label, fn) {
+  btn.onclick = () => {
+    if (!btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "한 번 더 누르면 " + label; setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; }, 3000); return; }
+    delete btn.dataset.armed; fn();
+  };
+}
+function planDay(focusLast) {
+  const k = pSel, box = $("#pDay"), d = kdate(k); box.textContent = "";
+  const ensure = () => PLAN.days[k] || (PLAN.days[k] = { tag: "", items: [], memo: "" });
+  const day = PLAN.days[k], items = day ? day.items : [];
+  const head = h("div", "pdayhead");
+  head.append(h("h3", null, `${d.getMonth() + 1}월 ${d.getDate()}일 (${WD[d.getDay()]})`));
+  const sel = h("select"); sel.setAttribute("aria-label", "이 날 구분");
+  [["", "구분 없음"], ...PTAGS.map(([t]) => [t, t])].forEach(([v, l]) => { const o = h("option", null, l); o.value = v; sel.append(o); });
+  sel.value = day ? day.tag || "" : "";
+  sel.onchange = () => { ensure().tag = sel.value; planSave(); planGrid(); planHead(); };
+  head.append(sel);
+  if (k === pToday()) head.append(h("span", "ptodaytag", "오늘"));
+  box.append(head);
+  const list = h("ul", "plist"); box.append(list);
+  if (!items.length) list.append(h("li", "small pempty", "할 일이 없어요. 아래에서 추가해 보세요."));
+  let prev = null;
+  items.forEach((it, i) => {
+    const li = h("li", "prow"); if (it.d) li.classList.add("done");
+    if (it.s === prev) li.classList.add("same"); else if (i) li.classList.add("newslot");
+    prev = it.s;
+    const cb = h("input"); cb.type = "checkbox"; cb.checked = !!it.d; cb.setAttribute("aria-label", "완료");
+    cb.onchange = () => { it.d = cb.checked; li.classList.toggle("done", it.d); planSave(); planGrid(); planHead(); };
+    const s = h("input", "pslot"); s.type = "text"; s.value = it.s || ""; s.placeholder = "시간"; s.setAttribute("aria-label", "시간");
+    s.oninput = () => { it.s = s.value; planSave(); };
+    s.onchange = () => planDay();
+    const x = h("textarea", "ptext"); x.rows = 1; x.value = it.x || ""; x.placeholder = "할 일"; x.setAttribute("aria-label", "할 일");
+    x.oninput = () => { it.x = x.value; pFit(x); planSave(); };
+    const del = h("button", "text sm pdel", "✕"); del.type = "button"; del.title = "이 줄 지우기"; del.setAttribute("aria-label", "이 줄 지우기");
+    del.onclick = () => { items.splice(i, 1); planSave(); planGrid(); planHead(); planDay(); };
+    li.append(cb, s, x, del); list.append(li);
+  });
+  requestAnimationFrame(() => {
+    $$("#pDay .ptext").forEach(pFit);
+    if (focusLast) { const t = $$("#pDay .ptext").pop(); if (t) t.focus(); }
+  });
+  const row = h("div", "row");
+  const addB = h("button", "sm", "+ 할 일 추가"); addB.type = "button";
+  addB.onclick = () => { const D = ensure(); D.items.push({ s: D.items.length ? D.items[D.items.length - 1].s : "", x: "", d: false }); planSave(); planGrid(); planHead(); planDay(true); };
+  const moveB = h("button", "sm", "못 한 것 다음 날로"); moveB.type = "button";
+  const note = h("span", "small");
+  moveB.onclick = () => {
+    const left = items.filter(i => !i.d);
+    if (!left.length) { note.textContent = "남은 할 일이 없어요."; return; }
+    const nd = new Date(d); nd.setDate(nd.getDate() + 1); const nk = dkey(nd);
+    const N = PLAN.days[nk] || (PLAN.days[nk] = { tag: day.tag, items: [], memo: "" });
+    N.items = left.map(i => ({ s: i.s, x: i.x, d: false })).concat(N.items);
+    day.items = items.filter(i => i.d);
+    planSave(); planGrid(); planHead(); planDay();
+    $("#pDay .row .small").textContent = `${left.length}개를 ${nd.getMonth() + 1}/${nd.getDate()}로 옮겼어요.`;
+  };
+  row.append(addB, moveB, note); box.append(row);
+  const ml = h("label", "label", "메모"); ml.htmlFor = "pMemo";
+  ml.append(h("span", "hint", "막힌 문장, 컨디션, Claude한테 물어볼 것"));
+  const memo = h("textarea"); memo.id = "pMemo"; memo.rows = 3; memo.value = day ? day.memo || "" : "";
+  memo.oninput = () => { ensure().memo = memo.value; planSave(); };
+  box.append(ml, memo);
+  const def = planDefault().days[k];
+  if (def) {
+    const r = h("button", "text sm", "이 날 기본 계획으로 되돌리기"); r.type = "button";
+    pArm(r, "이 날 기본 계획으로 되돌리기", () => { PLAN.days[k] = def; planSave(); planGrid(); planHead(); planDay(); });
+    const rr = h("div", "row"); rr.append(r); box.append(rr);
+  }
+}
+function planRender() {
+  const today = pToday();
+  if (!pSel) pSel = PLAN.days[today] ? today : (Object.keys(PLAN.days).sort().find(k => k >= today) || today);
+  if (!pMonth) { const d = kdate(pSel); pMonth = [d.getFullYear(), d.getMonth()]; }
+  planHead(); planGrid(); planDay();
+}
+function planInit() {
+  const lg = $("#pLegend");
+  PTAGS.slice(0, 10).forEach(([t, k]) => { const c = h("span", "pchip", t); c.dataset.k = k; lg.append(c); });
+  const mv = n => { let [y, m] = pMonth; m += n; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } pMonth = [y, m]; planGrid(); };
+  $("#pPrev").onclick = () => mv(-1); $("#pNext").onclick = () => mv(1);
+  $("#pTodayBtn").onclick = () => { const t = new Date(); pSel = dkey(t); pMonth = [t.getFullYear(), t.getMonth()]; planGrid(); planDay(); };
+  pArm($("#pReset"), "전체 기본 계획으로 되돌리기", () => { PLAN = planDefault(); pSel = null; pMonth = null; planSave(); planRender(); });
+  planRender();
+}
+planInit();
+
 /* ---------- 시작 ---------- */
 route(); showStep("intro"); emptyResult(); renderStyle(); renderHistory();
 $("#goNote").textContent = "연결 중…";
@@ -2598,7 +2934,7 @@ Promise.all([use("db"), use("user")]).then(async ([db, user]) => {
   let id = null; try { id = await user.id(); } catch (e) {}
   if (!id) return;
   col = db.collection("data/users/" + id);
-  renderHistory();
+  renderHistory(); planSync();
   let timer;
   const timeout = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error("timeout")), 10000); });
   try {
