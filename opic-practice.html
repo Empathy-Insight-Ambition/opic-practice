@@ -94,7 +94,7 @@ nav[hidden]{visibility:hidden}
 .mtPop p{margin:0}
 .mtPop .mtRes:empty,.mtPop .mtLive:empty{display:none}
 .mtPop:not(:has(:not(:empty))){display:none}
-.tx-off #partial,.tx-off #exPartial,.tx-off.tx-live #txWrap{display:none}
+.tx-off #partial,.tx-off.tx-live #txWrap{display:none}
 .dur{width:88px!important;font-variant-numeric:tabular-nums}
 
 .meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -150,7 +150,6 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 .extime{text-align:right;font-variant-numeric:tabular-nums}
 .extime b{font-size:var(--t5);font-weight:600}
 select.mkset{width:100%;margin-top:8px}
-.exstate{font-size:var(--t3);font-weight:600}
 .exq{font-size:var(--t3);background:var(--soft);padding:16px;border-radius:var(--r)}
 .bigclock{font-size:var(--t5);font-weight:600;font-variant-numeric:tabular-nums}
 .item{display:flex;flex-direction:column;gap:8px;padding-block:24px;border-top:1px solid var(--line)}
@@ -243,22 +242,16 @@ select.mkset{width:100%;margin-top:8px}
     <section class="step" data-step="exam" hidden>
       <div class="exam">
         <div class="exhead"><span class="exnum" id="exN">1 / 15</span><span class="extime"><span class="small">흐른 시간</span> <b id="exElapsed">0:00</b> <span class="small">/ 40:00</span></span></div>
-        <p class="exstate" id="exState">준비되면 질문 재생을 누르세요</p>
         <p class="exq" id="exQ" hidden></p>
         <div>
           <div class="small">답변 시간</div>
           <div class="bigclock" id="exClock">0:00</div>
-          <p class="partial" id="exPartial"></p>
-          <p class="small" id="exWords"></p>
-          <button class="toggle txToggle push" aria-pressed="false">받아쓰기 보기</button>
         </div>
         <div class="row">
           <button id="exPlay" class="fill">질문 재생</button>
           <button id="exReplay" disabled>다시 듣기</button>
-          <button id="exStart" disabled>답변 받아쓰기</button>
           <button id="exNext" class="fill" disabled>다음</button>
         </div>
-        <p class="small" id="exNote"></p>
         <div><button class="text danger" id="exQuit">시험 그만두기</button></div>
       </div>
     </section>
@@ -1272,7 +1265,7 @@ function assembleSet(s) {
 }
 
 /* ---------- 모의고사: 진행 ---------- */
-let tickTimer = null, playTok = 0;
+let tickTimer = null, playTok = 0, exPart = "";
 $("#exGo").onclick = () => {
   const set = SETS.find(s => s.id === setId);
   const { items, spare } = set ? assembleSet(set) : assemble(SV);
@@ -1280,8 +1273,6 @@ $("#exGo").onclick = () => {
   Object.assign(EX, { id: "m" + now, at: now, items, spare, i: 0, setName: set ? set.name : "랜덤", deadline: now + 40 * 60 * 1000, phase: "", replayed: false, replayUntil: 0, ansStart: 0,
     showText: $("#rdShow").checked || !hasVoice(), running: true, survey: Object.assign({}, SV), level: SV.level, adjust: null, target, overall: null, endedAt: null, dictOff: false });
   route(); showStep("exam");
-  $("#exNote").textContent = dict ? "" : "받아쓰기를 쓸 수 없어서 답변 시간만 재요. 휴대폰으로 녹음해 두세요.";
-  $("#exStart").hidden = !dict;
   clearInterval(tickTimer); tickTimer = setInterval(tick, 250);
   askQ(0);
 };
@@ -1290,13 +1281,12 @@ function askQ(i) {
   const it = EX.items[i];
   $("#exN").textContent = `${i + 1} / ${EX.items.length}`;
   $("#exQ").textContent = it.en; $("#exQ").hidden = true;
-  $("#exClock").textContent = "0:00"; $("#exPartial").textContent = ""; $("#exWords").textContent = "";
+  $("#exClock").textContent = "0:00"; exPart = "";
   /* 실제 시험처럼 질문 재생을 눌러야 시작: 그 사이 흐른 시간을 보고 준비 */
   EX.phase = "wait";
-  $("#exState").textContent = hasVoice() ? "준비되면 질문 재생을 누르세요" : "준비되면 질문 보기를 누르세요";
   $("#exPlay").textContent = hasVoice() ? "질문 재생" : "질문 보기";
   $("#exPlay").hidden = false; $("#exPlay").disabled = false; $("#exNext").hidden = true;
-  $("#exStart").disabled = true; updReplay();
+  updReplay();
 }
 $("#exPlay").onclick = () => {
   if (EX.phase !== "wait") return;
@@ -1307,34 +1297,28 @@ $("#exPlay").onclick = () => {
 async function play() {
   const tok = ++playTok;
   EX.phase = "playing"; EX.ansStart = 0;
-  $("#exState").textContent = hasVoice() ? "질문을 듣는 중이에요" : "질문을 읽어 주세요";
-  $("#exStart").disabled = true; $("#exNext").disabled = true; updReplay();
+  $("#exNext").disabled = true; updReplay();
   if (hasVoice()) await speak(EX.items[EX.i].en);
   if (tok !== playTok || !EX.running) return;
   EX.phase = "answer"; EX.ansStart = Date.now();
   if (!EX.replayed && hasVoice()) EX.replayUntil = Date.now() + 5000;
-  $("#exState").textContent = dict ? "답변하세요. 말하면 받아써요." : "답변하세요.";
-  $("#exStart").disabled = false; $("#exNext").disabled = false; updReplay();
+  $("#exNext").disabled = false; updReplay();
   if (dict && !dict.active() && !EX.dictOff) startExamDict();
 }
 function startExamDict() {
   dictMode = "exam"; recIdx = EX.i;
   dict.start().catch(e => {
     const c = e && e.code;
-    if (c === "not_granted") { EX.dictOff = true; $("#exStart").hidden = true; $("#exNote").textContent = "마이크 받아쓰기를 거절해서 꺼뒀어요. 휴대폰으로 녹음해 두세요."; }
-    else if (c === "dismissed") { EX.dictOff = true; $("#exNote").textContent = "허용 창이 닫혔어요. 답변 받아쓰기를 누르면 다시 물어봐요."; }
-    else if (c === "unavailable") { EX.dictOff = true; $("#exStart").hidden = true; $("#exNote").textContent = "이 계정에서는 받아쓰기를 쓸 수 없어요. 휴대폰으로 녹음해 두세요."; }
-    else if (c && c !== "stopped") $("#exNote").textContent = "받아쓰기를 시작하지 못했어요 (" + c + "). 답변 받아쓰기를 눌러 다시 켜 주세요.";
+    /* 시험 화면엔 받아쓰기 상태를 안 보여줌. 마이크를 거절하면 이번 시험에선 끄고, 끝난 뒤 받아쓰기 붙여넣기로 피드백 */
+    if (c === "not_granted" || c === "dismissed" || c === "unavailable") EX.dictOff = true;
   });
 }
 function updReplay() {
   const b = $("#exReplay");
   if (!hasVoice()) { b.hidden = true; return; }
-  if (EX.phase === "wait") { b.disabled = true; b.textContent = "다시 듣기"; return; }
-  if (EX.phase === "playing") { b.disabled = true; b.textContent = EX.replayed ? "다시 듣는 중" : "다시 듣기"; return; }
-  const s = Math.ceil((EX.replayUntil - Date.now()) / 1000);
-  if (!EX.replayed && s > 0) { b.disabled = false; b.textContent = `다시 듣기 ${s}초`; }
-  else { b.disabled = true; b.textContent = EX.replayed ? "다시 듣기 사용함" : "다시 듣기 시간 지남"; }
+  /* 실제 시험처럼 글자는 그대로, 누를 수 있을 때(질문 끝나고 5초 안, 1회)만 켜짐 */
+  b.textContent = "다시 듣기";
+  b.disabled = !(EX.phase === "answer" && !EX.replayed && Date.now() < EX.replayUntil);
 }
 function tick() {
   if (!EX.running) return;
@@ -1349,13 +1333,6 @@ $("#exReplay").onclick = () => {
   EX.replayed = true;
   if (dict && dict.active() && dictMode === "exam") dict.stop().catch(() => {});
   play();
-};
-$("#exStart").onclick = () => {
-  if (!dict) return;
-  EX.replayUntil = 0; updReplay();
-  if (dict.active()) { dict.stop().catch(() => {}); return; }
-  EX.dictOff = false;
-  startExamDict();
 };
 async function closeItem() {
   const it = EX.items[EX.i];
@@ -1838,12 +1815,12 @@ use("dictation").then(d => {
   const NOTE = "영어로 말하면 받아써요.";
   const note = t => $("#liveNote").textContent = t;
   const gotWords = () => {
-    if (!heard) { if (dictMode === "exam") $("#exNote").textContent = ""; else note(NOTE); }
+    if (!heard && dictMode !== "exam") note(NOTE);
     heard = true; clearTimeout(quiet);
   };
   const show = () => $("#clock").textContent = fmt(acc + (t0 ? (performance.now() - t0) / 1000 : 0));
   d.onPartial(({ text }) => { if (dictMode === "test") { if (mt) { mt.part = text; mt.box.querySelector(".mtLive").textContent = (mt.text + " " + text).trim(); } return; }
-    if (text.trim()) gotWords(); if (dictMode === "exam") $("#exPartial").textContent = text; else $("#partial").textContent = text; });
+    if (text.trim()) gotWords(); if (dictMode === "exam") exPart = text; else $("#partial").textContent = text; });
   d.onFinal(({ text }) => {
     if (dictMode === "test") {
       if (!mt) return;
@@ -1855,7 +1832,7 @@ use("dictation").then(d => {
     if (dictMode === "exam") {
       const it = EX.items && EX.items[recIdx]; if (!it) return;
       it.transcript = (it.transcript.trim() ? it.transcript.trim() + " " : "") + text.trim();
-      $("#exPartial").textContent = ""; if (recIdx === EX.i) $("#exWords").textContent = `받아쓴 단어 ${countWords(it.transcript)}개`;
+      exPart = "";
       return;
     }
     const ta = $("#transcript"); ta.value = (ta.value.trim() ? ta.value.trim() + " " : "") + text.trim();
@@ -1872,25 +1849,12 @@ use("dictation").then(d => {
       return;
     }
     if (dictMode === "exam") {
-      $("#exStart").textContent = state === "listening" ? "받아쓰기 멈추기" : "답변 받아쓰기";
-      if (state === "listening") {
-        heard = false; $("#exNote").textContent = "";
-        clearTimeout(quiet); quiet = setTimeout(() => { if (!heard && EX.running) $("#exNote").textContent = "15초째 받아쓴 말이 없어요. 마이크가 연결돼 있는지, 브라우저에서 마이크가 허용돼 있는지 확인해 주세요."; }, 15000);
-      }
       if (state === "idle") {
-        clearTimeout(quiet);
-        const it = EX.items && EX.items[recIdx], left = $("#exPartial").textContent.trim();
+        const it = EX.items && EX.items[recIdx], left = exPart.trim();
         if (it && left) it.transcript = (it.transcript.trim() ? it.transcript.trim() + " " : "") + left;
-        $("#exPartial").textContent = "";
-        const why = {
-          hidden: "화면을 떠나서 받아쓰기가 멈췄어요. 답변 받아쓰기를 누르면 이어서 받아써요.",
-          upstream_error: "마이크나 받아쓰기 서비스에 문제가 생겨 멈췄어요. 답변 받아쓰기를 눌러 다시 켜 주세요.",
-          rate_limited: "다른 곳(Claude 채팅 등)에서 받아쓰기를 쓰고 있어요. 그쪽을 끄고 답변 받아쓰기를 눌러 주세요.",
-          unavailable: "이 계정에서는 받아쓰기를 쓸 수 없어요. 휴대폰으로 녹음해 두세요.",
-          not_granted: "마이크가 막혀 있어요. 주소창의 마이크 권한을 허용한 뒤 답변 받아쓰기를 눌러 주세요.",
-          time_limit: "받아쓰기 시간이 다 돼서 멈췄어요. 답변 받아쓰기를 누르면 이어서 받아써요."
-        }[reason];
-        if (why && EX.running) $("#exNote").textContent = why;
+        exPart = "";
+        /* 받아쓰기 시간 제한으로 끊기면 같은 답변 중엔 조용히 다시 켬 */
+        if (reason === "time_limit" && EX.running && EX.phase === "answer" && recIdx === EX.i && !EX.dictOff) startExamDict();
       }
       return;
     }
