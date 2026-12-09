@@ -151,7 +151,6 @@ ul.plain{margin:8px 0 0;padding-left:20px;display:flex;flex-direction:column;gap
 .extime b{font-size:var(--t5);font-weight:600}
 select.mkset{width:100%;margin-top:8px}
 .exq{font-size:var(--t3);background:var(--soft);padding:16px;border-radius:var(--r)}
-.bigclock{font-size:var(--t5);font-weight:600;font-variant-numeric:tabular-nums}
 .item{display:flex;flex-direction:column;gap:8px;padding-block:24px;border-top:1px solid var(--line)}
 .item .en{font-size:var(--t3)}
 .item textarea{min-height:96px}
@@ -243,10 +242,6 @@ select.mkset{width:100%;margin-top:8px}
       <div class="exam">
         <div class="exhead"><span class="exnum" id="exN">1 / 15</span><span class="extime"><span class="small">흐른 시간</span> <b id="exElapsed">0:00</b> <span class="small">/ 40:00</span></span></div>
         <p class="exq" id="exQ" hidden></p>
-        <div>
-          <div class="small">답변 시간</div>
-          <div class="bigclock" id="exClock">0:00</div>
-        </div>
         <div class="row">
           <button id="exPlay" class="fill">질문 재생</button>
           <button id="exReplay" disabled>다시 듣기</button>
@@ -1281,7 +1276,7 @@ function askQ(i) {
   const it = EX.items[i];
   $("#exN").textContent = `${i + 1} / ${EX.items.length}`;
   $("#exQ").textContent = it.en; $("#exQ").hidden = true;
-  $("#exClock").textContent = "0:00"; exPart = "";
+  exPart = "";
   /* 실제 시험처럼 질문 재생을 눌러야 시작: 그 사이 흐른 시간을 보고 준비 */
   EX.phase = "wait";
   $("#exPlay").textContent = hasVoice() ? "질문 재생" : "질문 보기";
@@ -1324,7 +1319,6 @@ function tick() {
   if (!EX.running) return;
   const left = EX.deadline - Date.now();
   $("#exElapsed").textContent = fmt(Math.min(40 * 60, Math.floor((Date.now() - EX.at) / 1000)));
-  if (EX.phase === "answer" && EX.ansStart) $("#exClock").textContent = fmt((Date.now() - EX.ansStart) / 1000);
   updReplay();
   if (left <= 0) endExam("time");
 }
