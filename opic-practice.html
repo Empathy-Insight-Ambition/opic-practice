@@ -227,7 +227,7 @@ details summary{cursor:pointer;color:var(--sub)}
 .prow .pslot{height:32px;padding:4px 2px;font-size:var(--t1);color:var(--sub);border-color:transparent;background:transparent;font-variant-numeric:tabular-nums}
 .prow.same .pslot{color:transparent}
 .prow.same .pslot:focus{color:var(--main)}
-.prow .ptext{min-height:32px;padding:5px 8px;border-color:transparent;background:transparent;resize:none;overflow:hidden;line-height:1.5}
+.prow .ptext{min-height:32px;padding:5px 8px;border-color:transparent;background:transparent;resize:none;overflow:hidden;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
 .prow .pslot:hover,.prow .ptext:hover{border-color:var(--line)}
 .prow.done .ptext{text-decoration:line-through;color:var(--sub)}
 .prow .pdel{height:32px;padding:0;opacity:0}
@@ -2680,7 +2680,8 @@ function planGrid() {
     g.append(b);
   }
 }
-const pFit = t => { t.style.height = "auto"; t.style.height = t.scrollHeight + "px"; };
+const pFit = t => { if (!t.offsetWidth) return; t.style.height = "auto"; t.style.height = (t.scrollHeight + t.offsetHeight - t.clientHeight) + "px"; };
+const pRO = "ResizeObserver" in window ? new ResizeObserver(es => es.forEach(e => { const t = e.target; if (t.dataset.w != t.offsetWidth) { t.dataset.w = t.offsetWidth; pFit(t); } })) : null;
 function pArm(btn, label, fn) {
   btn.onclick = () => {
     if (!btn.dataset.armed) { btn.dataset.armed = "1"; btn.textContent = "한 번 더 누르면 " + label; setTimeout(() => { delete btn.dataset.armed; btn.textContent = label; }, 3000); return; }
@@ -2702,7 +2703,7 @@ function planDay(focusLast) {
   box.append(head);
   const list = h("ul", "plist"); box.append(list);
   if (!items.length) list.append(h("li", "small pempty", "할 일이 없어요. 아래에서 추가해 보세요."));
-  let prev = null;
+  let prev = null; if (pRO) pRO.disconnect();
   items.forEach((it, i) => {
     const li = h("li", "prow"); if (it.d) li.classList.add("done");
     if (it.s === prev) li.classList.add("same"); else if (i) li.classList.add("newslot");
@@ -2714,6 +2715,7 @@ function planDay(focusLast) {
     s.onchange = () => planDay();
     const x = h("textarea", "ptext"); x.rows = 1; x.value = it.x || ""; x.placeholder = "할 일"; x.setAttribute("aria-label", "할 일");
     x.oninput = () => { it.x = x.value; pFit(x); planSave(); };
+    if (pRO) pRO.observe(x);
     const del = h("button", "text sm pdel", "✕"); del.type = "button"; del.title = "이 줄 지우기"; del.setAttribute("aria-label", "이 줄 지우기");
     del.onclick = () => { items.splice(i, 1); planSave(); planGrid(); planHead(); planDay(); };
     li.append(cb, s, x, del); list.append(li);
