@@ -553,7 +553,7 @@ details summary{cursor:pointer;color:var(--sub)}
       <div class="phead">
         <div>
           <h2>공부 달력</h2>
-          <p class="sub">날짜를 누르면 그날 할 일이 나와요. 글자를 눌러 바로 고치고, 끝낸 건 체크하세요.</p>
+          <p class="sub">날짜를 누르고 할 일을 추가하세요. 글자를 눌러 바로 고치고, 끝낸 건 체크하세요. 구분에서 "오픽 시험"이나 "토스 시험"을 고르면 위에 D-day가 떠요.</p>
         </div>
         <div class="ddays" id="pDday"></div>
       </div>
@@ -569,7 +569,7 @@ details summary{cursor:pointer;color:var(--sub)}
         </div>
         <div class="pgrid" id="pGrid"></div>
         <div class="plegend" id="pLegend"></div>
-        <div class="row"><button type="button" class="text sm danger" id="pReset">전체 기본 계획으로 되돌리기</button></div>
+        <div class="row"><button type="button" class="text sm danger" id="pReset">달력 전체 비우기</button></div>
       </section>
       <section aria-label="그날 할 일" class="pday" id="pDay"></section>
     </div>
@@ -2662,12 +2662,6 @@ function planDay(focusLast) {
   const memo = h("textarea"); memo.id = "pMemo"; memo.rows = 3; memo.value = day ? day.memo || "" : "";
   memo.oninput = () => { ensure().memo = memo.value; planSave(); };
   box.append(ml, memo);
-  const def = planDefault().days[k];
-  if (def) {
-    const r = h("button", "text sm", "이 날 기본 계획으로 되돌리기"); r.type = "button";
-    pArm(r, "이 날 기본 계획으로 되돌리기", () => { PLAN.days[k] = def; planSave(); planGrid(); planHead(); planDay(); });
-    const rr = h("div", "row"); rr.append(r); box.append(rr);
-  }
 }
 function planRender() {
   const today = pToday();
@@ -2681,7 +2675,7 @@ function planInit() {
   const mv = n => { let [y, m] = pMonth; m += n; if (m < 0) { m = 11; y--; } if (m > 11) { m = 0; y++; } pMonth = [y, m]; planGrid(); };
   $("#pPrev").onclick = () => mv(-1); $("#pNext").onclick = () => mv(1);
   $("#pTodayBtn").onclick = () => { const t = new Date(); pSel = dkey(t); pMonth = [t.getFullYear(), t.getMonth()]; planGrid(); planDay(); };
-  pArm($("#pReset"), "전체 기본 계획으로 되돌리기", () => { PLAN = planDefault(); pSel = null; pMonth = null; planSave(); planRender(); });
+  pArm($("#pReset"), "달력 전체 비우기", () => { PLAN = planDefault(); pSel = null; pMonth = null; planSave(); planRender(); });
   planRender();
 }
 planInit();
