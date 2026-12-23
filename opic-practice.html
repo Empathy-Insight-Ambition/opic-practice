@@ -1,4 +1,5 @@
 <title>오픽 연습실</title>
+<meta name="claude:search" content="Korean practice page for the OPIc and TOEIC Speaking English tests, 오픽 토스 연습실. Run full timed mock exams with spoken questions and dictation, get feedback on recorded answers, read study tips, and keep a study calendar with checkable to-dos and links. Plain, light tool layout with tabs.">
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -248,6 +249,11 @@ details summary{cursor:pointer;color:var(--sub)}
 .prow .pdel{height:32px;padding:0;opacity:0}
 .prow:hover .pdel,.prow .pdel:focus-visible{opacity:1}
 @media (hover:none){.prow .pdel{opacity:.6}}
+.prow .plinks{grid-column:3;display:flex;flex-wrap:wrap;gap:6px;padding:2px 8px 6px}
+.prow .plinks a{box-sizing:border-box;display:inline-flex;align-items:center;min-height:28px;padding:2px 11px;border:1px solid var(--line);border-radius:99px;font-size:var(--t1);line-height:1.35;color:var(--main);text-decoration:none;overflow-wrap:anywhere}
+.prow .plinks a:hover,.prow .plinks a:focus-visible{border-color:var(--go)}
+.prow.done .plinks{opacity:.55}
+@media (hover:none){.prow .plinks a{min-height:36px}}
 .pempty{padding:8px 0}
 #pMemo{min-height:72px}
 [data-k="sv"]{--c:#2F55C9;--b:#E7EDFC;--ct:#2F55C9}
@@ -586,7 +592,7 @@ details summary{cursor:pointer;color:var(--sub)}
       <div class="phead">
         <div>
           <h2>공부 달력</h2>
-          <p class="sub">날짜를 누르고 할 일을 추가하세요. 글자를 눌러 바로 고치고, 끝낸 건 체크하세요. 구분에서 "오픽 시험"이나 "토스 시험"을 고르면 위에 D-day가 떠요.</p>
+          <p class="sub">날짜를 누르고 할 일을 추가하세요. 글자를 눌러 바로 고치고, 끝낸 건 체크하세요. 유튜브 같은 주소를 붙여넣으면 바로 여는 버튼이 생겨요. 구분에서 "오픽 시험"이나 "토스 시험"을 고르면 위에 D-day가 떠요.</p>
         </div>
         <div class="ddays" id="pDday"></div>
       </div>
@@ -3017,6 +3023,16 @@ function pArm(btn, label, fn) {
     delete btn.dataset.armed; fn();
   };
 }
+/* 할 일에 붙은 링크: it.l = [[이름, 주소], …] + 글자 속에 붙여넣은 주소 */
+function pLinks(it) {
+  const out = (Array.isArray(it.l) ? it.l : []).filter(a => Array.isArray(a) && /^https?:\/\//i.test(a[1])).map(a => [String(a[0] || "링크 열기"), a[1]]);
+  (String(it.x || "").match(/https?:\/\/[^\s<>"]+/gi) || []).forEach(u => {
+    u = u.replace(/[),.·]+$/, ""); if (out.some(a => a[1] === u)) return;
+    let host; try { host = new URL(u).hostname.replace(/^(www|m)\./, ""); } catch (e) { return; }
+    out.push([/^(youtube\.com|youtu\.be)$/.test(host) ? "유튜브 열기" : host + " 열기", u]);
+  });
+  return out;
+}
 function planDay(focusLast) {
   const k = pSel, box = $("#pDay"), d = kdate(k); box.textContent = "";
   const ensure = () => PLAN.days[k] || (PLAN.days[k] = { tag: "", items: [], memo: "" });
@@ -3043,11 +3059,18 @@ function planDay(focusLast) {
     s.oninput = () => { it.s = s.value; planSave(); };
     s.onchange = () => planDay();
     const x = h("textarea", "ptext"); x.rows = 1; x.value = it.x || ""; x.placeholder = "할 일"; x.setAttribute("aria-label", "할 일");
-    x.oninput = () => { it.x = x.value; pFit(x); planSave(); };
+    const links = h("div", "plinks");
+    const drawLinks = () => {
+      links.textContent = "";
+      pLinks(it).forEach(([label, url]) => { const a = h("a", null, label); a.href = url; a.rel = "noopener"; if (window.top === window) a.target = "_blank"; links.append(a); });
+      links.hidden = !links.childElementCount; links.style.display = links.hidden ? "none" : "";
+    };
+    drawLinks();
+    x.oninput = () => { it.x = x.value; pFit(x); drawLinks(); planSave(); };
     if (pRO) pRO.observe(x);
     const del = h("button", "text sm pdel", "✕"); del.type = "button"; del.title = "이 줄 지우기"; del.setAttribute("aria-label", "이 줄 지우기");
     del.onclick = () => { items.splice(i, 1); planSave(); planGrid(); planHead(); planDay(); };
-    li.append(cb, s, x, del); list.append(li);
+    li.append(cb, s, x, del, links); list.append(li);
   });
   requestAnimationFrame(() => {
     $$("#pDay .ptext").forEach(pFit);
@@ -3063,7 +3086,7 @@ function planDay(focusLast) {
     if (!left.length) { note.textContent = "남은 할 일이 없어요."; return; }
     const nd = new Date(d); nd.setDate(nd.getDate() + 1); const nk = dkey(nd);
     const N = PLAN.days[nk] || (PLAN.days[nk] = { tag: day.tag, items: [], memo: "" });
-    N.items = left.map(i => ({ s: i.s, x: i.x, d: false })).concat(N.items);
+    N.items = left.map(i => (i.l ? { s: i.s, x: i.x, d: false, l: i.l } : { s: i.s, x: i.x, d: false })).concat(N.items);
     day.items = items.filter(i => i.d);
     planSave(); planGrid(); planHead(); planDay();
     $("#pDay .row .small").textContent = `${left.length}개를 ${nd.getMonth() + 1}/${nd.getDate()}로 옮겼어요.`;
