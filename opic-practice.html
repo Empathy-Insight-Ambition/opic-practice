@@ -171,23 +171,34 @@ select.mkset{width:100%;margin-top:8px}
 .note textarea{min-height:96px;margin-top:8px}
 .note .small{margin-top:4px}
 .item .result{margin-top:8px;padding:16px;border-left:2px solid var(--line)}
-.toeic{display:flex;flex-direction:column;gap:24px;max-width:880px}
-.txbody{display:flex;flex-direction:column;gap:16px;min-height:240px}
-.txdir p{font-size:var(--t3)}
-.txtext{font-size:var(--t4);line-height:1.8}
-.txq{font-size:var(--t4);font-weight:600;line-height:1.5}
-.txctx{color:var(--sub)}
-.txopts{margin:0;padding-left:20px;font-size:var(--t3)}
-.txpic svg{display:block;width:100%;max-width:640px;height:auto;border:1px solid var(--line);border-radius:var(--r)}
-.small-pic svg{max-width:400px}
-.txclock{align-self:center;display:flex;flex-direction:column;align-items:center;border:1px solid var(--line);border-radius:var(--r);padding:8px 24px;min-width:160px}
-.txclock b{font-size:var(--t5);font-weight:600;font-variant-numeric:tabular-nums}
-.txinfo{display:flex;flex-direction:column;gap:8px;max-width:720px}
-.txinfohead{text-align:center}
-.txinfohead h3{font-size:var(--t3)}
+.toeic{position:fixed;inset:0;z-index:50;display:flex;flex-direction:column;overflow:auto;background:#fff;color:#111;color-scheme:light;font-family:Arial,Helvetica,"Malgun Gothic",sans-serif}
+.toeic.dir{background:#FBF0CC}
+body:has(.step:not([hidden])>.toeic){overflow:hidden}
+.txbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:16px;min-height:48px;padding:6px 16px;margin-top:16px;color:#fff;background:linear-gradient(90deg,#0B4F8A,#4A4A8C 50%,#7E1230);position:sticky;top:0;z-index:1}
+.txbar b{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+.txbar button{justify-self:end;background:transparent;color:#fff;border:1px solid rgba(255,255,255,.55);font-size:13px;padding:4px 10px;min-height:32px}
+.txbody{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px;width:100%;max-width:860px;margin:0 auto;padding:32px 24px;font-size:19px;line-height:1.7}
+.txbody.top{justify-content:flex-start}
+.txdir h3{text-align:center;font-size:21px;margin-bottom:28px}
+.txdir{max-width:640px;margin:0 auto}
+.txdir table{margin:24px auto 0;border-collapse:collapse;font-size:16px}
+.txdir td{padding:2px 14px;text-align:left}
+.txtext{line-height:1.9}
+.txq{padding-left:clamp(0px,8vw,90px);padding-top:28px}
+.txopts{margin:0;padding-left:clamp(24px,12vw,130px)}
+.txpic svg{display:block;width:100%;max-width:640px;height:auto;border-radius:var(--r)}
+.txbody .txpic svg{margin:0 auto;max-width:min(640px,75vh);border:1px solid #999;border-radius:0}
+.small-pic svg{max-width:400px;border:1px solid var(--line)}
+.txclock{align-self:center;margin:0 0 40px;min-width:170px;border:1px solid #000;text-align:center;background:#fff;color:#111}
+.txclock[hidden]{display:none}
+.txclock span{display:block;background:#000;color:#fff;font-size:14px;font-weight:700;padding:7px 12px}
+.txclock b{display:block;font-size:19px;font-weight:400;padding:6px 12px;font-variant-numeric:tabular-nums}
+.txinfo{width:100%;max-width:720px;margin:0 auto;font-family:Arial,Helvetica,"Malgun Gothic",sans-serif;font-size:16px;line-height:1.45;color:#111;background:#fff;border:1px solid #888}
+.txinfohead{text-align:center;color:#fff;background:var(--tc,#4E7A1F);padding:10px 12px}
+.txinfohead h3{font-size:19px;color:#fff}
 .txinfo table{border-collapse:collapse;width:100%}
-.txinfo th,.txinfo td{border:1px solid var(--line);padding:6px 8px;text-align:left;vertical-align:top}
-.txinfo th{background:var(--soft);font-weight:600}
+.txinfo th,.txinfo td{border:1px solid #999;padding:6px 10px;text-align:left;vertical-align:top}
+.txinfo th{background:#EEF1E6;font-weight:700;text-align:center}
 details summary{cursor:pointer;color:var(--sub)}
 /* 공부 달력 */
 .phead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px}
@@ -388,9 +399,10 @@ details summary{cursor:pointer;color:var(--sub)}
         <p class="msg" role="note">실제 시험 화면과 다소 다를 수 있으니 유의하시기 바랍니다.</p>
         <p>토익스피킹 11문항을 실제 시험 순서와 시간 그대로 봐요. 약 20분 걸려요.</p>
         <ul class="plain">
-          <li>버튼 없이 자동으로 넘어가요. 파트마다 안내문을 읽어 주고, 준비 시간과 답변 시간이 화면에 보여요. (토스는 실제 시험도 시간이 보여요)</li>
+          <li>실제 시험처럼 버튼 없이 자동으로 넘어가요. 안내 화면, 문항 번호, 준비 · 답변 시간이 시험과 같은 순서로 나와요.</li>
           <li>1-2 지문 읽기 (준비 45초 · 답변 45초) / 3-4 사진 묘사 (45초 · 30초) / 5-7 질문 답하기 (3초 · 15·15·30초) / 8-10 표 보고 답하기 (표 읽기 45초, 3초 · 15·15·30초, 10번은 두 번 읽어 줘요) / 11 의견 말하기 (45초 · 60초)</li>
-          <li>삐 소리가 나면 말하기 시작하세요. 답변 시간에만 받아써요.</li>
+          <li>문항마다 <b>"Begin preparing now." → 삐 → 준비 → "Begin speaking now." → 삐 → 답변</b> 순서예요. 답변 시간에만 받아써요.</li>
+          <li>5-7번은 질문이 화면에도 나오고, <b>8-10번 질문은 소리로만</b> 나와요. 시작 전에 F11로 전체 화면을 켜면 더 시험 같아요.</li>
           <li>끝나면 문항마다 피드백과 모범 답안, 전체 예상 등급을 받을 수 있어요.</li>
         </ul>
         <p class="small">지문·질문·표는 공개된 토스 모의고사 영상의 출제 유형을 참고해 새로 쓴 연습용이고, 사진은 직접 그린 그림이에요. 실제 시험 문제와 다를 수 있어요.</p>
@@ -410,11 +422,10 @@ details summary{cursor:pointer;color:var(--sub)}
     </section>
 
     <section class="step" data-tstep="exam" hidden>
-      <div class="toeic">
-        <div class="exhead"><span class="exnum" id="txN">Questions 1-2 of 11</span><span class="small" id="txPart"></span></div>
+      <div class="toeic" id="txScr">
+        <div class="txbar"><span></span><b id="txN"></b><button id="txQuit">시험 그만두기</button></div>
         <div class="txbody" id="txBody"></div>
-        <div class="txclock" id="txClock" hidden><span class="small" id="txClockL">Preparation Time</span><b id="txClockV">00:00:45</b></div>
-        <div><button class="text danger" id="txQuit">시험 그만두기</button></div>
+        <div class="txclock" id="txClock" hidden><span id="txClockL">PREPARATION TIME</span><b id="txClockV">00 : 00 : 45</b></div>
       </div>
     </section>
 
@@ -446,6 +457,7 @@ details summary{cursor:pointer;color:var(--sub)}
         <ul class="plain">
           <li>채점은 <b>발음 · 문법 · 논리</b>. 발음은 1-2번만이 아니라 3~11번에서도 25~30% 정도 들어가요.</li>
           <li>발음 응급처치: <b>조금 천천히, 조금 크게</b>. 긴 문장 끝에서 목소리가 작아지지 않게 끝까지 밀기.</li>
+          <li>좋은 발음은 원어민 흉내가 아니라 <b>단어 하나하나가 또렷하게 들리는 것</b>. 소곤거리거나 너무 빠르면 발음이 좋아도 깎여요.</li>
           <li>틀은 써도 감점 없어요. 대신 <b>틀 부분만 빨라지면</b> 외운 티가 나서 감점이에요. 틀도 내 말처럼 같은 속도로.</li>
           <li>주제랑 상관없는 외운 문장을 억지로 끼워 넣으면 논리 점수가 깎여요.</li>
           <li>필기는 11번에서만. 어려운 문제가 나와도 뭐라도 말하기 (다른 파트에서 만회돼요).</li>
@@ -507,6 +519,7 @@ details summary{cursor:pointer;color:var(--sub)}
           <li>5번은 묻는 것 두 개(얼마나 자주 + 얼마나 오래)에 다 답하고, 남으면 언제 · 누구랑을 한 문장 더.</li>
           <li>7번 이유가 하나밖에 안 떠오르면 <b>반대로 했다가 망한 경험</b>을 붙이기: One time, <b>I went to a cheap coffee shop, but it was too noisy to focus</b>.</li>
           <li>AL 목표면 이 파트 9점 중 7점 정도는 받아야 해요.</li>
+          <li>문항마다 0~3점. 3점은 <b>질문에 나온 걸 빠짐없이</b> 답한 거예요. 두 개를 물었는데 하나만 답하면 2점에서 멈춰요.</li>
         </ul>
       </div>
       <div class="block tguide">
@@ -514,6 +527,7 @@ details summary{cursor:pointer;color:var(--sub)}
         <ul class="plain">
           <li>질문은 화면에 안 나오고 소리로만 나와요. 10번만 두 번 들려줘요.</li>
           <li>45초 동안 볼 것: 맨 위(종류 · 날짜 · 장소 · 가격) → 항목별로 붙일 전치사 → canceled / not included / changed 같은 함정</li>
+          <li>표를 그대로 읽으면 2점이에요. <b>전치사와 동사를 붙여 문장으로</b> 말해야 3점이에요. (9:00 Yoga → There is a yoga class at nine.)</li>
         </ul>
         <ul class="tpl">
           <li>8번: The conference will be held at <b>Hotel Grandview</b> on <b>Friday, March 14</b>, and it starts at <b>9 A.M.</b></li>
@@ -536,6 +550,9 @@ details summary{cursor:pointer;color:var(--sub)}
         <p class="small">만능 이유: 시간 절약 · 돈 절약 · 스트레스 줄이기 · 소통이 잘 됨 · 집중이 잘 됨. 예시는 오픽 썰을 짧게 줄여 쓰기.</p>
         <ul class="plain">
           <li><b>5점 중 3점이면 AL, 4점이면 AM</b> 쪽이에요. 다섯 문장 정도만 탄탄해도 AL은 나와요.</li>
+          <li>공식 채점 기준으로 <b>3점</b>은 이유는 있는데 설명이 거의 없거나 같은 말을 반복한 답, <b>4점</b>은 이유를 풀어서 설명한 답, <b>5점</b>은 자세한 예시까지 매끄럽게 이어진 답이에요. 그래서 <b>이유마다 설명 한 문장</b>을 꼭 붙이기.</li>
+          <li>"최대한 많이 말하세요"는 랩처럼 쏟아내라는 뜻이 아니에요. 60초에 말할 수 있는 양은 정해져 있으니 <b>정리해서 말하는 쪽</b>이 점수가 높아요.</li>
+          <li>AL까지는 어려운 문장이나 완벽한 전개가 없어도 돼요. <b>내 생각이 분명하면</b> 충분해요.</li>
           <li>첫 문장은 질문 표현을 그대로 가져오기.</li>
           <li>질문 종류부터 확인: 찬반 · 선택형은 말하기 쉬운 쪽을 고르면 되지만, <b>"장점이 뭐예요?"는 장점만</b> 말해야 해요. "저는 반대예요"는 질문에 답을 안 한 게 돼요.</li>
           <li>이유는 누구나 고개 끄덕일 <b>일반적인 이유</b>로 (6~7번과 달리 내 개인 사정은 X).</li>
@@ -1448,31 +1465,33 @@ $$("select.target").forEach(sel => {
 
 /* ---------- 소리 ---------- */
 const synth = ("speechSynthesis" in window) ? window.speechSynthesis : null;
-let enVoice = null;
+let enVoice = null, enVoice2 = null;
 function pickVoice() {
   if (!synth) return;
   const vs = synth.getVoices();
   enVoice = vs.find(v => /^en[-_]US/i.test(v.lang) && /Google|Natural|Aria|Jenny|Samantha/i.test(v.name)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
+  enVoice2 = vs.find(v => /^en[-_](US|GB|AU|CA)/i.test(v.lang) && v !== enVoice) || null;
 }
 if (synth) { pickVoice(); try { synth.addEventListener("voiceschanged", pickVoice); } catch (e) {} }
 const hasVoice = () => !!(ttsCap || synth);
-function speakSynth(text, rate) {
+function speakSynth(text, rate, who) {
   return new Promise(res => {
     if (!synth) { res(); return; }
     synth.cancel();
-    const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; if (enVoice) u.voice = enVoice; u.rate = rate || 0.95;
+    const u = new SpeechSynthesisUtterance(text); u.lang = "en-US"; const vo = who ? enVoice2 || enVoice : enVoice; if (vo) u.voice = vo; if (who && !enVoice2) u.pitch = 0.8; u.rate = rate || 0.95;
     let done = false; const fin = () => { if (!done) { done = true; clearTimeout(guard); res(); } };
     u.onend = fin; u.onerror = fin;
     const guard = setTimeout(fin, text.split(/\s+/).length * 450 + 3000);
     synth.speak(u);
   });
 }
-function speak(text, rate) {
-  const o = { voice: "airy", language: "en" }; if (rate) o.rate = rate;
+/* who: 토스 8-10번 전화 건 사람처럼 안내와 다른 목소리로 읽을 때 */
+function speak(text, rate, who) {
+  const o = { voice: who || "airy", language: "en" }; if (rate) o.rate = rate;
   if (ttsCap) return ttsCap.speak(text.slice(0, 2000), o).catch(e => {
-    if (e && e.code === "not_granted") { ttsCap = null; return speakSynth(text, rate); }
+    if (e && e.code === "not_granted") { ttsCap = null; return speakSynth(text, rate, who); }
   });
-  return speakSynth(text, rate);
+  return speakSynth(text, rate, who);
 }
 function stopSpeak() { if (ttsCap) { try { ttsCap.stop(); } catch (e) {} } if (synth) synth.cancel(); }
 /* 듣기 버튼: 누른 버튼만 "멈추기"로 바뀌고, 다시 누르면 멈춤 */
@@ -2508,7 +2527,7 @@ const TSETS = [
       qs: ["When do the courses begin, and when is the last day to register?",
         "I'd like to sign up for the guitar course on Wednesday. Is there still a place for me?",
         "I really want to learn how to cook. Could you give me all the details about the cooking courses?"] },
-    op: "Which of the following is the most important for a good team leader? Choose one and give specific reasons and examples to support your opinion. Listening to other people, making decisions quickly, or having a lot of experience." },
+    op: "Which of the following is the most important for a good team leader? Choose one and give specific reasons and examples to support your opinion.", opOpts: ["Listening to other people", "Making decisions quickly", "Having a lot of experience"] },
   { id: "t8", name: "토스 모의고사 8회 (레스토랑 · 해변 / 배달 음식 / 동물원)",
     ra: ["Good afternoon, shoppers. This weekend, Hilltop Department Store is having its biggest summer sale. Men's shirts, women's shoes, and children's clothing are all thirty percent off. If you become a store member today, you can also get a free gift at the information desk on the first floor. The sale ends on Sunday at eight P.M., so please don't miss it.",
       "You are listening to Morning Radio, and here is the traffic report. Because of road repairs, Bridge Street will be closed until five P.M. today. Drivers should use Lake Road, Central Avenue, or Highway Six instead. Heavy traffic is also expected near the stadium this evening because of the baseball game. Please leave home a little earlier than usual."],
@@ -2578,21 +2597,22 @@ const TSETS = [
       qs: ["What date is the festival, and where do the rides start?",
         "I'm planning to register when I get there on the day of the festival. Is that okay?",
         "I want to join a ride that is longer than ten kilometers. Could you tell me about all the rides over ten kilometers?"] },
-    op: "Which of the following would be the most useful for high school students to learn? Choose one and give specific reasons and examples to support your opinion. Managing money, cooking, or speaking in public." }
+    op: "Which of the following would be the most useful for high school students to learn? Choose one and give specific reasons and examples to support your opinion.", opOpts: ["Managing money", "Cooking", "Speaking in public"] }
 ];
 const TLEVELS = ["IM3 (130점)", "IH (140~150점)", "AL (160~170점)", "AM (180~190점)"];
 const TPART = { ra: "Read a Text Aloud", pic: "Describe a Picture", rq: "Respond to Questions", info: "Respond to Questions Using Information Provided", op: "Express an Opinion" };
 const TKO = { ra: "지문 읽기", pic: "사진 묘사", rq: "듣고 질문에 답하기", info: "표 보고 답하기", op: "의견 말하기" };
 const TDIR = {
-  ra: ["Questions 1-2", "In this part of the test, you will read aloud the text on the screen. You will have 45 seconds to prepare. Then you will have 45 seconds to read the text aloud."],
-  pic: ["Questions 3-4", "In this part of the test, you will describe the picture on your screen in as much detail as you can. You will have 45 seconds to prepare your response. Then you will have 30 seconds to speak about the picture."],
-  rq: ["Questions 5-7", "In this part of the test, you will answer three questions. You will have three seconds to prepare after you hear each question. You will have 15 seconds to respond to Questions 5 and 6, and 30 seconds to respond to Question 7."],
-  info: ["Questions 8-10", "In this part of the test, you will answer three questions based on the information provided. You will have 45 seconds to read the information before the questions begin. You will have three seconds to prepare after you hear each question. You will have 15 seconds to respond to Questions 8 and 9, and 30 seconds to respond to Question 10. Question 10 will be read twice."],
+  ra: ["Question 1-2", "In this part of the test, you will read aloud the text on the screen. You will have 45 seconds to prepare. Then you will have 45 seconds to read the text aloud."],
+  pic: ["Question 3-4", "In this part of the test, you will describe the picture on your screen in as much detail as you can. You will have 45 seconds to prepare your response. Then you will have 30 seconds to speak about the picture."],
+  rq: ["Question 5-7", "In this part of the test, you will answer three questions. You will have three seconds to prepare after you hear each question. You will have 15 seconds to respond to Questions 5 and 6, and 30 seconds to respond to Question 7."],
+  info: ["Question 8-10", "In this part of the test, you will answer three questions based on the information provided. You will have 45 seconds to read the information before the questions begin. You will have three seconds to prepare and 15 seconds to respond to Questions 8 and 9. You will hear Question 10 two times. You will have three seconds to prepare and 30 seconds to respond to Question 10."],
   op: ["Question 11", "In this part of the test, you will give your opinion about a specific topic. Be sure to say as much as you can in the time allowed. You will have 45 seconds to prepare. Then you will have 60 seconds to speak."]
 };
 const infoText = f => [f.title, ...f.sub, f.head.join(" | "), ...f.rows.map(r => r.join(" | "))].join("\n");
 function infoTable(f) {
-  const d = h("div", "txinfo");
+  const d = h("div", "txinfo"), i = TSETS.findIndex(x => x.info === f);
+  d.style.setProperty("--tc", ["#4E7A1F", "#1F5F8B", "#8A4B14", "#6B3E86", "#0F6B5C"][Math.max(0, i) % 5]);
   const hd = h("div", "txinfohead"); hd.append(h("h3", null, f.title)); f.sub.forEach(s => hd.append(h("p", null, s))); d.append(hd);
   const t = h("table"), tr = h("tr"); f.head.forEach(x => tr.append(h("th", null, x))); t.append(tr);
   f.rows.forEach(r => { const row = h("tr"); r.forEach(x => row.append(h("td", null, x))); t.append(row); });
@@ -2605,7 +2625,7 @@ function txItems(S) {
     it(3, "pic", "Describe the picture in as much detail as you can.", 45, 30, { pic: S.pics[0] }), it(4, "pic", "Describe the picture in as much detail as you can.", 45, 30, { pic: S.pics[1] }),
     it(5, "rq", S.rq.qs[0], 3, 15), it(6, "rq", S.rq.qs[1], 3, 15), it(7, "rq", S.rq.qs[2], 3, 30, { opts: S.rq.opts || null }),
     it(8, "info", S.info.qs[0], 3, 15), it(9, "info", S.info.qs[1], 3, 15), it(10, "info", S.info.qs[2], 3, 30),
-    it(11, "op", S.op, 45, 60)
+    it(11, "op", S.op, 45, 60, { opts: S.opOpts || null })
   ];
 }
 
@@ -2613,7 +2633,7 @@ function txItems(S) {
 let txTok = 0, actx = null;
 const txWait = ms => new Promise(r => setTimeout(r, ms));
 function txStep(n) { $$("#view-toeic > .step").forEach(s => s.hidden = s.dataset.tstep !== n); window.scrollTo(0, 0); }
-const txClockFmt = s => "00:" + String(Math.floor(s / 60)).padStart(2, "0") + ":" + String(s % 60).padStart(2, "0");
+const txClockFmt = s => "00 : " + String(Math.floor(s / 60)).padStart(2, "0") + " : " + String(s % 60).padStart(2, "0");
 function beep() {
   try {
     actx = actx || new (window.AudioContext || window.webkitAudioContext)();
@@ -2623,9 +2643,10 @@ function beep() {
   } catch (e) {}
   return txWait(500);
 }
-async function txSay(text, alive) {
+const TCALLER = "rounded";
+async function txSay(text, alive, who) {
   if (!alive()) return;
-  if (hasVoice()) { try { await speak(text); } catch (e) {} }
+  if (hasVoice()) { try { await speak(text, null, who); } catch (e) {} }
   else await txWait(Math.min(6000, 600 + text.length * 25));
 }
 async function txCount(label, sec, alive) {
@@ -2650,58 +2671,72 @@ function txDict() {
 async function txStopDict() {
   if (dict && dict.active() && dictMode === "toeic") await Promise.race([dict.stop().catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
 }
-function txScreen(head, part, nodes) {
-  $("#txN").textContent = head; $("#txPart").textContent = part;
-  $("#txBody").replaceChildren(...nodes); $("#txClock").hidden = true;
+function txScreen(head, nodes, kind) {
+  $("#txN").textContent = head;
+  $("#txScr").classList.toggle("dir", kind === "dir"); $("#txBody").classList.toggle("top", kind === "top");
+  $("#txBody").replaceChildren(...nodes); $("#txClock").hidden = true; $("#txScr").scrollTop = 0;
+}
+async function txIntro(alive) {
+  const text = "This practice test has eleven questions and takes about twenty minutes. For each part, you will hear directions and see how much time you have to prepare and to speak. Say as much as you can in the time allowed. Speak clearly, and answer each question according to the directions.";
+  const d = h("div", "txdir"), t = h("table"); d.append(h("h3", null, "Speaking Test Directions"), h("p", null, text));
+  Object.keys(TDIR).forEach(k => { const r = h("tr"); r.append(h("td", null, TDIR[k][0]), h("td", null, TPART[k])); t.append(r); });
+  d.append(t); txScreen("", [d], "dir");
+  await txSay(text, alive); if (alive()) await txWait(1500);
 }
 async function txDirections(type, alive) {
-  const [qs, text] = TDIR[type];
-  const d = h("div", "txdir"); d.append(h("h3", null, `${qs}: ${TPART[type]}`), h("p", null, "Directions: " + text));
-  txScreen(qs + " of 11", TPART[type], [d]);
+  const [qs, text] = TDIR[type], d = h("div", "txdir"), p = h("p");
+  p.append(h("b", null, "Directions: "), text); d.append(h("h3", null, `${qs}: ${TPART[type]}`), p);
+  txScreen("", [d], "dir");
   await txSay(text, alive);
-  if (alive()) await txWait(800);
+  if (alive()) await txWait(1500);
+}
+/* 실제 시험 순서: "Begin preparing now." → 삐 → 준비 → "Begin speaking now." → 삐 → 답변 */
+async function txPrep(sec, alive) {
+  await txSay("Begin preparing now.", alive); if (!alive()) return;
+  await beep(); await txCount("PREPARATION TIME", sec, alive);
 }
 async function txItem(i, alive) {
-  const it = TX.items[i], S = TX.set;
+  const it = TX.items[i], S = TX.set, head = `Question ${it.n} of 11`;
   TX.i = i; TX.phase = "show";
-  const nodes = [];
-  if (it.type === "ra") nodes.push(h("p", "txtext", it.en));
-  if (it.type === "pic") { const p = h("div", "txpic"); p.innerHTML = tPicSvg(it.pic); nodes.push(p); }
+  const opts = () => { const ul = h("ul", "txopts"); it.opts.forEach(o => ul.append(h("li", null, o))); return ul; };
+  const ask = it.en + (it.opts ? " " + it.opts.join(", ") + "." : "");
+  if (it.type === "ra") txScreen(head, [h("p", "txtext", it.en)]);
+  if (it.type === "pic") { const p = h("div", "txpic"); p.innerHTML = tPicSvg(it.pic); txScreen(head, [p]); }
   if (it.type === "rq") {
-    nodes.push(h("p", "txctx", S.rq.ctx), h("p", "txq", it.en));
-    if (it.opts) { const ul = h("ul", "txopts"); it.opts.forEach(o => ul.append(h("li", null, o))); nodes.push(ul); }
+    const ctx = h("p", "txctx", S.rq.ctx);
+    if (it.n === 5) { txScreen(head, [ctx], "top"); await txSay(S.rq.ctx, alive); if (!alive()) return; await txWait(500); }
+    txScreen(head, [ctx, h("p", "txq", it.en), ...(it.opts ? [opts()] : [])], "top");
+    await txSay(ask, alive);
   }
-  if (it.type === "info") { nodes.push(infoTable(S.info)); if (!hasVoice()) nodes.push(h("p", "txq", it.en)); }
-  if (it.type === "op") nodes.push(h("p", "txq", it.en));
-  txScreen(`Question ${it.n} of 11`, TPART[it.type], nodes);
-  if (it.type === "rq" && it.n === 5) await txSay(S.rq.ctx, alive);
-  if (it.type === "rq" || it.type === "op") await txSay(it.en + (it.opts ? " " + it.opts.join(", ") + "." : ""), alive);
   if (it.type === "info") {
-    await txSay(it.en, alive);
-    if (it.n === 10 && alive()) { await txWait(1200); await txSay(it.en, alive); }
+    txScreen(head, [infoTable(S.info), ...(hasVoice() ? [] : [h("p", "txq", it.en)])]);
+    await txSay(it.en, alive, TCALLER);
+    if (it.n === 10 && alive()) { await txWait(700); await txSay("Now listen again.", alive); await txSay(it.en, alive, TCALLER); }
   }
+  if (it.type === "op") { txScreen(head, [h("p", "txtext", it.en), ...(it.opts ? [opts()] : [])]); await txSay(ask, alive); }
   if (!alive()) return;
-  if (it.prep >= 10) await txSay("Begin preparing now.", alive);
-  await beep();
-  TX.phase = "prep"; await txCount("Preparation Time", it.prep, alive);
+  TX.phase = "prep"; await txPrep(it.prep, alive);
   if (!alive()) return;
-  if (it.prep >= 10) await txSay(it.type === "ra" ? "Begin reading aloud now." : "Begin speaking now.", alive);
+  await txSay(it.type === "ra" ? "Begin reading aloud now." : "Begin speaking now.", alive);
+  if (!alive()) return;
   await beep();
   if (!alive()) return;
   TX.phase = "resp"; it.sec = it.resp; txDict();
-  await txCount("Response Time", it.resp, alive);
+  await txCount("RESPONSE TIME", it.resp, alive);
   TX.phase = "end";
   await txStopDict();
   if (alive()) await txWait(600);
 }
 async function txRun() {
   const tok = ++txTok, alive = () => tok === txTok && TX.running;
+  await txIntro(alive); if (!alive()) return;
   for (const [type, idx] of [["ra", [0, 1]], ["pic", [2, 3]], ["rq", [4, 5, 6]], ["info", [7, 8, 9]], ["op", [10]]]) {
     await txDirections(type, alive); if (!alive()) return;
     if (type === "info") {
-      txScreen("Questions 8-10 of 11", TPART.info, [infoTable(TX.set.info)]);
-      await beep(); await txCount("Preparation Time", 45, alive); if (!alive()) return;
-      await txSay(TX.set.info.intro, alive); if (!alive()) return;
+      txScreen("Question 8 of 11", [infoTable(TX.set.info)]);
+      await txPrep(45, alive); if (!alive()) return;
+      await txSay(TX.set.info.intro, alive, TCALLER); if (!alive()) return;
+      await txWait(500);
     }
     for (const i of idx) { await txItem(i, alive); if (!alive()) return; }
   }
@@ -2741,13 +2776,20 @@ function txPrompt(it, m) {
     : it.type === "pic" ? `Picture (described in words because you cannot see it): ${TPICS[it.pic].desc}`
     : it.type === "rq" ? `Situation: ${S.rq.ctx}\nQuestion: ${it.en}${it.opts ? "\nOptions: " + it.opts.join(" / ") : ""}`
     : it.type === "info" ? `Information on the screen:\n${infoText(S.info)}\nCaller: ${S.info.intro}\nQuestion: ${it.en}`
-    : `Question: ${it.en}`;
+    : `Question: ${it.en}${it.opts ? "\nOptions: " + it.opts.join(" / ") : ""}`;
   const focus = {
     ra: "pronunciation, word stress, pausing at commas and periods, intonation for lists (rise, rise, fall) and questions, and skipped or added words. Compare the transcript with the passage word by word and list skipped, added or changed words as errors with \"sure\": false. Speech-to-text cleans up pronunciation, so never say the pronunciation was good; in \"delivery\" name the 3-5 words in this passage Korean learners most often mispronounce or mis-stress and how to say them.",
     pic: "first sentence naming the place, then the people and what each is doing in the present progressive, location phrases (on the left, in the background), clothing and objects, and a closing impression. Scored on grammar, vocabulary and cohesion. Point out details in the picture the learner missed.",
     rq: it.n === 7 ? "an answer or opinion in the first sentence, two reasons with a short example, and a closing line within 30 seconds." : "a direct answer in the first sentence that reuses the question's words, then one reason or detail, within 15 seconds.",
     info: "accuracy against the information on the screen (times, places, prices, names). Natural ways to say times and prices. If the question contains a wrong assumption, politely correct it (I'm sorry, but ...). For a question asking for all items, list every matching item in order (First, ... Second, ...). Any wrong fact is an error.",
     op: "a clear opinion in the first sentence, two reasons, a concrete personal example, and a conclusion, within 60 seconds. Scored 0-5 on grammar, vocabulary, cohesion and relevance."
+  }[it.type];
+  const scale = {
+    ra: "",
+    pic: "0-3. 3 = main features described, easy to follow, coherent. 2 = connected to the picture but meaning unclear in places, limited vocabulary or structures. 1 = barely intelligible or very limited.",
+    rq: "0-3. 3 = full, relevant answer to every part of the question, fitting words and structures. 2 = partly effective: incomplete, or needs some effort to follow. 1 = does not really answer.",
+    info: "0-3. 3 = full and accurate information, turned into natural spoken sentences. 2 = incomplete or partly wrong, mixed with irrelevant details, or just reads the written notes aloud. 1 = does not answer.",
+    op: "0-5. 5 = clear opinion with well developed reasons and details, linked ideas, good control of basic and complex structures. 4 = clear opinion with reasons explained, though not fully developed. 3 = opinion with at least one reason but little or repeated explanation, mostly basic sentences. 2 = opinion with missing or incoherent support. 1 = only repeats the prompt or single words."
   }[it.type];
   const words = { pic: "55-75", rq: it.n === 7 ? "60-80" : "25-40", info: it.n === 10 ? "50-75" : "20-35", op: "120-150" }[it.type];
   return `You are a TOEIC Speaking coach for a Korean learner aiming for ${tgt}. Analyze ONE spoken answer and reply with JSON only.
@@ -2760,7 +2802,7 @@ Rules
 - "delivery": comments on length, use of the ${it.resp}-second response time and structure for this task.
 - "ih": 4-6 checks raters look for in this task, item names in Korean, "ok" true or false with a short note.
 - Focus for this task: ${focus}
-- "script": ${it.type === "ra" ? "an empty array." : `a model answer for THIS learner at ${tgt}. Keep their ideas when they are usable, fix grammar, about ${words} words so it fits the time. One sentence per item with a natural Korean translation in "ko". Use "I would", never "I'd".`}
+${scale ? `- Rating scale: ${scale}\n- Start "summary" with the estimated score in the form "예상 2/${it.type === "op" ? 5 : 3}점 · ", judging only from the transcript (pronunciation is not included), then the one change that would raise it by a point.\n` : ""}- "script": ${it.type === "ra" ? "an empty array." : `a model answer for THIS learner at ${tgt}. Keep their ideas when they are usable, fix grammar, about ${words} words so it fits the time. One sentence per item with a natural Korean translation in "ko". Use "I would", never "I'd".`}
 - "expressions": an empty array.
 
 Task: Question ${it.n} of 11 · ${TPART[it.type]}
