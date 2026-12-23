@@ -189,6 +189,10 @@ body:has(.step:not([hidden])>.toeic){overflow:hidden}
 .txpic svg{display:block;width:100%;max-width:640px;height:auto;border-radius:var(--r)}
 .txbody .txpic svg{margin:0 auto;max-width:min(640px,75vh);border:1px solid #999;border-radius:0}
 .small-pic svg{max-width:400px;border:1px solid var(--line)}
+.txmic{align-self:center;margin:12px 16px 0;min-height:32px;padding:4px 14px;font-size:14px;background:transparent;border:1px solid transparent;color:#555;cursor:default}
+.txmic[hidden]{display:none}
+.txmic.on{color:#B3261E;font-weight:600}
+.txmic.off{background:#FFF4D6;border-color:#C98A00;color:#5B3E00;font-weight:600;cursor:pointer}
 .txclock{align-self:center;margin:0 0 40px;min-width:170px;border:1px solid #000;text-align:center;background:#fff;color:#111}
 .txclock[hidden]{display:none}
 .txclock span{display:block;background:#000;color:#fff;font-size:14px;font-weight:700;padding:7px 12px}
@@ -364,6 +368,7 @@ details summary{cursor:pointer;color:var(--sub)}
         <div class="row">
           <button id="exPlay" class="fill">질문 재생</button>
           <button id="exReplay" disabled>다시 듣기</button>
+          <button id="exMic" class="fill" hidden>마이크 켜기</button>
           <button id="exNext" class="fill" disabled>다음</button>
         </div>
         <div><button class="text danger" id="exQuit">시험 그만두기</button></div>
@@ -417,6 +422,7 @@ details summary{cursor:pointer;color:var(--sub)}
         <p id="txVoice"></p>
         <p class="small" id="txDictNote"></p>
         <div class="row"><button id="txTest">소리 확인</button></div>
+        <div class="mictest" hidden><div class="row"><button class="mtBtn">마이크 테스트</button></div><p class="partial mtLive"></p><p class="small mtRes">시험 전에 마이크가 잘 들리는지 10초 안에 확인해요.</p></div>
       </div>
       <div class="block"><div class="row"><button class="fill" id="txGo">시험 시작</button></div></div>
     </section>
@@ -424,6 +430,7 @@ details summary{cursor:pointer;color:var(--sub)}
     <section class="step" data-tstep="exam" hidden>
       <div class="toeic" id="txScr">
         <div class="txbar"><span></span><b id="txN"></b><button id="txQuit">시험 그만두기</button></div>
+        <button class="txmic" id="txMic" hidden></button>
         <div class="txbody" id="txBody"></div>
         <div class="txclock" id="txClock" hidden><span id="txClockL">PREPARATION TIME</span><b id="txClockV">00 : 00 : 45</b></div>
       </div>
@@ -1472,7 +1479,7 @@ function pickVoice() {
   enVoice = vs.find(v => /^en[-_]US/i.test(v.lang) && /Google|Natural|Aria|Jenny|Samantha/i.test(v.name)) || vs.find(v => /^en[-_]US/i.test(v.lang)) || vs.find(v => /^en/i.test(v.lang)) || null;
   enVoice2 = vs.find(v => /^en[-_](US|GB|AU|CA)/i.test(v.lang) && v !== enVoice) || null;
 }
-if (synth) { pickVoice(); try { synth.addEventListener("voiceschanged", pickVoice); } catch (e) {} }
+if (synth) { pickVoice(); try { synth.addEventListener("voiceschanged", () => { pickVoice(); if (!TX.running) txReadyNote(); }); } catch (e) {} }
 const hasVoice = () => !!(ttsCap || synth);
 function speakSynth(text, rate, who) {
   return new Promise(res => {
@@ -1648,8 +1655,10 @@ function startExamDict() {
     const c = e && e.code;
     /* 시험 화면엔 받아쓰기 상태를 안 보여줌. 마이크를 거절하면 이번 시험에선 끄고, 끝난 뒤 받아쓰기 붙여넣기로 피드백 */
     if (c === "not_granted" || c === "dismissed" || c === "unavailable") EX.dictOff = true;
+    else if (c !== "stopped" && EX.running && EX.phase === "answer") $("#exMic").hidden = false; /* 질문이 길면 no_gesture로 거절됨 → 눌러서 켜기 */
   });
 }
+$("#exMic").onclick = () => { $("#exMic").hidden = true; if (EX.running && EX.phase === "answer" && dict && !dict.active()) startExamDict(); };
 function updReplay() {
   const b = $("#exReplay");
   if (!hasVoice()) { b.hidden = true; return; }
@@ -1673,7 +1682,7 @@ $("#exReplay").onclick = () => {
 async function closeItem() {
   const it = EX.items[EX.i];
   if (it && EX.ansStart) it.sec = (Date.now() - EX.ansStart) / 1000;
-  EX.ansStart = 0; playTok++; stopSpeak();
+  EX.ansStart = 0; playTok++; stopSpeak(); $("#exMic").hidden = true;
   if (dict && dict.active() && dictMode === "exam") {
     await Promise.race([dict.stop().catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
   }
@@ -2644,10 +2653,18 @@ function beep() {
   return txWait(500);
 }
 const TCALLER = "rounded";
+/* 마이크가 켜져 있는 동안 Claude 음성은 거절(busy)돼서 브라우저 음성으로 읽음. 긴 글은 크롬이 중간에 끊어서 문장씩 */
+const canSynth = () => !!(synth && enVoice);
+const micLive = () => !!(dict && dict.active());
+async function txSynth(text, alive, who) {
+  for (const t of text.split(/(?<=(?<!\b(?:Mr|Ms|Mrs|Dr|[A-Z]))[.!?])\s+(?=[A-Z])/)) { if (!alive()) return; await speakSynth(t, null, who); }
+}
 async function txSay(text, alive, who) {
   if (!alive()) return;
-  if (hasVoice()) { try { await speak(text, null, who); } catch (e) {} }
-  else await txWait(Math.min(6000, 600 + text.length * 25));
+  if (micLive() && canSynth()) return txSynth(text, alive, who);
+  if (!hasVoice()) return txWait(Math.min(6000, 600 + text.length * 25));
+  try { await speak(text, null, who); } catch (e) {}
+  if (alive() && micLive() && canSynth()) await txSynth(text, alive, who); /* 읽는 중에 마이크를 켜면 음성이 끊기니 다시 읽기 */
 }
 async function txCount(label, sec, alive) {
   const box = $("#txClock"); box.hidden = false;
@@ -2660,13 +2677,48 @@ async function txCount(label, sec, alive) {
     await txWait(200);
   }
 }
-function txDict() {
-  if (!dict || TX.dictOff || dict.active()) return;
-  dictMode = "toeic"; recIdx = TX.i;
-  dict.start().catch(e => {
+/* 받아쓰기는 버튼이나 키를 누른 그 순간에만 켤 수 있음 (나중에 켜면 no_gesture로 거절됨).
+   그래서 "시험 시작"을 누를 때 켜서 끝까지 두고, 답변 시간에 들린 말만 그 문항에 적음.
+   브라우저 음성이 없는 화면에선 안내 음성과 같이 못 쓰니 답변 시간마다 눌러서 켬 (TX.always = false) */
+const txMicWanted = () => TX.always || TX.phase === "resp";
+function txMicOn() {
+  if (!dict || TX.dictOff || dict.active()) return Promise.resolve();
+  dictMode = "toeic"; exPart = "";
+  return dict.start().catch(e => {
     const c = e && e.code;
-    if (c === "not_granted" || c === "dismissed" || c === "unavailable") TX.dictOff = true;
-  });
+    if (c === "not_granted" || c === "unavailable") TX.dictOff = true;
+  }).then(txMicShow);
+}
+function txMicShow() {
+  const b = $("#txMic"); b.hidden = !TX.running || !dict;
+  if (b.hidden) return;
+  const on = dict.active(), rec = on && TX.phase === "resp", off = !on && !TX.dictOff && txMicWanted();
+  b.className = "txmic" + (rec ? " on" : off ? " off" : "");
+  b.textContent = TX.dictOff ? "마이크가 막혀 있어서 받아쓰지 못해요. 끝난 뒤 답변을 붙여넣을 수 있어요."
+    : rec ? "● 받아쓰는 중" : on ? "마이크 켜짐" : off ? "마이크가 꺼져 있어요. 여기를 누르거나 스페이스바를 누르면 켜져요." : "답변 시간에 스페이스바를 누르면 받아써요.";
+}
+const txMicTap = e => {
+  if (!TX.running || !dict || dict.active() || TX.dictOff || !txMicWanted() || e.target.closest("#txQuit")) return;
+  if (e.type === "keydown") { if (e.repeat || (e.key !== " " && e.key !== "Enter")) return; e.preventDefault(); }
+  txMicOn();
+};
+$("#txScr").addEventListener("click", txMicTap); document.addEventListener("keydown", txMicTap);
+/* 답변 받아 적기: 첫 마디엔 안내 음성("Begin speaking now.")이 섞여 들어올 수 있어서 떼어 냄 */
+function txHear(text) {
+  const it = TX.cap; if (!it) return;
+  if (TX.capHead) text = text.replace(/^[\s\S]*?\bbegin\s+(?:speaking|reading(?:\s+a\s?loud)?)\s+now\b[\s.,!?]*/i, "");
+  text = text.trim(); if (!text) return;
+  TX.capHead = false; it.transcript = (it.transcript.trim() + " " + text).trim();
+}
+async function txCapEnd() {
+  if (micLive()) {
+    const t = Date.now();
+    while (Date.now() - t < 700 || (exPart.trim() && Date.now() - t < 1800)) await txWait(100);
+  }
+  if (exPart.trim()) txHear(exPart);
+  exPart = ""; TX.cap = null;
+  if (!TX.always) await txStopDict();
+  txMicShow();
 }
 async function txStopDict() {
   if (dict && dict.active() && dictMode === "toeic") await Promise.race([dict.stop().catch(() => {}), new Promise(r => setTimeout(r, 3000))]);
@@ -2721,10 +2773,11 @@ async function txItem(i, alive) {
   if (!alive()) return;
   await beep();
   if (!alive()) return;
-  TX.phase = "resp"; it.sec = it.resp; txDict();
+  TX.phase = "resp"; it.sec = it.resp; TX.cap = it; TX.capHead = true; txMicShow();
   await txCount("RESPONSE TIME", it.resp, alive);
+  if (!alive()) return;
   TX.phase = "end";
-  await txStopDict();
+  await txCapEnd();
   if (alive()) await txWait(600);
 }
 async function txRun() {
@@ -2745,15 +2798,20 @@ async function txRun() {
 async function txEnd(reason) {
   if (!TX.running) return;
   TX.running = false; TX.reason = reason; TX.endedAt = Date.now(); txTok++;
-  stopSpeak(); await txStopDict();
+  stopSpeak(); txMicShow();
+  if (TX.cap) await txCapEnd();
+  await txStopDict();
   route(); txRenderDone(); txStep("done");
 }
 $("#txGo").onclick = () => {
+  if (dict && dict.active()) { dict.stop().catch(() => {}); $("#txDictNote").textContent = "마이크 테스트를 멈췄어요. 시험 시작을 한 번 더 눌러 주세요."; return; }
   const S = TSETS.find(s => s.id === $("#txSet").value) || TSETS[0];
-  Object.assign(TX, { running: true, set: S, items: txItems(S), i: 0, at: Date.now(), endedAt: null, reason: null, overall: null, dictOff: false, phase: "", target: $("#txTarget").value });
+  Object.assign(TX, { running: true, set: S, items: txItems(S), i: 0, at: Date.now(), endedAt: null, reason: null, overall: null, dictOff: false, phase: "", cap: null, capHead: false, always: canSynth(), target: $("#txTarget").value });
+  const at = TX.at, mic = TX.always ? txMicOn() : Promise.resolve(); /* 누른 순간에 바로 켜야 함. 앞에 await 넣지 말 것 */
   LS.set("toeicTarget", TX.target);
   history.replaceState(null, "", "#toeic"); route(); txStep("exam");
-  txRun();
+  txScreen("", [h("p", "txq", "마이크를 켜는 중이에요. 허용할지 물어보면 허용을 눌러 주세요.")], "dir"); txMicShow();
+  Promise.race([mic, new Promise(r => setTimeout(r, 45000))]).then(() => { if (TX.running && TX.at === at) txRun(); });
 };
 $("#txQuit").onclick = () => armDelete($("#txQuit"), "시험 그만두기", "한 번 더 누르면 끝내기", () => txEnd("quit"));
 $("#txTest").onclick = () => { if (hasVoice()) speak("This is a sound check. Begin speaking now."); beep(); };
@@ -2771,8 +2829,8 @@ function txSetup() {
   if (!TLEVELS.includes(tg.value)) tg.value = TLEVELS[2];
 }
 function txReadyNote() {
-  $("#txVoice").textContent = ttsCap ? "Claude 음성으로 지문 안내와 질문을 읽어 줘요." : synth ? "브라우저 음성으로 읽어 줘요." : "이 화면에선 소리를 낼 수 없어서 질문을 글자로 보여 줘요.";
-  $("#txDictNote").textContent = dict ? "답변 시간에만 받아써요. 끝난 뒤 문항마다 받아쓴 글자로 피드백을 받아요." : "이 화면에선 받아쓰기를 못 써요. 녹음해 두었다가 끝난 뒤 받아쓴 글을 붙여넣어 주세요.";
+  $("#txVoice").textContent = dict && canSynth() ? "브라우저 음성으로 지문 안내와 질문을 읽어 줘요. (마이크를 켠 동안엔 Claude 음성을 같이 쓸 수 없어요.)" : ttsCap ? "Claude 음성으로 지문 안내와 질문을 읽어 줘요." : synth ? "브라우저 음성으로 읽어 줘요." : "이 화면에선 소리를 낼 수 없어서 질문을 글자로 보여 줘요.";
+  $("#txDictNote").textContent = dict ? (canSynth() ? "시험 시작을 누르면 마이크가 켜지고, 답변 시간에 말한 것만 받아써요. 처음 한 번 허용할지 물어봐요. 이어폰을 끼면 안내 음성이 섞이지 않아요." : "답변 시간마다 스페이스바를 누르면 받아써요.") : "이 화면에선 받아쓰기를 못 써요. 녹음해 두었다가 끝난 뒤 받아쓴 글을 붙여넣어 주세요.";
 }
 
 /* ---------- 토스 모의고사: 결과 ---------- */
@@ -3074,8 +3132,9 @@ use("dictation").then(d => {
       return;
     }
     if (text.trim()) gotWords();
-    if (dictMode === "exam" || dictMode === "toeic") {
-      const L = dictMode === "toeic" ? TX.items : EX.items, it = L && L[recIdx]; if (!it) return;
+    if (dictMode === "toeic") { txHear(text); exPart = ""; return; }
+    if (dictMode === "exam") {
+      const it = EX.items && EX.items[recIdx]; if (!it) return;
       it.transcript = (it.transcript.trim() ? it.transcript.trim() + " " : "") + text.trim();
       exPart = "";
       return;
@@ -3095,14 +3154,15 @@ use("dictation").then(d => {
     }
     if (dictMode === "toeic") {
       if (state === "idle") {
-        const it = TX.items && TX.items[recIdx], left = exPart.trim();
-        if (it && left) it.transcript = (it.transcript.trim() ? it.transcript.trim() + " " : "") + left;
+        if (exPart.trim()) txHear(exPart);
         exPart = "";
-        if (reason === "time_limit" && TX.running && TX.phase === "resp" && recIdx === TX.i && !TX.dictOff) txDict();
+        if (reason === "not_granted" || reason === "unavailable") TX.dictOff = true;
       }
+      txMicShow();
       return;
     }
     if (dictMode === "exam") {
+      if (state === "listening") $("#exMic").hidden = true;
       if (state === "idle") {
         const it = EX.items && EX.items[recIdx], left = exPart.trim();
         if (it && left) it.transcript = (it.transcript.trim() ? it.transcript.trim() + " " : "") + left;
