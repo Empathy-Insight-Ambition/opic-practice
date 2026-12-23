@@ -2404,7 +2404,7 @@ const tPicSvg = k => `<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/s
 
 /* ---------- 토스 모의고사: 문제 ---------- */
 const TSETS = [
-  { id: "t1", name: "토스 모의고사 1회 (회의실 · 시장 / 카페 / 비즈니스 콘퍼런스)",
+  { id: "t1", by: "기본 연습", no: 1, name: "기본 연습 1회 (회의실 · 시장 / 카페 / 비즈니스 콘퍼런스)",
     ra: ["Welcome to Greenfield Market, your neighborhood store for fresh and affordable groceries. This week only, all seasonal fruits, dairy products, and baked goods are twenty percent off. If you spend more than fifty dollars, you will also receive a free reusable shopping bag. Thank you for shopping with us, and have a wonderful day!",
       "Good evening, and thank you for tuning in to City Business Report. Tonight, we will look at the growing number of small companies moving to the downtown area. Later in the program, we will speak with local owners, city planners, and real estate experts about what this trend means for residents. But first, here is a quick look at today's weather."],
     pics: ["office", "market"],
@@ -2423,7 +2423,7 @@ const TSETS = [
         "I heard that lunch is included in the registration fee. Is that correct?",
         "I'm especially interested in marketing. Could you give me all the details about the sessions related to marketing?"] },
     op: "Do you agree or disagree with the following statement? It is better for companies to let employees work from home a few days a week. Give specific reasons and examples to support your opinion." },
-  { id: "t2", name: "토스 모의고사 2회 (카페 · 공원 / 운동 / 면접 일정)",
+  { id: "t2", by: "기본 연습", no: 2, name: "기본 연습 2회 (카페 · 공원 / 운동 / 면접 일정)",
     ra: ["Attention, passengers. The nine fifteen express train to Lakewood has been delayed by approximately twenty minutes due to a signal problem. We apologize for any inconvenience. While you wait, coffee, sandwiches, and snacks are available at the station cafe on the second floor. Please check the departure board for further updates.",
       "Are you looking for a simple way to stay healthy? At Peak Fitness Center, we offer yoga classes, personal training, and a fully equipped weight room. Our friendly instructors will help you build a program that fits your schedule. Sign up before the end of the month, and your first two weeks are completely free."],
     pics: ["cafe", "park"],
@@ -2441,7 +2441,7 @@ const TSETS = [
         "I think we're meeting with a web developer at ten thirty. Is that right?",
         "Could you tell me about all the applicants for the graphic designer position?"] },
     op: "Which do you think is more important when choosing a job: a high salary or a good relationship with coworkers? Give specific reasons and examples to support your opinion." },
-  { id: "t3", name: "토스 모의고사 3회 (도서관 · 버스 정류장 / 여행 / 주말 투어)",
+  { id: "t3", by: "기본 연습", no: 3, name: "기본 연습 3회 (도서관 · 버스 정류장 / 여행 / 주말 투어)",
     ra: ["Thank you for calling Riverside Dental Clinic. Our office is open from nine A.M. to six P.M., Monday through Saturday. If you would like to make, change, or cancel an appointment, please press one. For questions about insurance, payments, or billing, please press two. To speak with a receptionist, please stay on the line.",
       "In local news, the city library will reopen next Monday after three months of renovation. Visitors will find a larger children's section, a quiet study room, and a modern computer lab. To celebrate, the library is hosting a book fair, a free concert, and a photo exhibition throughout the week. Everyone is welcome to attend."],
     pics: ["library", "bus"],
@@ -2458,7 +2458,7 @@ const TSETS = [
         "I heard that I need to pay for the hotel separately. Is that right?",
         "Can you tell me everything we're going to do on Sunday?"] },
     op: "Do you agree or disagree with the following statement? Children should learn to use computers from an early age. Give specific reasons and examples to support your opinion." },
-  { id: "t4", name: "토스 모의고사 4회 (호텔 로비 · 옷 가게 / 장보기 / 피트니스 수업)",
+  { id: "t4", by: "토스 트레이너", no: 8, name: "토스 트레이너 8회 (호텔 로비 · 옷 가게 / 장보기 / 피트니스 수업)",
     ra: ["Attention, visitors. The Harbor City Museum will be closing in thirty minutes. Please finish viewing the exhibits, collect your coats and bags, and make your way to the main entrance. The gift shop, located on the first floor, will stay open until six thirty. Thank you for visiting, and we hope to see you again soon.",
       "Good morning, everyone, and welcome to the opening of the new Westfield Community Center. This building took almost two years to complete, and we could not have done it without your support. Today, you can enjoy live music, free snacks, and guided tours of the building. Before we open the doors, let's hear a few words from the mayor."],
     pics: ["lobby", "clothes"],
@@ -2477,7 +2477,7 @@ const TSETS = [
         "I think I need to bring my own mat to the classes. Is that correct?",
         "A friend of mine recommended Olivia Grant. Could you give me all the details about the classes she teaches?"] },
     op: "Do you agree or disagree with the following statement? It is a good idea for companies to offer free meals to their employees at work. Give specific reasons and examples to support your opinion." },
-  { id: "t5", name: "토스 모의고사 5회 (공항 · 식당 주방 / 옷 쇼핑 / 사업 워크숍)",
+  { id: "t5", by: "토스 트레이너", no: 1, name: "토스 트레이너 1회 (공항 · 식당 주방 / 옷 쇼핑 / 사업 워크숍)",
     ra: ["Attention, passengers on flight two sixteen to Vancouver. Your departure gate has been changed from gate nine to gate twenty-two. Please take your luggage, your passport, and your boarding pass with you to the new gate. Boarding will begin in about fifteen minutes, starting with families and passengers who need extra help. Thank you for your patience.",
       "Are you too busy to cook after work? With Daily Table, you can enjoy healthy meals without going to the store. Every box includes fresh vegetables, high-quality meat, and easy recipes for the whole family. Choose your menu online, and we will bring it to your door by the next morning. Order today and get your first box for half price."],
     pics: ["airport", "kitchen"],
@@ -2494,7 +2494,7 @@ const TSETS = [
         "I heard that lunch is not included in the registration fee. Is that right?",
         "I'm a big fan of Grace Miller. Could you tell me about all the sessions she is leading?"] },
     op: "Do you agree or disagree with the following statement? Employees do better work when they can choose their own working hours. Give specific reasons and examples to support your opinion." },
-  { id: "t6", name: "토스 모의고사 6회 (창고 · 휴게실 / 스마트폰 / 출장 일정)",
+  { id: "t6", by: "토스 트레이너", no: 2, name: "토스 트레이너 2회 (창고 · 휴게실 / 스마트폰 / 출장 일정)",
     ra: ["Thank you for calling the Lakeview Hotel. For room reservations, please press one. For our restaurant, our swimming pool, or our meeting rooms, please press two. If you are staying with us now and need help, please press zero to speak with the front desk. Our front desk staff will be happy to help you at any time of the day.",
       "In business news, Sunrise Foods announced this morning that it will build a new factory in Milton next spring. The company plans to hire about two hundred workers in production, packaging, and delivery. The mayor of Milton said that the factory will bring new jobs, new families, and new businesses to the area. We will have more on this story at noon."],
     pics: ["warehouse", "breakroom"],
@@ -2511,7 +2511,7 @@ const TSETS = [
         "I think I'm having dinner with Ms. Carter on Tuesday evening. Is that still the plan?",
         "Could you give me all the details of my schedule for Wednesday?"] },
     op: "Would you rather live in a busy city or in a quiet town? Give specific reasons and examples to support your opinion." },
-  { id: "t7", name: "토스 모의고사 7회 (항구 · 교실 / 대중교통 / 저녁 강좌)",
+  { id: "t7", by: "토스 트레이너", no: 3, name: "토스 트레이너 3회 (항구 · 교실 / 대중교통 / 저녁 강좌)",
     ra: ["Good evening, everyone. Tonight, we are here to thank Helen Parker, who is leaving our company after twenty-five years. Helen started as a part-time assistant, became a team leader, and later managed our largest office. Her patience, her kindness, and her great ideas have helped all of us. Helen, we will miss you very much.",
       "Welcome to the Golden Farm chocolate factory. My name is Kevin, and I will be your guide today. First, we will visit the kitchen, where our chocolate is made. Next, we will see how the products are wrapped, packed, and shipped. At the end of the tour, you can taste three kinds of chocolate for free. Please stay with the group at all times."],
     pics: ["harbor", "classroom"],
@@ -2528,7 +2528,7 @@ const TSETS = [
         "I'd like to sign up for the guitar course on Wednesday. Is there still a place for me?",
         "I really want to learn how to cook. Could you give me all the details about the cooking courses?"] },
     op: "Which of the following is the most important for a good team leader? Choose one and give specific reasons and examples to support your opinion.", opOpts: ["Listening to other people", "Making decisions quickly", "Having a lot of experience"] },
-  { id: "t8", name: "토스 모의고사 8회 (레스토랑 · 해변 / 배달 음식 / 동물원)",
+  { id: "t8", by: "토스 트레이너", no: 4, name: "토스 트레이너 4회 (레스토랑 · 해변 / 배달 음식 / 동물원)",
     ra: ["Good afternoon, shoppers. This weekend, Hilltop Department Store is having its biggest summer sale. Men's shirts, women's shoes, and children's clothing are all thirty percent off. If you become a store member today, you can also get a free gift at the information desk on the first floor. The sale ends on Sunday at eight P.M., so please don't miss it.",
       "You are listening to Morning Radio, and here is the traffic report. Because of road repairs, Bridge Street will be closed until five P.M. today. Drivers should use Lake Road, Central Avenue, or Highway Six instead. Heavy traffic is also expected near the stadium this evening because of the baseball game. Please leave home a little earlier than usual."],
     pics: ["restaurant", "beach"],
@@ -2546,7 +2546,7 @@ const TSETS = [
         "I heard that the penguin feeding is only once a day, in the morning. Is that correct?",
         "I'd like to know about the programs that cost extra. Could you give me all the details about them?"] },
     op: "Do you agree or disagree with the following statement? For a cafe to be successful, friendly service is more important than a good location. Give specific reasons and examples to support your opinion." },
-  { id: "t9", name: "토스 모의고사 9회 (거리 · 텃밭 / 자전거 / 취업 박람회)",
+  { id: "t9", by: "토스 트레이너", no: 5, name: "토스 트레이너 5회 (거리 · 텃밭 / 자전거 / 취업 박람회)",
     ra: ["Good morning, everyone. Before we start the meeting, I would like to introduce our new team member, Julia Kim. Julia has worked in design, advertising, and customer service for more than eight years. She will be helping us with our new website, which opens in October. Please stop by her desk and say hello when you have a chance.",
       "May I have your attention, please? The two thirty bus to Springfield will leave about ten minutes late because of heavy rain. Passengers can wait in the main hall, the coffee shop, or the lounge on the second floor. We are sorry for the delay, and we will let you know as soon as the bus is ready for boarding."],
     pics: ["street", "garden"],
@@ -2564,7 +2564,7 @@ const TSETS = [
         "I heard that I have to buy a ticket to get in. Is that true?",
         "I'd like to take part in some workshops. Could you tell me about all the workshops at the job fair?"] },
     op: "Do you agree or disagree with the following statement? High school students should spend some time helping people in their community before they graduate. Give specific reasons and examples to support your opinion." },
-  { id: "t10", name: "토스 모의고사 10회 (전자제품 매장 · 공사장 / 전자제품 / 업무 일정)",
+  { id: "t10", by: "토스 트레이너", no: 6, name: "토스 트레이너 6회 (전자제품 매장 · 공사장 / 전자제품 / 업무 일정)",
     ra: ["Do you want to learn something new this year? Star Music School offers piano, violin, and guitar lessons for students of all ages. Our teachers are friendly, experienced, and ready to help you play your favorite songs. We also have evening classes for people who work during the day. Visit our website now to book a free first lesson.",
       "Here is your weekend weather report. On Saturday, it will be cool and cloudy in the morning, but the sun will come out in the afternoon. It will be a great day for hiking, cycling, or a walk by the river. On Sunday, however, we expect strong winds, heavy rain, and lower temperatures. Please don't forget your umbrella."],
     pics: ["electronics", "construction"],
@@ -2582,7 +2582,7 @@ const TSETS = [
         "I'm going to review the budget report at three thirty tomorrow. Is that right?",
         "Could you tell me about all my appointments with clients tomorrow?"] },
     op: "What is a better way for a company to thank its hardworking employees: giving them extra money or giving them extra days off? Give specific reasons and examples to support your opinion." },
-  { id: "t11", name: "토스 모의고사 11회 (거리 공연 · 병원 / 공연 / 자전거 축제)",
+  { id: "t11", by: "토스 트레이너", no: 7, name: "토스 트레이너 7회 (거리 공연 · 병원 / 공연 / 자전거 축제)",
     ra: ["Hello, and welcome to the Oceanside History Museum. My name is Laura, and I will show you around today. We will start with the old ships, continue to the map room, and finish at the photo gallery on the third floor. Please do not touch anything on display, and keep your phones on silent. If you have any questions, please feel free to ask.",
       "Thank you for calling Parkside Animal Hospital. We are open from nine A.M. to seven P.M., Tuesday through Sunday. To make an appointment for your dog, cat, or other pet, please press one. To ask about medicine, prices, or opening hours, please press two. If this is an emergency, please stay on the line, and a doctor will speak with you soon."],
     pics: ["busker", "clinic"],
@@ -2758,8 +2758,14 @@ $("#txGo").onclick = () => {
 $("#txQuit").onclick = () => armDelete($("#txQuit"), "시험 그만두기", "한 번 더 누르면 끝내기", () => txEnd("quit"));
 $("#txTest").onclick = () => { if (hasVoice()) speak("This is a sound check. Begin speaking now."); beep(); };
 $("#txNew").onclick = () => txStep("intro");
+/* 고르기 목록의 묶음 (by 값, 화면에 보이는 이름) */
+const TBY = [["토스 트레이너", "토스 트레이너 (영상과 같은 유형으로 새로 쓴 문제)"], ["제이크", "제이크 (영상과 같은 유형으로 새로 쓴 문제)"], ["기본 연습", "기본 연습"]];
 function txSetup() {
-  const sel = $("#txSet"); TSETS.forEach(s => { const o = h("option", null, s.name); o.value = s.id; sel.append(o); });
+  const sel = $("#txSet"); TBY.forEach(([by, label]) => {
+    const g = h("optgroup"); g.label = label;
+    TSETS.filter(s => s.by === by).sort((a, b) => a.no - b.no).forEach(s => { const o = h("option", null, s.name); o.value = s.id; g.append(o); });
+    if (g.children.length) sel.append(g);
+  });
   const tg = $("#txTarget"); TLEVELS.forEach(t => { const o = h("option", null, t); o.value = t; tg.append(o); });
   tg.value = LS.get("toeicTarget", TLEVELS[2]);
   if (!TLEVELS.includes(tg.value)) tg.value = TLEVELS[2];
