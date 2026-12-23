@@ -2246,6 +2246,141 @@ ${tPerson(195, 380, { dir: -1, top: "#E8C93B", bot: "#3B4A6B", long: true, hair:
 ${tPerson(455, 385, { dir: 1, top: "#F7F7F7", bot: "#2F3542", hair: "#1E1E1E", apron: "#3B6EA5", arms: ["down", "front"] })}<path d="M497 282 q0 -8 6 -8" fill="none" stroke="#444" stroke-width="2"/><polygon points="497,284 482,294 482,346 514,346 514,294" fill="#7A5A3C" stroke="#4A3624" stroke-width="2"/><line x1="498" y1="286" x2="498" y2="346" stroke="#4A3624" stroke-width="2"/>`
   }
 };
+/* 사진 5~11회용: 자주 쓰는 조각 */
+const tR = (x, y, w, h, f, e = "") => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" ${e}/>`;
+const tC = (x, y, r, f, e = "") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${f}" ${e}/>`;
+const tL = (x1, y1, x2, y2, c, w = 3) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="${w}" stroke-linecap="round"/>`;
+const tG = (pts, f, e = "") => `<polygon points="${pts}" fill="${f}" ${e}/>`;
+const tT = (x, y, s, t, f) => `<text x="${x}" y="${y}" font-size="${s}" text-anchor="middle" fill="${f}" font-family="sans-serif">${t}</text>`;
+const tRoom = (wall, floor, y = 280) => tR(0, 0, 640, y, wall) + tR(0, y, 640, 400 - y, floor);
+const tWin = (x, y, w, h) => tR(x, y, w, h, "#CFE3EC", 'stroke="#8A8F98" stroke-width="5"') + tL(x + w / 2, y, x + w / 2, y + h, "#8A8F98", 4);
+const tBox = (x, y, w, h) => tR(x, y, w, h, "#C8A27A", 'stroke="#8B6B4A" stroke-width="1.5"') + tR(x + w / 2 - 3, y, 6, h, "#E3CBA6");
+const tPot = (x, y) => tR(x - 16, y - 32, 32, 32, "#A46A43") + [[-12, -56, 10, 32], [12, -58, 10, 34], [0, -72, 10, 42]].map(([a, b, c, d]) => `<ellipse cx="${x + a}" cy="${y + b}" rx="${c}" ry="${d}" fill="${a ? "#5E9A4B" : "#4E8A3E"}"/>`).join("");
+const tCity = (list, c = "#B9C2CC") => list.map(([x, y, w, b]) => tR(x, y, w, b - y, c) + [0, 1, 2].map(r => [0, 1].map(k => tR(x + w * (0.18 + k * 0.42), y + 16 + r * 34, w * 0.22, 18, "#DDE8F0")).join("")).join("")).join("");
+const tChef = (x, y, d) => tR(x + d - 13, y - 182, 26, 26, "#FFF", 'rx="6" stroke="#BBB"');
+const tBike = (x, y, o, c = "#C8423B") => tC(x - 30, y, 28, "none", 'stroke="#333" stroke-width="5"') + tC(x + 65, y, 28, "none", 'stroke="#333" stroke-width="5"')
+  + `<polyline points="${x - 30},${y} ${x + 5},${y - 35} ${x + 45},${y - 35} ${x + 65},${y} ${x + 10},${y} ${x + 5},${y - 35}" fill="none" stroke="${c}" stroke-width="5"/>` + tL(x + 45, y - 35, x + 40, y - 55, "#333", 4) + tL(x + 32, y - 55, x + 48, y - 55, "#333", 4)
+  + tPerson(x, y - 39, Object.assign({ sit: true, dir: 1, arms: ["bike", "bike"] }, o));
+Object.assign(TPICS, {
+  airport: {
+    desc: "An airport waiting area. On the left, two people are sitting on a row of blue seats: a woman with long hair in a purple top is reading a book, and a man in a green sweater is holding a cup of coffee. On the right, a man in a gray jacket is pointing at a departures board, and a woman in an orange top is standing next to him with a black suitcase. In the background, a white airplane can be seen through a large window.",
+    svg: () => tRoom("#E8EDF1", "#C9CED6") + tR(20, 36, 390, 180, "#BFE0F2", 'stroke="#8A8F98" stroke-width="6"') + tR(23, 180, 384, 33, "#A9B4A4")
+      + `<ellipse cx="215" cy="150" rx="130" ry="21" fill="#FFF" stroke="#9AA7B4" stroke-width="2"/>` + tG("90,142 70,90 100,90 128,134", "#3B6EA5") + tG("200,156 270,156 200,190 176,190", "#D5DCE4") + [130, 155, 180, 205, 230, 255, 280].map(x => tC(x, 145, 5, "#7FA9C6")).join("") + tG("322,140 340,146 326,150", "#4B5563") + tC(180, 180, 8, "#333") + tC(300, 180, 8, "#333") + tL(150, 38, 150, 214, "#8A8F98", 4) + tL(280, 38, 280, 214, "#8A8F98", 4)
+      + tR(440, 34, 184, 108, "#1F2733", 'rx="4"') + tT(532, 56, 15, "DEPARTURES", "#FFF") + [72, 88, 104, 120].map((y, i) => tR(454, y, 34, 7, "#F2C14E") + tR(500, y, 60 + (i % 2) * 12, 7, "#DDE8F0") + tR(590, y, 20, 7, i === 2 ? "#E06A5F" : "#8DBF4A")).join("")
+      + [50, 130, 210].map(x => tR(x, 244, 68, 56, "#3B6EA5", 'rx="6"')).join("") + tPerson(74, 306, { sit: true, top: "#6B4A8E", bot: "#2F3542", long: true, hair: "#2B1D14", arms: ["hold", "hold"] }) + tG("96,262 112,257 128,262 128,284 112,279 96,284", "#F7F7F7", 'stroke="#888"') + tPerson(160, 306, { sit: true, top: "#2E6B4F", bot: "#4B5563", hair: "#1E1E1E", arms: ["down", "hold"] }) + tR(186, 262, 11, 15, "#FFF", 'stroke="#999"')
+      + tR(44, 300, 240, 12, "#2B527C", 'rx="4"') + tR(66, 312, 8, 50, "#666") + tR(254, 312, 8, 50, "#666")
+      + tPerson(380, 385, { top: "#D98C3F", bot: "#3B4A6B", long: true, hair: "#4A2E1A" }) + tR(322, 322, 36, 56, "#222", 'rx="5"') + tL(332, 322, 332, 300, "#444") + tL(348, 322, 348, 300, "#444") + tL(330, 300, 350, 300, "#444", 4) + tPerson(465, 385, { top: "#7A7F87", bot: "#2F3542", hair: "#1E1E1E", arms: ["down", "point"] })
+  },
+  kitchen: {
+    desc: "A busy restaurant kitchen. On the left, a male chef in a white uniform and a white hat is cooking something in a pan on the stove, and steam is rising from it. On the right, a female chef with a red apron and a white hat is standing at a counter and cutting vegetables. There are tomatoes, carrots and lettuce on the counter. Pots and ladles are hanging on the wall, and white plates are stacked on a shelf in the background.",
+    svg: () => tRoom("#E4EAEB", "#B5B0A8") + [60, 120, 180, 240].map(y => tL(0, y, 640, y, "#D2DADB", 1.5)).join("") + [80, 160, 240, 320, 400, 480, 560].map(x => tL(x, 0, x, 280, "#D2DADB", 1.5)).join("")
+      + tG("190,20 380,20 410,80 160,80", "#A9B1B8") + tR(160, 80, 250, 12, "#8A939B") + tR(440, 118, 180, 8, "#8B6B4A") + [452, 500, 548].map(x => [0, 1, 2, 3].map(k => tR(x, 110 - k * 7, 40, 6, "#FFF", 'rx="3" stroke="#AAA"')).join("")).join("")
+      + tL(20, 70, 140, 70, "#666", 4) + tL(40, 70, 40, 130, "#777", 4) + tC(40, 136, 9, "#777") + tL(72, 70, 72, 120, "#777", 4) + tC(72, 128, 11, "#8A5A3C") + tL(110, 70, 110, 110, "#777", 4) + tC(110, 126, 18, "#4B5563")
+      + tR(234, 262, 170, 100, "#6B737B") + tR(228, 252, 182, 12, "#4B5563") + tR(250, 282, 136, 60, "#2F3542", 'rx="4"') + tR(250, 276, 136, 5, "#C3C9D1") + tR(330, 212, 60, 40, "#C3C9D1", 'rx="3" stroke="#8A939B"') + tR(324, 208, 72, 6, "#8A939B")
+      + tPerson(195, 372, { top: "#F7F7F7", bot: "#3B3B3B", hair: "#1E1E1E", arms: ["down", "front"] }) + tChef(195, 372, 1) + tL(232, 274, 262, 246, "#333", 5) + tR(258, 238, 56, 12, "#222", 'rx="5"') + ["M272 230 q-8 -12 0 -24 q8 -12 0 -24", "M296 230 q-8 -12 0 -24 q8 -12 0 -24"].map(d => `<path d="${d}" fill="none" stroke="#FFF" stroke-width="4" opacity="0.9"/>`).join("")
+      + tPerson(585, 372, { dir: -1, top: "#F7F7F7", bot: "#3B3B3B", hair: "#5A3A22", long: true, apron: "#C8423B", arms: ["front", "front"] }) + tChef(585, 372, -1)
+      + tR(430, 286, 200, 100, "#9AA3AD") + tR(424, 276, 216, 12, "#D9DEE3") + tR(500, 270, 62, 6, "#C8A27A") + tG("546,268 516,268 516,260 546,264", "#DDE3E8", 'stroke="#777"') + [440, 455, 448].map((x, i) => tC(x, i === 2 ? 257 : 269, 8, "#C8423B")).join("") + [474, 480, 486].map(x => tG(`${x},276 ${x + 5},276 ${x + 2},252`, "#E8892B")).join("") + tC(508, 263, 7, "#8DBF4A") + tC(518, 265, 6, "#6AA857")
+  },
+  warehouse: {
+    desc: "Inside a large warehouse. In the middle, a man wearing a yellow helmet and a blue shirt is pushing a cart loaded with cardboard boxes. On the right, a woman with long hair in an orange vest is holding a clipboard and checking the boxes on a tall shelf. There are tall metal shelves full of boxes on both sides, and a large gray door in the background.",
+    svg: () => tRoom("#DDE1E4", "#B9B5AD", 270) + tR(250, 90, 170, 180, "#9AA3AD") + [110, 135, 160, 185, 210, 235].map(y => tL(250, y, 420, y, "#7A838D", 2)).join("") + [150, 335, 520].map(x => tL(x, 0, x, 26, "#666", 2) + tG(`${x - 24},40 ${x + 24},40 ${x + 12},24 ${x - 12},24`, "#4B5563")).join("")
+      + [[14, 6], [450, 6]].map(([x]) => [120, 200, 280].map((y, r) => [0, 1, 2].map(k => tBox(x + 10 + k * 56, y - 40 - ((r + k) % 2) * 10, 48, 40 + ((r + k) % 2) * 10)).join("") + tR(x, y, 182, 8, "#3B6EA5")).join("") + tR(x - 4, 60, 8, 270, "#2B527C") + tR(x + 178, 60, 8, 270, "#2B527C")).join("")
+      + tPerson(250, 382, { top: "#3B6EA5", bot: "#2F3542", hair: "#1E1E1E", helmet: "#F2C14E", arms: ["front", "front"] }) + tL(288, 284, 296, 350, "#555", 5) + tR(292, 350, 122, 9, "#555") + tC(310, 370, 11, "#222") + tC(398, 370, 11, "#222") + tBox(302, 300, 54, 50) + tBox(358, 306, 50, 44) + tBox(326, 258, 56, 42)
+      + tPerson(500, 382, { top: "#E8892B", bot: "#3B4A6B", long: true, hair: "#4A2E1A", arms: ["hold", "hold"] }) + tR(494, 262, 5, 62, "#F2E6A0") + tR(524, 270, 26, 34, "#8B5E3C", 'rx="2"') + tR(527, 275, 20, 26, "#FFF")
+  },
+  breakroom: {
+    desc: "An office break room. On the left, a man in a white shirt is standing at the counter and pouring coffee from a pot into a mug. On the right, a woman with long hair in a red sweater and a man with glasses in a blue shirt are sitting across from each other at a round table and talking over lunch. There are sandwiches and drinks on the table. In the background, there are wooden cabinets, a microwave and a tall refrigerator.",
+    svg: () => tRoom("#EFEAE0", "#C4B59F") + [20, 96, 172].map(x => tR(x, 30, 72, 80, "#A67C52", 'stroke="#7A5A3C" stroke-width="2"') + tC(x + 62, 70, 3, "#3B2A1A")).join("") + tR(272, 70, 86, 240, "#D5DADF", 'rx="6" stroke="#9AA3AD" stroke-width="2"') + tL(272, 150, 358, 150, "#9AA3AD", 2) + tL(284, 100, 284, 135, "#777", 4) + tL(284, 165, 284, 215, "#777", 4)
+      + tWin(440, 40, 170, 110) + tR(10, 222, 250, 12, "#D9C3A5") + tR(14, 234, 242, 90, "#8B6B4A") + [76, 138, 200].map(x => tL(x, 238, x, 320, "#6E4A2F", 2)).join("") + tR(20, 176, 72, 46, "#3B3F45", 'rx="3"') + tR(26, 182, 44, 34, "#7A838D") + tC(82, 192, 3, "#FFF") + tC(82, 204, 3, "#FFF")
+      + tPerson(236, 366, { dir: -1, top: "#F7F7F7", bot: "#2F3542", hair: "#1E1E1E", arms: ["down", "point"] }) + tR(132, 205, 17, 17, "#FFF", 'stroke="#999"') + tG("158,186 184,192 178,216 156,210", "#4A2E1A", 'stroke="#222"') + tL(180, 196, 189, 224, "#222", 4) + tL(157, 189, 143, 206, "#6E4A2F", 3)
+      + tR(404, 312, 50, 8, "#4B5563") + tR(410, 320, 6, 56, "#4B5563") + tR(444, 320, 6, 56, "#4B5563") + tR(574, 312, 50, 8, "#4B5563") + tR(580, 320, 6, 56, "#4B5563") + tR(614, 320, 6, 56, "#4B5563")
+      + tPerson(430, 318, { sit: true, top: "#C8423B", bot: "#3B4A6B", long: true, hair: "#2B1D14", arms: ["down", "hold"] }) + tPerson(600, 318, { sit: true, dir: -1, top: "#4F6D8F", bot: "#2F3542", hair: "#5A3A22", glasses: true, arms: ["down", "hold"] })
+      + `<ellipse cx="515" cy="304" rx="66" ry="11" fill="#D9C3A5" stroke="#A67C52"/>` + tR(510, 314, 10, 62, "#8B6B4A") + tG("474,300 496,300 485,286", "#E9C98A", 'stroke="#A67C52"') + tG("534,300 556,300 545,286", "#E9C98A", 'stroke="#A67C52"') + tR(504, 282, 10, 18, "#8DBF4A") + tR(520, 284, 10, 16, "#E8892B")
+  },
+  harbor: {
+    desc: "A small harbor on a sunny day. On the left, an older man in a green vest and a cap is sitting on a wooden box and fishing in the sea. On the right, a young couple is standing on the pier: a woman with long hair in a yellow top and an orange skirt is holding an ice cream cone, and a man in a white shirt is taking a picture of her with his phone. In the background, there are two sailing boats on the water, a red and white lighthouse, and mountains under a clear blue sky.",
+    svg: () => tR(0, 0, 640, 190, "#CDE7F7") + tG("0,190 90,110 180,170 270,100 400,190", "#A9BFA3") + tG("300,190 420,120 520,190", "#93AF8E") + tC(80, 50, 24, "#F6D66B") + tR(0, 188, 640, 120, "#6FA8C9") + [210, 235, 262].map(y => tL(40 + y, y, 120 + y, y, "#9CC8E0", 3) + tL(y * 1.6, y + 10, y * 1.6 + 70, y + 10, "#9CC8E0", 3)).join("")
+      + [[230, 220, "#FFF"], [390, 205, "#F2E6C8"]].map(([x, y, c]) => tL(x, y, x, y - 92, "#6E4A2F", 4) + tG(`${x + 4},${y - 90} ${x + 4},${y - 12} ${x + 48},${y - 12}`, c, 'stroke="#AAA"') + tG(`${x - 4},${y - 80} ${x - 4},${y - 12} ${x - 32},${y - 12}`, c, 'stroke="#AAA"') + tG(`${x - 46},${y - 6} ${x + 56},${y - 6} ${x + 40},${y + 16} ${x - 32},${y + 16}`, "#8E3B46")).join("")
+      + tG("560,200 600,200 594,80 566,80", "#FFF", 'stroke="#AAA"') + tG("563,140 597,140 596,115 565,115", "#C8423B") + tG("561,185 599,185 598,162 562,162", "#C8423B") + tR(566, 62, 28, 18, "#F2E6A0", 'stroke="#555"') + tG("562,62 598,62 580,46", "#C8423B") + tG("530,204 630,204 640,214 640,220 520,220", "#8A8F87")
+      + tR(0, 300, 640, 100, "#B08D66") + [320, 344, 370].map(y => tL(0, y, 640, y, "#8F6E4B", 2)).join("") + [40, 330, 620].map(x => tR(x - 7, 276, 14, 40, "#6E4A2F")).join("")
+      + tR(120, 322, 56, 44, "#8B5E3C", 'stroke="#5A3A22" stroke-width="2"') + tPerson(148, 328, { sit: true, dir: -1, top: "#5E7A4B", bot: "#4B5563", hair: "#D0D0D0", arms: ["hold", "hold"] }) + `<path d="M130 243 A17 15 0 0 1 163 243 Z" fill="#3B4A6B"/>` + tL(142, 243, 126, 243, "#3B4A6B", 4) + tL(130, 304, 38, 210, "#5A3A22", 4) + tL(38, 210, 34, 292, "#EEE", 1.5) + tR(196, 338, 30, 28, "#7A8C99", 'rx="3"')
+      + tPerson(440, 384, { top: "#F2C14E", bot: "#D98C3F", skirt: true, long: true, hair: "#4A2E1A", arms: ["down", "hold"] }) + tG("464,290 476,290 470,308", "#D49A5A") + tC(470, 285, 8, "#F7D9E3") + tPerson(530, 384, { dir: -1, top: "#F7F7F7", bot: "#3B6EA5", hair: "#1E1E1E", arms: ["down", "front"] }) + tR(482, 276, 9, 17, "#222")
+  },
+  classroom: {
+    desc: "A classroom. On the left, a female teacher with long hair in a green cardigan is standing at a blackboard and writing with chalk. On the right, three students are sitting at their desks and facing the teacher. The student in the front is wearing glasses and writing in a notebook, and the student in the middle, in an orange top, is raising her hand. There are books on the desks, a clock on the wall, and a window on the right.",
+    svg: () => tRoom("#F0EBDD", "#C9AE8C") + tR(40, 50, 280, 130, "#2F5D4A", 'stroke="#8B5E3C" stroke-width="7"') + tT(200, 92, 20, "Unit 7: Travel", "#F5F5F5") + [112, 130, 148].map(y => tL(150, y, 250 + (y % 4) * 10, y, "#DDE8E0", 3)).join("") + tR(60, 182, 240, 7, "#8B5E3C") + tC(385, 70, 22, "#FFF", 'stroke="#444" stroke-width="4"') + tL(385, 70, 385, 56, "#222") + tL(385, 70, 394, 78, "#222") + tWin(450, 40, 160, 120)
+      + tPerson(110, 372, { top: "#5E9A4B", bot: "#2F3542", skirt: true, long: true, hair: "#4A2E1A", arms: ["down", "up"] }) + tR(128, 196, 5, 12, "#FFF")
+      + [[350, "#4F6D8F", "#1E1E1E", ["hold", "hold"], true, false], [455, "#D98C3F", "#3A2A1E", ["down", "up"], false, true], [560, "#8E3B46", "#1E1E1E", ["down", "hold"], false, false]].map(([x, t, hr, a, g, lg]) => tR(x - 20, 316, 40, 8, "#8B6B4A") + tR(x - 22, 262, 7, 60, "#8B6B4A") + tR(x - 18, 324, 6, 56, "#6E4A2F") + tPerson(x, 322, { sit: true, dir: -1, top: t, hair: hr, arms: a, glasses: g, long: lg })).join("")
+      + [350, 455, 560].map((x, i) => tR(x - 78, 296, 56, 8, "#D9B88A", 'stroke="#A67C52"') + tR(x - 74, 304, 6, 76, "#6E6E6E") + tR(x - 32, 304, 6, 76, "#6E6E6E") + tR(x - 68, 290, 30, 6, ["#FFF", "#3B6EA5", "#2E6B4F"][i], 'stroke="#888"')).join("")
+  },
+  restaurant: {
+    desc: "Inside a nice restaurant. In the middle, a waiter in a white shirt and a black apron is serving a plate of food to a couple. The couple is sitting across from each other at a table with a white tablecloth: a woman with long hair in a red top is on the left, and a man with glasses in a gray jacket is on the right. There are two glasses and a small vase of flowers on the table. In the background, there is a large window with a city view and framed pictures on the wall.",
+    svg: () => tRoom("#EAD9C4", "#8F6B52") + tR(360, 40, 250, 130, "#26324A", 'stroke="#6E4A2F" stroke-width="7"') + [[375, 100], [420, 80], [462, 110], [505, 70], [555, 95]].map(([x, y]) => tR(x, y, 34, 167 - y, "#3E4C68") + tR(x + 7, y + 10, 6, 8, "#F2D57A") + tR(x + 20, y + 26, 6, 8, "#F2D57A") + tR(x + 7, y + 42, 6, 8, "#F2D57A")).join("") + [40, 130].map((x, i) => tR(x, 60, 68, 54, ["#BFD9EE", "#D9E6B8"][i], 'stroke="#8B5E3C" stroke-width="6"')).join("") + tG("44,110 74,78 104,110", "#7FA97A") + tC(164, 88, 13, "#E8892B")
+      + [250, 320].map(x => tL(x, 0, x, 34, "#444", 2) + tG(`${x - 20},52 ${x + 20},52 ${x + 10},34 ${x - 10},34`, "#C9A227")).join("") + tPot(610, 300)
+      + tPerson(300, 336, { top: "#F7F7F7", bot: "#2F3542", hair: "#1E1E1E", apron: "#222", arms: ["down", "front"] }) + `<ellipse cx="350" cy="236" rx="24" ry="6" fill="#FFF" stroke="#999"/><ellipse cx="350" cy="231" rx="13" ry="6" fill="#B5651D"/>` + tC(360, 229, 4, "#6AA857")
+      + tR(176, 318, 46, 8, "#5A3A22") + tR(174, 256, 7, 66, "#5A3A22") + tR(180, 326, 6, 56, "#5A3A22") + tR(478, 318, 46, 8, "#5A3A22") + tR(520, 256, 7, 66, "#5A3A22") + tR(514, 326, 6, 56, "#5A3A22")
+      + tPerson(204, 324, { sit: true, top: "#C8423B", bot: "#2F3542", long: true, hair: "#2B1D14", arms: ["down", "lap"] }) + tPerson(498, 324, { sit: true, dir: -1, top: "#7A7F87", bot: "#2F3542", hair: "#5A3A22", glasses: true, arms: ["down", "hold"] })
+      + tG("250,296 454,296 462,350 242,350", "#FAFAFA", 'stroke="#CCC"') + tR(346, 350, 12, 36, "#5A3A22") + [280, 424].map(x => tG(`${x - 7},268 ${x + 7},268 ${x + 3},284 ${x - 3},284`, "#8E3B46", 'opacity="0.85"') + tL(x, 284, x, 295, "#AAA", 2) + tL(x - 6, 296, x + 6, 296, "#AAA", 2)).join("") + tR(390, 280, 10, 16, "#6FA8C9") + tC(390, 274, 6, "#E87BA4") + tC(400, 272, 6, "#F2C14E")
+  },
+  beach: {
+    desc: "A sandy beach on a sunny day. On the left, a woman with long hair and glasses is sitting on a beach chair under a large red and white umbrella and reading a book. In the middle, a little boy in a yellow shirt is standing next to a sandcastle with a small blue bucket. On the right, a man in a blue shirt is walking along the beach and carrying a surfboard. In the background, there is calm blue sea, a white sailboat and a few clouds in the sky.",
+    svg: () => tR(0, 0, 640, 170, "#BFE4F7") + `<ellipse cx="180" cy="42" rx="54" ry="15" fill="#FFF"/><ellipse cx="450" cy="58" rx="66" ry="17" fill="#FFF"/>` + tC(580, 46, 26, "#F6D66B") + tR(0, 166, 640, 80, "#4E9CC4") + [184, 204, 222].map(y => tL(y, y, y + 90, y, "#8CC6E2") + tL(y * 2, y + 6, y * 2 + 80, y + 6, "#8CC6E2")).join("") + `<path d="M0 246 q80 -16 160 0 t160 0 t160 0 t160 0 V400 H0 Z" fill="#EBD6A4"/><path d="M0 246 q80 -16 160 0 t160 0 t160 0 t160 0" fill="none" stroke="#FFF" stroke-width="6"/>`
+      + tL(330, 176, 330, 100, "#6E4A2F", 3) + tG("334,102 334,164 370,164", "#FFF", 'stroke="#AAA"') + tG("300,172 368,172 356,186 310,186", "#C8423B")
+      + tL(150, 360, 150, 130, "#8B6B4A", 6) + `<path d="M40 180 A110 78 0 0 1 260 180 Z" fill="#FFF" stroke="#C8423B"/>` + tG("76,180 116,180 150,102 100,122", "#C8423B") + tG("184,180 224,180 200,122 150,102", "#C8423B")
+      + tL(74, 246, 100, 326, "#3B6EA5", 7) + tL(98, 324, 156, 324, "#3B6EA5", 7) + tL(104, 326, 96, 366, "#6E4A2F", 5) + tL(150, 326, 156, 366, "#6E4A2F", 5) + tPerson(112, 322, { sit: true, top: "#2F7D7D", bot: "#E2B48C", long: true, hair: "#5A3A22", glasses: true, arms: ["hold", "hold"] }) + tG("134,280 149,275 164,280 164,302 149,297 134,302", "#F7F7F7", 'stroke="#888"')
+      + tPerson(300, 372, { s: 0.62, top: "#F2C14E", bot: "#3B6EA5", hair: "#3A2A1E", arms: ["down", "front"] }) + tR(318, 312, 18, 18, "#3B6EA5", 'rx="2"') + tG("350,376 432,376 420,346 362,346", "#D3B679", 'stroke="#B4955A"') + tR(368, 324, 16, 24, "#D3B679", 'stroke="#B4955A"') + tR(400, 324, 16, 24, "#D3B679", 'stroke="#B4955A"') + tL(392, 346, 392, 312, "#6E4A2F", 2) + tG("392,312 408,318 392,324", "#C8423B")
+      + tPerson(540, 384, { dir: -1, top: "#3B6EA5", bot: "#E8892B", hair: "#1E1E1E", arms: ["down", "hold"] }) + `<ellipse cx="528" cy="290" rx="88" ry="13" fill="#F7F7F7" stroke="#2F7D7D" stroke-width="4"/>` + tL(446, 290, 610, 290, "#2F7D7D", 2) + tC(512, 293, 5, "#E2B48C")
+  },
+  street: {
+    desc: "A city street on a clear day. In the middle, a woman with long hair in a green coat is crossing the street at a crosswalk and pushing a baby stroller. On the right, a man wearing a blue helmet and a red shirt is riding a bicycle. On the left, a man in a gray suit is standing on the sidewalk next to a traffic light and talking on the phone. In the background, there are tall buildings, trees and a yellow taxi.",
+    svg: () => tR(0, 0, 640, 240, "#D3E7F4") + tCity([[20, 60, 90, 240], [130, 30, 80, 240], [230, 80, 100, 240], [350, 40, 90, 240], [460, 90, 80, 240], [556, 50, 84, 240]]) + tR(0, 226, 640, 24, "#CFC8BD") + tTree(300, 240, 24) + tTree(445, 240, 22, "#4E8A3E") + tR(0, 250, 640, 150, "#6A6E75")
+      + tR(480, 210, 120, 34, "#F2C14E", 'rx="8"') + tG("506,210 520,188 566,188 580,210", "#F2C14E") + tR(522, 193, 20, 16, "#CFE3EC") + tR(546, 193, 18, 16, "#CFE3EC") + tR(530, 180, 26, 8, "#333") + tC(506, 246, 11, "#222") + tC(574, 246, 11, "#222")
+      + [0, 1, 2, 3, 4, 5].map(k => tG(`${190 + k * 44},262 ${216 + k * 44},262 ${204 + k * 52},396 ${170 + k * 52},396`, "#F2F2F2")).join("") + tG("0,300 130,300 110,400 0,400", "#CFC8BD")
+      + tR(120, 130, 7, 220, "#4B5563") + tR(110, 96, 28, 66, "#2F3542", 'rx="5"') + tC(124, 108, 8, "#5A3030") + tC(124, 129, 8, "#5E5630") + tC(124, 150, 8, "#5ED06A") + tPerson(60, 382, { top: "#7A7F87", bot: "#5F646C", hair: "#1E1E1E", arms: ["down", "phone"] }) + tR(68, 236, 6, 14, "#222")
+      + tPerson(245, 378, { top: "#2E6B4F", bot: "#2F3542", long: true, hair: "#4A2E1A", arms: ["front", "front"] }) + tL(283, 280, 304, 326, "#444", 4) + `<path d="M298 326 A34 34 0 0 1 332 292 V326 Z" fill="#8E3B46"/>` + tR(298, 324, 66, 24, "#A34B57", 'rx="8"') + tC(346, 318, 8, "#E2B48C") + tL(312, 348, 350, 368, "#444") + tL(350, 348, 312, 368, "#444") + tC(312, 372, 9, "#222") + tC(350, 372, 9, "#222")
+      + tBike(520, 350, { top: "#C8423B", bot: "#2F3542", hair: "#1E1E1E", helmet: "#3B6EA5" }, "#2E6B4F")
+  },
+  garden: {
+    desc: "A community garden. On the left, a woman with long hair in a pink top is watering plants with a green watering can. In the middle, a man in a blue shirt is digging in the soil with a shovel. On the right, an older woman with gray hair and a yellow apron is holding a basket full of vegetables. There are rows of vegetables growing in the garden. In the background, there is a wooden fence, a small shed with a red roof and some trees.",
+    svg: () => tR(0, 0, 640, 230, "#CDE7F7") + tTree(60, 210, 36) + tTree(330, 205, 30, "#6AA857") + tTree(400, 208, 34, "#4E8A3E") + tR(480, 110, 120, 120, "#A67C52") + tG("464,112 616,112 540,60", "#C8423B") + tR(522, 150, 38, 80, "#6E4A2F") + tC(552, 192, 3, "#F2C14E")
+      + Array.from({ length: 17 }, (_, i) => tG(`${4 + i * 28},170 ${14 + i * 28},158 ${24 + i * 28},170 ${24 + i * 28},232 ${4 + i * 28},232`, "#D9C3A5", 'stroke="#B89A72"')).join("") + tR(0, 184, 480, 6, "#C4A77E") + tR(0, 228, 640, 172, "#8DB56A")
+      + tG("120,300 300,300 310,390 90,390", "#7A5538") + tG("330,300 470,300 490,390 330,390", "#7A5538") + [[140, 312], [180, 312], [220, 312], [130, 346], [175, 346], [220, 346], [120, 382], [170, 382], [220, 382]].map(([x, y]) => `<ellipse cx="${x - 7}" cy="${y - 6}" rx="9" ry="6" fill="#4E8A3E"/><ellipse cx="${x + 7}" cy="${y - 6}" rx="9" ry="6" fill="#6AA857"/><ellipse cx="${x}" cy="${y - 13}" rx="6" ry="9" fill="#5E9A4B"/>`).join("")
+      + tPerson(60, 372, { top: "#E87BA4", bot: "#3B4A6B", long: true, hair: "#3A2A1E", arms: ["down", "front"] }) + tR(92, 274, 34, 28, "#2E6B4F", 'rx="3"') + tG("124,288 148,274 152,280 124,298", "#2E6B4F") + `<path d="M98 274 q12 -16 24 0" fill="none" stroke="#1F4A37" stroke-width="4"/>` + [0, 1, 2].map(k => tL(152 + k * 5, 284 + k * 2, 158 + k * 7, 310, "#6FB7DE", 2)).join("")
+      + tPerson(330, 372, { top: "#3B6EA5", bot: "#7A5A3C", hair: "#1E1E1E", arms: ["front", "front"] }) + tL(352, 252, 398, 350, "#8B5E3C", 6) + tG("390,346 408,338 420,366 408,376", "#9AA3AD") + `<ellipse cx="430" cy="372" rx="26" ry="10" fill="#5E3F28"/>`
+      + tPerson(560, 382, { dir: -1, top: "#6B4A8E", bot: "#4B5563", skirt: true, hair: "#C9C9C9", long: true, apron: "#F2C14E", arms: ["hold", "hold"] }) + tC(508, 284, 9, "#C8423B") + tC(524, 282, 9, "#E8892B") + tC(538, 285, 8, "#8DBF4A") + tG("494,288 550,288 542,318 502,318", "#B98A54", 'stroke="#8B6B4A" stroke-width="2"')
+  },
+  electronics: {
+    desc: "Inside an electronics store. On the right, a female clerk with long hair in a blue uniform shirt is standing behind a counter and showing a laptop to a male customer in a brown jacket. On the left, a young man in a green top is standing in front of a display table and trying on headphones. Several large televisions are hanging on the wall in the background, and there are phones and tablets on the display table.",
+    svg: () => tRoom("#E6E9ED", "#C2C5CB") + [[30, "#6FA8C9", "#5E9A4B"], [170, "#E8892B", "#8E3B46"], [310, "#26324A", "#F2C14E"]].map(([x, a, b]) => tR(x, 50, 124, 76, "#222", 'rx="4"') + tR(x + 6, 56, 112, 64, a) + tG(`${x + 6},120 ${x + 50},84 ${x + 82},104 ${x + 118},78 ${x + 118},120`, b)).join("") + tR(460, 30, 160, 34, "#3B6EA5", 'rx="4"') + tT(540, 53, 17, "NEW ARRIVALS", "#FFF") + tR(470, 130, 150, 6, "#8A8F98") + [480, 520, 560].map((x, i) => tR(x, 98, 26, 32, ["#8E3B46", "#C9A227", "#2F7D7D"][i], 'rx="3" stroke="#555"')).join("")
+      + tPerson(105, 384, { top: "#2E6B4F", bot: "#2F3542", hair: "#1E1E1E", arms: ["phone", "down"] }) + `<path d="M90 243 A15 18 0 0 1 119 236" fill="none" stroke="#C8423B" stroke-width="5"/>` + tR(92, 236, 11, 17, "#C8423B", 'rx="4"') + tR(150, 290, 170, 10, "#F7F7F7", 'stroke="#AAA"') + tR(160, 300, 8, 84, "#9AA3AD") + tR(302, 300, 8, 84, "#9AA3AD") + [170, 200, 230].map(x => tG(`${x},290 ${x + 4},264 ${x + 18},264 ${x + 14},290`, "#222") + tG(`${x + 3},287 ${x + 6},267 ${x + 15},267 ${x + 12},287`, "#7FC1E0")).join("") + tG("262,290 268,258 304,258 298,290", "#222") + tG("266,287 271,262 300,262 295,287", "#A8D5A0")
+      + tPerson(585, 336, { dir: -1, top: "#3B6EA5", bot: "#2F3542", long: true, hair: "#4A2E1A", arms: ["down", "front"] }) + tR(462, 262, 178, 110, "#8A93A0") + tR(454, 250, 190, 14, "#F2F2F2", 'stroke="#AAA"') + tG("486,248 494,212 542,212 534,248", "#444") + tG("491,245 498,216 537,216 530,245", "#9CC8E0") + tR(484, 246, 56, 5, "#222") + tPerson(410, 384, { top: "#7A5A3C", bot: "#3B4A6B", hair: "#1E1E1E", glasses: true, arms: ["down", "front"] })
+  },
+  construction: {
+    desc: "A construction site. In the middle, two workers wearing yellow helmets and orange vests are standing at a table and looking at a large blueprint; one of them, a man, is pointing at it, and the other is a woman with long hair. On the left, another worker with a white helmet is pushing a wheelbarrow full of bricks. In the background, there is an unfinished building and a tall yellow crane under a blue sky.",
+    svg: () => tR(0, 0, 640, 270, "#CFE6F5") + tR(0, 270, 640, 130, "#C9B28C") + [0, 1, 2, 3].map(r => tR(330, 90 + r * 46, 260, 9, "#9AA0A6") + [0, 1, 2, 3, 4].map(k => tR(334 + k * 61, 99 + r * 46, 9, 38, "#B0B6BC")).join("")).join("") + tR(395, 145, 52, 37, "#C98F6B") + tR(456, 191, 52, 37, "#C98F6B")
+      + tR(180, 30, 14, 240, "#E8B92B") + [50, 80, 110, 140, 170, 200, 230].map(y => tL(180, y, 194, y + 24, "#A5801A", 2)).join("") + tR(110, 34, 260, 9, "#E8B92B") + tG("180,30 194,30 187,6", "#E8B92B") + tL(187, 8, 360, 34, "#555", 2) + tL(187, 8, 116, 34, "#555", 2) + tR(112, 43, 28, 18, "#777") + tL(330, 43, 330, 74, "#555", 2) + tR(306, 74, 48, 9, "#8E3B46") + tR(166, 44, 14, 20, "#CFE3EC", 'stroke="#777"')
+      + tPerson(70, 380, { top: "#4F6D8F", bot: "#3B3B3B", hair: "#1E1E1E", helmet: "#F7F7F7", arms: ["front", "front"] }) + tL(108, 283, 150, 316, "#6E4A2F", 5) + tG("138,304 220,304 200,344 152,344", "#2E6B4F") + [[146, 294], [170, 294], [194, 294], [158, 283], [182, 283]].map(([x, y]) => tR(x, y, 22, 10, "#B5533C", 'stroke="#7E3423"')).join("") + tC(202, 360, 17, "#333") + tC(202, 360, 6, "#999") + tL(158, 344, 152, 376, "#555", 5)
+      + tPerson(330, 382, { top: "#E8892B", bot: "#2F3542", hair: "#1E1E1E", helmet: "#F2C14E", arms: ["down", "front"] }) + tR(320, 262, 24, 5, "#F2E6A0") + tR(320, 290, 24, 5, "#F2E6A0") + tPerson(545, 382, { dir: -1, top: "#E8892B", bot: "#3B4A6B", long: true, hair: "#5A3A22", helmet: "#F2C14E", arms: ["down", "front"] }) + tR(531, 262, 24, 5, "#F2E6A0") + tR(531, 290, 24, 5, "#F2E6A0")
+      + tR(366, 304, 142, 9, "#A67C52") + tL(380, 313, 372, 384, "#7A5A3C", 6) + tL(494, 313, 502, 384, "#7A5A3C", 6) + tG("376,302 392,284 500,284 496,302", "#4E86B8", 'stroke="#2B527C"') + tL(400, 290, 440, 290, "#DDEBF5", 2) + tL(396, 297, 470, 297, "#DDEBF5", 2) + tL(452, 288, 450, 299, "#DDEBF5", 2)
+  },
+  busker: {
+    desc: "A public square in a city. On the left, a man with a brown hat and a denim shirt is playing the guitar and singing in front of a microphone, and there is an open guitar case on the ground with some coins in it. On the right, several people are watching him: a woman with long hair in a red coat is taking a video with her phone, a man in a green jacket is standing with a coffee cup, and a little girl in a yellow top is standing next to them. In the background, there is a fountain and some old buildings.",
+    svg: () => tR(0, 0, 640, 250, "#DCEBF3") + [[0, 60, 130, "#D9B99A"], [130, 40, 110, "#E3CDB0"], [240, 70, 140, "#CFAE92"], [380, 45, 120, "#E0C4A4"], [500, 65, 140, "#D3B595"]].map(([x, y, w, c]) => tR(x, y, w, 200 - y + 40, c) + tG(`${x - 4},${y} ${x + w + 4},${y} ${x + w - 14},${y - 22} ${x + 14},${y - 22}`, "#A65B45") + [0, 1, 2].map(k => [0, 1].map(r => tR(x + 14 + k * (w - 28) / 3, y + 18 + r * 52, 20, 32, "#8FA9B8", 'stroke="#FFF" stroke-width="3"')).join("")).join("")).join("") + tR(0, 238, 640, 162, "#CFC6B8") + [280, 320, 360].map(y => tL(0, y, 640, y, "#BDB3A3", 1.5)).join("")
+      + `<ellipse cx="310" cy="262" rx="78" ry="14" fill="#A9A297"/><ellipse cx="310" cy="256" rx="70" ry="10" fill="#7FB8D6"/>` + tR(304, 206, 12, 50, "#A9A297") + `<ellipse cx="310" cy="206" rx="26" ry="6" fill="#A9A297"/>` + ["M310 200 q-30 -34 -44 50", "M310 200 q30 -34 44 50", "M310 200 q-12 -40 -20 48", "M310 200 q12 -40 20 48"].map(d => `<path d="${d}" fill="none" stroke="#9CD0EA" stroke-width="3"/>`).join("")
+      + tPerson(130, 374, { top: "#5B7FA6", bot: "#3B3B3B", hair: "#5A3A22", arms: ["lap", "hold"] }) + `<ellipse cx="130" cy="219" rx="25" ry="5" fill="#6E4A2F"/>` + tR(117, 202, 26, 17, "#6E4A2F", 'rx="5"') + tL(146, 290, 204, 262, "#5A3A22", 7) + tR(200, 254, 16, 9, "#3A2412", 'transform="rotate(-26 208 258)"') + tC(130, 298, 21, "#C98A45", 'stroke="#7A4E22" stroke-width="2"') + tC(148, 289, 15, "#C98A45", 'stroke="#7A4E22" stroke-width="2"') + tC(140, 293, 6, "#4A2E14") + tC(158, 284, 5, "#E2B48C") + tL(180, 374, 180, 240, "#444", 4) + tL(180, 240, 156, 236, "#444", 4) + tC(153, 236, 6, "#222") + tL(166, 376, 194, 376, "#444", 4)
+      + tG("216,372 306,372 316,386 206,386", "#3A2E2A") + tG("220,372 302,372 296,350 226,350", "#8E3B46") + [236, 252, 270, 286].map(x => `<ellipse cx="${x}" cy="378" rx="5" ry="2.5" fill="#F2C14E"/>`).join("")
+      + tPerson(420, 380, { dir: -1, top: "#C8423B", bot: "#2F3542", long: true, hair: "#2B1D14", arms: ["down", "front"] }) + tR(374, 272, 8, 17, "#222") + tPerson(485, 384, { dir: -1, s: 0.66, top: "#F2C14E", bot: "#6B4A8E", skirt: true, long: true, hair: "#8A5A2E" }) + tPerson(560, 380, { dir: -1, top: "#2E6B4F", bot: "#4B5563", hair: "#1E1E1E", arms: ["down", "hold"] }) + tR(524, 274, 11, 15, "#FFF", 'stroke="#999"')
+  },
+  clinic: {
+    desc: "A doctor's office. On the right, a male doctor with glasses in a white coat is sitting at a desk and writing on a clipboard. In the middle, a female patient with long hair in a yellow sweater is sitting on a chair and talking to him. On the left, a nurse in light blue clothes is standing next to a cabinet and holding a small box of medicine. There is a computer on the desk, an eye chart on the wall and a potted plant in the corner.",
+    svg: () => tRoom("#E6F0EE", "#C6CDCB") + tR(240, 40, 84, 120, "#FFF", 'stroke="#9AA3AD" stroke-width="3"') + tT(282, 72, 26, "E", "#222") + tT(282, 96, 18, "F P", "#222") + tT(282, 118, 14, "T O Z", "#222") + tT(282, 138, 10, "L P E D", "#222") + tWin(430, 36, 170, 110)
+      + tR(20, 90, 100, 240, "#F7F7F7", 'stroke="#9AA3AD" stroke-width="3"') + [140, 190, 240].map((y, r) => tL(20, y, 120, y, "#9AA3AD") + [0, 1, 2, 3].map(k => tR(28 + k * 22, y - 26, 14, 26, ["#C8423B", "#3B6EA5", "#F2C14E", "#6AA857"][(k + r) % 4], 'rx="3"')).join("")).join("") + tR(24, 244, 92, 84, "#DDE3E8") + tC(108, 284, 4, "#777")
+      + tPerson(178, 380, { dir: -1, top: "#8CC6DE", bot: "#8CC6DE", hair: "#4A2E1A", arms: ["down", "hold"] }) + tR(136, 274, 20, 24, "#FFF", 'stroke="#888"') + tR(143, 279, 5, 14, "#C8423B") + tR(139, 283, 14, 5, "#C8423B")
+      + tR(300, 318, 48, 8, "#4B5563") + tR(298, 256, 7, 66, "#4B5563") + tR(304, 326, 6, 58, "#4B5563") + tR(338, 326, 6, 58, "#4B5563") + tPerson(326, 324, { sit: true, top: "#F2C14E", bot: "#3B4A6B", long: true, hair: "#2B1D14", arms: ["down", "lap"] })
+      + tR(556, 318, 48, 8, "#333") + tR(600, 250, 8, 72, "#333") + tR(576, 326, 8, 48, "#555") + tL(558, 376, 602, 376, "#555", 5) + tPerson(578, 324, { sit: true, dir: -1, top: "#FFFFFF", bot: "#4B5563", hair: "#7A7A7A", glasses: true, arms: ["hold", "hold"] }) + tL(582, 262, 578, 300, "#CCC", 2)
+      + tR(424, 298, 128, 10, "#A67C52") + tR(430, 308, 8, 76, "#7A5A3C") + tR(536, 308, 8, 76, "#7A5A3C") + tR(434, 240, 52, 40, "#333", 'rx="3"') + tR(438, 244, 44, 32, "#7FC1E0") + tR(456, 280, 8, 16, "#333") + tR(446, 294, 28, 5, "#333") + tG("528,292 552,284 556,292 532,300", "#8B5E3C") + tG("531,291 551,285 553,290 534,297", "#FFF") + tPot(400, 300)
+  }
+});
 const tPicSvg = k => `<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="사진 묘사 그림">${TPICS[k].svg()}</svg>`;
 
 /* ---------- 토스 모의고사: 문제 ---------- */
@@ -2322,7 +2457,128 @@ const TSETS = [
       qs: ["What time do you open in the morning, and which day are you closed?",
         "I think I need to bring my own mat to the classes. Is that correct?",
         "A friend of mine recommended Olivia Grant. Could you give me all the details about the classes she teaches?"] },
-    op: "Do you agree or disagree with the following statement? It is a good idea for companies to offer free meals to their employees at work. Give specific reasons and examples to support your opinion." }
+    op: "Do you agree or disagree with the following statement? It is a good idea for companies to offer free meals to their employees at work. Give specific reasons and examples to support your opinion." },
+  { id: "t5", name: "토스 모의고사 5회 (공항 · 식당 주방 / 옷 쇼핑 / 사업 워크숍)",
+    ra: ["Attention, passengers on flight two sixteen to Vancouver. Your departure gate has been changed from gate nine to gate twenty-two. Please take your luggage, your passport, and your boarding pass with you to the new gate. Boarding will begin in about fifteen minutes, starting with families and passengers who need extra help. Thank you for your patience.",
+      "Are you too busy to cook after work? With Daily Table, you can enjoy healthy meals without going to the store. Every box includes fresh vegetables, high-quality meat, and easy recipes for the whole family. Choose your menu online, and we will bring it to your door by the next morning. Order today and get your first box for half price."],
+    pics: ["airport", "kitchen"],
+    rq: { ctx: "Imagine that a fashion company is doing research in your country. You have agreed to participate in a telephone interview about buying clothes.",
+      qs: ["When was the last time you bought clothes, and what did you buy?",
+        "Do you usually ask someone for advice when you buy clothes? Why or why not?",
+        "Do you prefer to buy clothes online or in a store? Why?"] },
+    info: { title: "Small Business Skills Workshop", sub: ["Maple Convention Center, Room 204 · Saturday, May 16", "Registration fee: $90 (lunch included)"],
+      head: ["Time", "Session", "Presenter"],
+      rows: [["9:00 – 9:30 A.M.", "Registration", ""], ["9:30 – 10:30 A.M.", "How to Write a Business Plan", "Grace Miller"], ["10:45 – 11:45 A.M.", "Finding Your First Customers", "Alan Brooks"],
+        ["12:00 – 1:00 P.M.", "Lunch", ""], ["1:00 – 2:00 P.M.", "Managing Your Budget", "Grace Miller"], ["2:15 – 3:15 P.M.", "Using Social Media", "Nina Shah"]],
+      intro: "Hello, I'm interested in the Small Business Skills Workshop, and I'd like to ask you a few questions about it.",
+      qs: ["Where will the workshop be held, and what time does registration start?",
+        "I heard that lunch is not included in the registration fee. Is that right?",
+        "I'm a big fan of Grace Miller. Could you tell me about all the sessions she is leading?"] },
+    op: "Do you agree or disagree with the following statement? Employees do better work when they can choose their own working hours. Give specific reasons and examples to support your opinion." },
+  { id: "t6", name: "토스 모의고사 6회 (창고 · 휴게실 / 스마트폰 / 출장 일정)",
+    ra: ["Thank you for calling the Lakeview Hotel. For room reservations, please press one. For our restaurant, our swimming pool, or our meeting rooms, please press two. If you are staying with us now and need help, please press zero to speak with the front desk. Our front desk staff will be happy to help you at any time of the day.",
+      "In business news, Sunrise Foods announced this morning that it will build a new factory in Milton next spring. The company plans to hire about two hundred workers in production, packaging, and delivery. The mayor of Milton said that the factory will bring new jobs, new families, and new businesses to the area. We will have more on this story at noon."],
+    pics: ["warehouse", "breakroom"],
+    rq: { ctx: "Imagine that a mobile phone company is doing research in your country. You have agreed to participate in a telephone interview about smartphones.",
+      qs: ["How long have you had your current smartphone, and what do you like about it?",
+        "What do you use your smartphone for the most? Why?",
+        "Do you think people spend too much time on their smartphones these days? Why or why not?"] },
+    info: { title: "Business Trip Itinerary · Daniel Reed", sub: ["Chicago · Tuesday, September 8 – Wednesday, September 9"],
+      head: ["Day", "Time", "Schedule"],
+      rows: [["Tue", "8:15 A.M.", "Depart from Denver Airport (Flight SW 418)"], ["Tue", "2:00 P.M.", "Meeting with the sales team, Chicago office"], ["Tue", "6:30 P.M.", "Dinner with Ms. Carter, Blue River Grill (canceled)"],
+        ["Wed", "9:30 A.M.", "Factory visit, Orion Electronics"], ["Wed", "1:00 P.M.", "Presentation at the Chicago office, Room 12"], ["Wed", "5:45 P.M.", "Return to Denver (Flight SW 425)"]],
+      intro: "Hi, this is Daniel Reed. I'm leaving for Chicago soon, but I can't find my itinerary. Could you answer a few questions for me?",
+      qs: ["What time does my flight leave on Tuesday, and what is the flight number?",
+        "I think I'm having dinner with Ms. Carter on Tuesday evening. Is that still the plan?",
+        "Could you give me all the details of my schedule for Wednesday?"] },
+    op: "Would you rather live in a busy city or in a quiet town? Give specific reasons and examples to support your opinion." },
+  { id: "t7", name: "토스 모의고사 7회 (항구 · 교실 / 대중교통 / 저녁 강좌)",
+    ra: ["Good evening, everyone. Tonight, we are here to thank Helen Parker, who is leaving our company after twenty-five years. Helen started as a part-time assistant, became a team leader, and later managed our largest office. Her patience, her kindness, and her great ideas have helped all of us. Helen, we will miss you very much.",
+      "Welcome to the Golden Farm chocolate factory. My name is Kevin, and I will be your guide today. First, we will visit the kitchen, where our chocolate is made. Next, we will see how the products are wrapped, packed, and shipped. At the end of the tour, you can taste three kinds of chocolate for free. Please stay with the group at all times."],
+    pics: ["harbor", "classroom"],
+    rq: { ctx: "Imagine that the city government is doing research in your area. You have agreed to participate in a telephone interview about public transportation.",
+      qs: ["What kind of public transportation do you use the most, and how often do you use it?",
+        "Do you use public transportation more often now than you did a few years ago? Why or why not?",
+        "What are the advantages of using public transportation instead of driving a car? Give reasons to support your answer."] },
+    info: { title: "Riverbend Community Center · Evening Courses", sub: ["Courses begin: Monday, March 2 · Register by February 20"],
+      head: ["Course", "Day", "Time", "Instructor", "Fee"],
+      rows: [["Basic Cooking", "Monday", "6:30 – 8:30 P.M.", "Paul Rivera", "$80"], ["Watercolor Painting", "Tuesday", "6:00 – 7:30 P.M.", "Emma Stone", "$70"], ["Guitar for Beginners", "Wednesday", "7:00 – 8:00 P.M.", "Leo Hart", "$60 (full)"],
+        ["Italian Cooking", "Thursday", "6:30 – 8:30 P.M.", "Paul Rivera", "$95"], ["Spanish Conversation", "Friday", "6:00 – 7:00 P.M.", "Maria Lopez", "$50"]],
+      intro: "Hi, I saw an advertisement for your evening courses. I'd like to get some more information.",
+      qs: ["When do the courses begin, and when is the last day to register?",
+        "I'd like to sign up for the guitar course on Wednesday. Is there still a place for me?",
+        "I really want to learn how to cook. Could you give me all the details about the cooking courses?"] },
+    op: "Which of the following is the most important for a good team leader? Choose one and give specific reasons and examples to support your opinion. Listening to other people, making decisions quickly, or having a lot of experience." },
+  { id: "t8", name: "토스 모의고사 8회 (레스토랑 · 해변 / 배달 음식 / 동물원)",
+    ra: ["Good afternoon, shoppers. This weekend, Hilltop Department Store is having its biggest summer sale. Men's shirts, women's shoes, and children's clothing are all thirty percent off. If you become a store member today, you can also get a free gift at the information desk on the first floor. The sale ends on Sunday at eight P.M., so please don't miss it.",
+      "You are listening to Morning Radio, and here is the traffic report. Because of road repairs, Bridge Street will be closed until five P.M. today. Drivers should use Lake Road, Central Avenue, or Highway Six instead. Heavy traffic is also expected near the stadium this evening because of the baseball game. Please leave home a little earlier than usual."],
+    pics: ["restaurant", "beach"],
+    rq: { ctx: "Imagine that a food magazine is doing research in your area. You have agreed to participate in a telephone interview about food delivery.",
+      qs: ["How often do you order food for delivery, and what do you usually order?",
+        "Do you order food more often now than you did a few years ago? Why or why not?",
+        "Which of the following is the most important to you when you order food? Why?"],
+      opts: ["Fast delivery", "Good reviews", "A low delivery fee"] },
+    info: { title: "Green Hills Zoo · Visitor Information", sub: ["Open daily, 10:00 A.M. – 6:00 P.M.", "Admission: Adults $20 · Children $12"],
+      head: ["Program", "Time", "Place", "Extra fee"],
+      rows: [["Penguin Feeding", "11:00 A.M. & 3:00 P.M.", "Penguin House", "Free"], ["Baby Animal Tour", "12:00 P.M.", "Main Gate", "$8 per person"], ["Bird Show", "1:30 P.M.", "Outdoor Theater", "Free"],
+        ["Safari Bus Ride", "2:30 P.M.", "Bus Station B", "$15 per person"], ["Elephant Talk", "4:00 P.M.", "Elephant Park", "Free"]],
+      intro: "Hi, I'm planning to visit Green Hills Zoo with my children this Saturday. Could you answer some questions for me?",
+      qs: ["What time does the zoo open, and how much is a ticket for a child?",
+        "I heard that the penguin feeding is only once a day, in the morning. Is that correct?",
+        "I'd like to know about the programs that cost extra. Could you give me all the details about them?"] },
+    op: "Do you agree or disagree with the following statement? For a cafe to be successful, friendly service is more important than a good location. Give specific reasons and examples to support your opinion." },
+  { id: "t9", name: "토스 모의고사 9회 (거리 · 텃밭 / 자전거 / 취업 박람회)",
+    ra: ["Good morning, everyone. Before we start the meeting, I would like to introduce our new team member, Julia Kim. Julia has worked in design, advertising, and customer service for more than eight years. She will be helping us with our new website, which opens in October. Please stop by her desk and say hello when you have a chance.",
+      "May I have your attention, please? The two thirty bus to Springfield will leave about ten minutes late because of heavy rain. Passengers can wait in the main hall, the coffee shop, or the lounge on the second floor. We are sorry for the delay, and we will let you know as soon as the bus is ready for boarding."],
+    pics: ["street", "garden"],
+    rq: { ctx: "Imagine that a sports company is doing research in your country. You have agreed to participate in a telephone interview about riding bicycles.",
+      qs: ["When was the last time you rode a bicycle, and where did you ride it?",
+        "Is your neighborhood a good place to ride a bicycle? Why or why not?",
+        "Which of the following would make you ride a bicycle more often? Why?"],
+      opts: ["Safer bicycle roads", "Cheap rental bicycles", "Friends to ride with"] },
+    info: { title: "Westside Job Fair", sub: ["Friday, November 13 · 10:00 A.M. – 5:00 P.M.", "City Exhibition Hall, Hall A · Free admission (please bring your resume)"],
+      head: ["Time", "Event", "Place"],
+      rows: [["10:00 A.M.", "Opening speech", "Main Stage"], ["11:00 A.M. – 12:00 P.M.", "Workshop: Better Job Interviews", "Room 301"], ["1:00 – 2:00 P.M.", "Company presentations", "Main Stage"],
+        ["2:30 – 3:30 P.M.", "Workshop: Writing a Cover Letter", "Room 305"], ["3:30 – 5:00 P.M.", "Free resume photos", "Booth 12"]],
+      intro: "Hello, I'm looking for a job, and a friend told me about the Westside Job Fair. I have a few questions about it.",
+      qs: ["What date is the job fair, and where is it being held?",
+        "I heard that I have to buy a ticket to get in. Is that true?",
+        "I'd like to take part in some workshops. Could you tell me about all the workshops at the job fair?"] },
+    op: "Do you agree or disagree with the following statement? High school students should spend some time helping people in their community before they graduate. Give specific reasons and examples to support your opinion." },
+  { id: "t10", name: "토스 모의고사 10회 (전자제품 매장 · 공사장 / 전자제품 / 업무 일정)",
+    ra: ["Do you want to learn something new this year? Star Music School offers piano, violin, and guitar lessons for students of all ages. Our teachers are friendly, experienced, and ready to help you play your favorite songs. We also have evening classes for people who work during the day. Visit our website now to book a free first lesson.",
+      "Here is your weekend weather report. On Saturday, it will be cool and cloudy in the morning, but the sun will come out in the afternoon. It will be a great day for hiking, cycling, or a walk by the river. On Sunday, however, we expect strong winds, heavy rain, and lower temperatures. Please don't forget your umbrella."],
+    pics: ["electronics", "construction"],
+    rq: { ctx: "Imagine that a technology magazine is doing research in your area. You have agreed to participate in a telephone interview about electronic products.",
+      qs: ["What electronic product do you use the most at home, and when did you buy it?",
+        "Do you read reviews before you buy an electronic product? Why or why not?",
+        "Which of the following is the most important to you when you buy an electronic product? Why?"],
+      opts: ["The price", "The design", "How long it lasts"] },
+    info: { title: "Daily Schedule · Rebecca Moore, Sales Manager", sub: ["Thursday, April 22"],
+      head: ["Time", "Schedule", "Place"],
+      rows: [["9:00 – 9:45 A.M.", "Weekly team meeting", "Conference Room 2"], ["10:30 – 11:30 A.M.", "Client meeting: Hanson Furniture", "Meeting Room B"], ["12:00 – 1:00 P.M.", "Lunch with new employees", "Cafeteria"],
+        ["2:00 – 3:00 P.M.", "Client video call: Bluebird Travel", "Your office"], ["3:30 – 4:30 P.M.", "Budget report review", "Moved to Friday"]],
+      intro: "Hi, this is Rebecca Moore. I'm not in the office now, and I need to check my schedule for tomorrow. Can you help me?",
+      qs: ["What is the first thing on my schedule tomorrow, and where is it?",
+        "I'm going to review the budget report at three thirty tomorrow. Is that right?",
+        "Could you tell me about all my appointments with clients tomorrow?"] },
+    op: "What is a better way for a company to thank its hardworking employees: giving them extra money or giving them extra days off? Give specific reasons and examples to support your opinion." },
+  { id: "t11", name: "토스 모의고사 11회 (거리 공연 · 병원 / 공연 / 자전거 축제)",
+    ra: ["Hello, and welcome to the Oceanside History Museum. My name is Laura, and I will show you around today. We will start with the old ships, continue to the map room, and finish at the photo gallery on the third floor. Please do not touch anything on display, and keep your phones on silent. If you have any questions, please feel free to ask.",
+      "Thank you for calling Parkside Animal Hospital. We are open from nine A.M. to seven P.M., Tuesday through Sunday. To make an appointment for your dog, cat, or other pet, please press one. To ask about medicine, prices, or opening hours, please press two. If this is an emergency, please stay on the line, and a doctor will speak with you soon."],
+    pics: ["busker", "clinic"],
+    rq: { ctx: "Imagine that a music magazine is doing research in your area. You have agreed to participate in a telephone interview about concerts and performances.",
+      qs: ["How often do you go to concerts or performances, and who do you usually go with?",
+        "Would you rather go to a small concert or a large concert? Why?",
+        "What are the advantages of watching a performance in person instead of on a screen? Give reasons to support your answer."] },
+    info: { title: "Lakefront Bicycle Festival", sub: ["Sunday, June 14 · All rides start at Lakefront Park", "Register online by June 7 · Free T-shirt for all riders"],
+      head: ["Ride", "Distance", "Start time", "Fee"],
+      rows: [["Family Ride", "5 km", "11:00 A.M.", "$10"], ["River Ride", "15 km", "9:30 A.M.", "$25"], ["Children's Ride", "2 km", "1:00 P.M.", "Free"], ["Mountain Ride", "40 km", "7:30 A.M.", "$45"]],
+      intro: "Hello, I'd like to join the Lakefront Bicycle Festival, but I need some more information first.",
+      qs: ["What date is the festival, and where do the rides start?",
+        "I'm planning to register when I get there on the day of the festival. Is that okay?",
+        "I want to join a ride that is longer than ten kilometers. Could you tell me about all the rides over ten kilometers?"] },
+    op: "Which of the following would be the most useful for high school students to learn? Choose one and give specific reasons and examples to support your opinion. Managing money, cooking, or speaking in public." }
 ];
 const TLEVELS = ["IM3 (130점)", "IH (140~150점)", "AL (160~170점)", "AM (180~190점)"];
 const TPART = { ra: "Read a Text Aloud", pic: "Describe a Picture", rq: "Respond to Questions", info: "Respond to Questions Using Information Provided", op: "Express an Opinion" };
