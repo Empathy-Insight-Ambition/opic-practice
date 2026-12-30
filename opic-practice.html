@@ -293,6 +293,7 @@ details summary{cursor:pointer;color:var(--sub)}
     <a href="#history" id="nav-history" data-exam="opic">기록</a>
     <a href="#ask" id="nav-ask" data-exam="opic">문장 확인</a>
     <a href="#toeic" id="nav-toeic" data-exam="toeic" hidden>토스 모의고사</a>
+    <a href="#thistory" id="nav-thistory" data-exam="toeic" hidden>기록</a>
     <a href="#tguide" id="nav-tguide" data-exam="toeic" hidden>준비 방법</a>
     <a href="#plan" id="nav-plan" data-exam="both">공부 달력</a>
     <div class="navtools" id="recTools" hidden>
@@ -449,11 +450,21 @@ details summary{cursor:pointer;color:var(--sub)}
           <p class="sub" id="txInfo"></p>
           <div class="row" style="margin-top:8px"><button class="fill" id="txAll">전체 총평 받기</button><button class="text" id="txNew">새 모의고사</button></div>
           <p class="small" id="txNote"></p>
+          <p class="small" id="txSaved" role="status"></p>
           <p class="msg" id="txErr" hidden></p>
           <div class="result" id="txOverall"></div>
         </div>
         <div id="txItems"></div>
       </div>
+    </section>
+  </div>
+
+  <!-- 1-2-1. 토스 기록 -->
+  <div id="view-thistory" hidden>
+    <section class="narrow">
+      <div class="lhead"><h2>토스 모의고사 기록</h2><button id="clrToss" class="text danger" hidden>모두 지우기</button></div>
+      <p class="small" id="tHistNote" style="margin-top:4px">보기를 누르면 그때 답변과 피드백이 그대로 열려요. 삭제는 두 번 눌러야 지워져요.</p>
+      <ul class="records" id="tossHist"></ul>
     </section>
   </div>
 
@@ -1433,12 +1444,12 @@ const ADJ = [["easy", "쉬운 질문"], ["same", "비슷한 질문"], ["hard", "
 const TARGETS = ["IM1", "IM2", "IM3", "IH", "AL"];
 
 let sample = null, col = null, ttsCap = null, dict = null;
-let style = [], fbs = [], asks = [], mocks = [];
+let style = [], fbs = [], asks = [], mocks = [], tmocks = [];
 let target = LS.get("target", "IH");
 let dictMode = "record", recIdx = 0;
 
 /* ---------- 화면 전환 ---------- */
-const VIEWS = ["mock", "record", "history", "ask", "toeic", "tguide", "plan"], TVIEWS = ["toeic", "tguide"], lastView = { opic: "mock", toeic: "toeic" };
+const VIEWS = ["mock", "record", "history", "ask", "toeic", "thistory", "tguide", "plan"], TVIEWS = ["toeic", "thistory", "tguide"], lastView = { opic: "mock", toeic: "toeic" };
 const EX = { running: false }, TX = { running: false };
 function route() {
   if (EX.running && location.hash !== "#mock") { history.replaceState(null, "", "#mock"); }
@@ -2060,23 +2071,25 @@ function armDelete(btn, label, armed, run) {
   btn.dataset.armed = "1"; btn.textContent = armed;
   setTimeout(() => { if (btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = label; } }, 3000);
 }
+const HNOTE = "보기를 누르면 해당 화면에서 열려요. 삭제는 두 번 눌러야 지워져요.";
+const noteOf = list => $(list === tmocks ? "#tHistNote" : "#histNote");
 function removeDoc(id, list) {
   if (!col) return;
-  col.doc(id).delete().then(() => { const i = list.findIndex(r => r.id === id); if (i >= 0) list.splice(i, 1); renderHistory(); })
-    .catch(() => { $("#histNote").textContent = "삭제하지 못했어요. 다시 눌러 주세요."; });
+  col.doc(id).delete().then(() => { const i = list.findIndex(r => r.id === id); if (i >= 0) { list[i].gone = true; list.splice(i, 1); } renderHistory(); })
+    .catch(() => { noteOf(list).textContent = "삭제하지 못했어요. 다시 눌러 주세요."; });
 }
 async function clearAll(list, btn) {
   if (!col || !list.length) return;
   btn.disabled = true; btn.textContent = "지우는 중";
   let fail = 0;
   for (const r of list.slice()) {
-    try { await col.doc(r.id).delete(); const i = list.indexOf(r); if (i >= 0) list.splice(i, 1); } catch { fail++; }
+    try { await col.doc(r.id).delete(); const i = list.indexOf(r); r.gone = true; if (i >= 0) list.splice(i, 1); } catch { fail++; }
   }
   btn.disabled = false; btn.textContent = "모두 지우기";
-  $("#histNote").textContent = fail ? `${fail}개는 지우지 못했어요. 다시 눌러 주세요.` : "보기를 누르면 해당 화면에서 열려요. 삭제는 두 번 눌러야 지워져요.";
+  noteOf(list).textContent = fail ? `${fail}개는 지우지 못했어요. 다시 눌러 주세요.` : HNOTE;
   renderHistory();
 }
-[["#clrMock", () => mocks, "모의고사"], ["#clrFb", () => fbs, "피드백"], ["#clrAsk", () => asks, "문장 확인"]].forEach(([sel, get, name]) => {
+[["#clrMock", () => mocks, "모의고사"], ["#clrToss", () => tmocks, "토스 기록"], ["#clrFb", () => fbs, "피드백"], ["#clrAsk", () => asks, "문장 확인"]].forEach(([sel, get, name]) => {
   const b = $(sel);
   b.onclick = () => armDelete(b, "모두 지우기", `${name} ${get().length}개 모두 지울까요? 한 번 더 누르기`, () => clearAll(get(), b));
 });
@@ -2096,6 +2109,8 @@ function fillList(ul, rows, empty, label, open) {
 }
 function renderHistory() {
   $("#clrMock").hidden = !col || !mocks.length; $("#clrFb").hidden = !col || !fbs.length; $("#clrAsk").hidden = !col || !asks.length;
+  $("#clrToss").hidden = !col || !tmocks.length;
+  fillList($("#tossHist"), tmocks, "아직 본 토스 모의고사가 없어요. 시험을 끝내면 여기 저절로 남아요.", txRecLabel, txReopen);
   fillList($("#mockHist"), mocks, "아직 본 모의고사가 없어요.",
     r => (r.setName && r.setName !== "랜덤" ? r.setName + " · " : "") + `${(r.items || []).filter(i => i.sec != null).length}/${(r.items || []).length}문항` + (r.overall && r.overall.estimate ? ` · 예상 ${r.overall.estimate}` : "") + (r.target ? ` · 목표 ${r.target}` : ""),
     r => {
@@ -2650,6 +2665,7 @@ async function txItem(i, alive) {
   if (!alive()) return;
   TX.phase = "end";
   await txCapEnd();
+  if (alive()) saveToss(TX.rec); /* 도중에 창이 닫혀도 여기까지는 남게 */
   if (alive()) await txWait(600);
 }
 async function txRun() {
@@ -2673,13 +2689,44 @@ async function txEnd(reason) {
   stopSpeak(); txMicShow();
   if (TX.cap) await txCapEnd();
   await txStopDict();
-  route(); txRenderDone(); txStep("done");
+  Object.assign(TX.rec, { endedAt: TX.endedAt, reason });
+  route(); txRenderDone(); txStep("done"); saveToss(TX.rec);
+}
+/* ---------- 토스 모의고사: 기록 (각자 계정 저장소에만) ---------- */
+let tossChain = Promise.resolve();
+const txWords = r => r.items.filter(it => countWords(it.transcript) > 0).length;
+function saveToss(rec) {
+  if (!rec || rec.gone) return;
+  const say = t => { if (TX.rec === rec && !TX.running) $("#txSaved").textContent = t; };
+  if (rec.reason === "quit" && !txWords(rec)) return say("답변이 없어서 기록에 남기지 않았어요.");
+  if (!col) return say("아직 기록에 저장되지 않았어요. 로그인한 상태로 claude.ai에서 열어야 저장돼요.");
+  if (!rec.endedAt && !txWords(rec)) return;
+  const { gone, ...body } = rec, doc = JSON.parse(JSON.stringify(body));
+  doc.items.forEach(it => { it.transcript = (it.transcript || "").slice(0, 4000); });
+  return tossChain = tossChain.then(() => rec.gone ? null : col.doc(rec.id).set(doc)).then(() => {
+    if (rec.gone) return;
+    if (!tmocks.includes(rec)) { const i = tmocks.findIndex(r => r.id === rec.id); if (i >= 0) tmocks[i] = rec; else tmocks.unshift(rec); }
+    renderHistory(); say("기록에 저장됐어요. 위 메뉴의 기록에서 다시 볼 수 있어요.");
+  }).catch(() => say("기록 저장에 실패했어요. 결과는 이 화면에 남아 있어요. 피드백을 받거나 답변을 고치면 다시 저장해요."));
+}
+function txRecLabel(r) {
+  const fb = r.items.filter(i => i.result).length;
+  return `${(r.setName || "").replace(/ \(.*/, "")}${r.overall && r.overall.estimate ? ` · 예상 ${r.overall.estimate}` : ""} · 답변 ${txWords(r)}/11${fb ? ` · 피드백 ${fb}개` : ""}${r.reason === "done" ? "" : " · 중간에 끝남"}${r.target ? ` · 목표 ${r.target}` : ""}`;
+}
+function txReopen(r) {
+  if (TX.running) return;
+  const now = TSETS.find(s => s.id === r.setId && s.op === r.items[10].en);
+  Object.assign(TX, { rec: r, at: r.at, endedAt: r.endedAt, reason: r.reason, target: r.target, overall: r.overall, micLog: r.micLog || [], items: r.items,
+    set: now || { id: r.setId, name: r.setName, rq: { ctx: r.ctx }, info: r.info } });
+  $("#txSaved").textContent = "저장된 기록이에요. 피드백을 받거나 답변을 고치면 같이 저장돼요.";
+  txRenderDone(); txStep("done"); location.hash = "toeic";
 }
 $("#txGo").onclick = () => {
   if (dict && dict.active()) { dict.stop().catch(() => {}); $("#txDictNote").textContent = "마이크 테스트를 멈췄어요. 시험 시작을 한 번 더 눌러 주세요."; return; }
   const S = TSETS.find(s => s.id === $("#txSet").value) || TSETS[0];
   pickVoice(); /* 음성 목록이 늦게 뜨면 문항마다 마이크를 눌러야 하는 방식이 되니 여기서 한 번 더 확인 */
   Object.assign(TX, { micLog: [], micFail: 0, micTry: "", micWhy: "", micHeld: false, micAt: 0, micSoon: false, renew: false, running: true, set: S, items: txItems(S), i: 0, at: Date.now(), endedAt: null, reason: null, overall: null, dictOff: false, phase: "", cap: null, capHead: false, always: canLive(), target: $("#txTarget").value });
+  TX.rec = { id: "t" + TX.at, at: TX.at, endedAt: null, reason: null, setId: S.id, setName: S.name, target: TX.target, overall: null, micLog: TX.micLog, ctx: S.rq.ctx, info: S.info, items: TX.items };
   if (!canSynth() && clips) { clipLoad("common"); clipLoad(S.id); }
   const at = TX.at, mic = TX.always ? txMicOn() : Promise.resolve(); /* 누른 순간에 바로 켜야 함. 앞에 await 넣지 말 것 */
   LS.set("toeicTarget", TX.target);
@@ -2760,8 +2807,9 @@ JSON shape:
  "expressions":[]}`;
 }
 function txRenderDone() {
+  const rec = TX.rec;
   const answered = TX.items.filter(it => countWords(it.transcript) > 0).length;
-  const why = TX.reason === "quit" ? "중간에 끝냈어요. " : "";
+  const why = TX.reason === "quit" ? "중간에 끝냈어요. " : TX.reason ? "" : "시험 도중에 화면이 닫혔어요. ";
   $("#txInfo").textContent = `${why}${stamp(TX.at)} · ${TX.set.name} · 받아쓴 문항 ${answered} / 11 · 목표 ${TX.target}`;
   if ((TX.micLog || []).length) $("#txInfo").textContent += ` · 시험 중 마이크 끊김 ${TX.micLog.length}번 (${TX.micLog.map(m => `${m.n}번 ${{ prep: "준비", resp: "답변" }[m.phase] || "안내"}, ${TXWHY[m.reason] || m.reason || "이유 모름"}, ${Math.floor(m.age / 60)}분 ${m.age % 60}초 만에`).join(", ")})`;
   $("#txErr").hidden = true;
@@ -2778,7 +2826,8 @@ function txRenderDone() {
     ta.placeholder = "받아쓰기가 없어요. 녹음을 받아쓰기 앱으로 옮긴 텍스트를 붙여넣으면 피드백을 받을 수 있어요.";
     const info = h("p", "small"), btn = h("button", null, "이 문항 피드백");
     const upd = () => { const w = countWords(ta.value); info.textContent = `단어 ${w}개 · ${it.resp}초 동안` + (w ? ` · ${Math.round(w / it.resp * 60)} WPM` : ""); btn.disabled = !sample || w < 3; };
-    ta.addEventListener("input", () => { it.transcript = ta.value; upd(); });
+    let t = null;
+    ta.addEventListener("input", () => { it.transcript = ta.value; upd(); clearTimeout(t); t = setTimeout(() => saveToss(rec), 1500); });
     upd();
     const res = h("div", "result"); res.hidden = !it.result;
     if (it.result) renderFeedback(res, it.result, null, { noNote: true });
@@ -2790,7 +2839,7 @@ function txRenderDone() {
       try {
         const r = await sample.json(txPrompt(it, { text, words: w }), { modelTier: "default" });
         if (!r || typeof r !== "object") throw { message: "답이 비어 있어요. 다시 눌러 주세요." };
-        it.result = r; res.hidden = false; renderFeedback(res, r, null, { noNote: true });
+        it.result = r; res.hidden = false; renderFeedback(res, r, null, { noNote: true }); saveToss(rec);
       } catch (e) { err.textContent = errText(e); err.hidden = false; }
       finally { btn.textContent = "이 문항 피드백"; upd(); }
     };
@@ -2803,13 +2852,13 @@ function txRenderDone() {
 }
 $("#txAll").onclick = async () => {
   if (!sample) return;
-  const btn = $("#txAll"); btn.disabled = true; btn.textContent = "분석 중…"; $("#txErr").hidden = true;
+  const rec = TX.rec, btn = $("#txAll"); btn.disabled = true; btn.textContent = "분석 중…"; $("#txErr").hidden = true;
   const lines = TX.items.map(it => `Q${it.n} (${TPART[it.type]}, ${it.resp} s): ${it.type === "pic" ? "[picture: " + PHOTOS[it.pic] + "]" : it.en}\nAnswer: ${clean(it.transcript || "") || "(no response)"}`).join("\n\n");
   const prompt = `You are a TOEIC Speaking rater. A Korean learner aiming for ${TX.target} took a full 11-question practice test. Transcripts come from speech-to-text, so pronunciation cannot be judged and disfluency should be ignored. Questions 8-10 were about this information:\n${infoText(TX.set.info)}\n\n${lines}\n\nEstimate the TOEIC Speaking grade on the current scale (AH 200, AM 180-190, AL 160-170, IH 140-150, IM3 130, IM2 120, IM1 110, IL 90-100, NH 60-80, NM/NL 0-50; do not use the old Level 1-8 scale) and reply with JSON only, all text in short Korean (해요체), problems first, no praise:\n{"estimate":"IH (140~150점)","why":"근거 2-3문장","top":["가장 큰 문제 3개"],"per":[{"n":1,"note":"문항별 한 줄"}],"next":"다음 연습 한두 문장"}`;
   try {
     const r = await sample.json(prompt, { modelTier: "default" });
     if (!r || typeof r !== "object") throw { message: "답이 비어 있어요. 다시 눌러 주세요." };
-    TX.overall = r; renderOverall(r, $("#txOverall"));
+    rec.overall = r; if (TX.rec === rec) { TX.overall = r; renderOverall(r, $("#txOverall")); } saveToss(rec);
   } catch (e) { $("#txErr").textContent = errText(e); $("#txErr").hidden = false; }
   finally { btn.textContent = "전체 총평 받기"; btn.disabled = false; }
 };
@@ -3157,6 +3206,7 @@ Promise.all([use("db"), use("user")]).then(async ([db, user]) => {
   if (!id) return;
   col = db.collection("data/users/" + id);
   renderHistory(); planSync();
+  if (TX.rec && !TX.running) saveToss(TX.rec); /* 저장소가 늦게 연결된 경우 */
   let timer;
   const timeout = new Promise((_, rej) => { timer = setTimeout(() => rej(new Error("timeout")), 10000); });
   try {
@@ -3166,11 +3216,12 @@ Promise.all([use("db"), use("user")]).then(async ([db, user]) => {
     qs.docs.forEach(x => {
       const r = Object.assign({}, x.data(), { id: x.id });
       if (x.id.startsWith("s")) fbs.push(r); else if (x.id.startsWith("q")) asks.push(r); else if (x.id.startsWith("m")) mocks.push(r);
+      else if (x.id.startsWith("t") && Array.isArray(r.items) && r.items.length === 11 && !tmocks.some(t => t.id === r.id)) tmocks.push(r);
     });
     renderStyle(); renderHistory();
   } catch (e) {
     clearTimeout(timer);
-    $("#histNote").textContent = "기록을 아직 못 불러왔어요. 새로고침해 보세요.";
+    $("#histNote").textContent = $("#tHistNote").textContent = "기록을 아직 못 불러왔어요. 새로고침해 보세요.";
   }
 });
 })();
