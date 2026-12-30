@@ -2460,6 +2460,29 @@ Object.assign(TPICS, {
       + tPerson(512, 384, { top: "#E8892B", bot: "#3B4A6B", long: true, hair: "#4A2E1A", arms: ["down", "point"] })
   }
 });
+/* 사진 토스 트레이너 10회용 */
+Object.assign(TPICS, {
+  copyroom: {
+    desc: "An office. On the left, a man with glasses in a light blue shirt is standing at a copy machine and putting a sheet of paper on it. On the right, a woman with long hair in a yellow top is reaching up to a shelf to take a folder. Between them, there is a gray filing cabinet with a small green plant on top of it. In the background, I can see a large window, and there are many colorful folders on the shelves.",
+    svg: () => tRoom("#EEF0EC", "#BDB6A8") + tWin(196, 40, 170, 124) + tCity([[206, 56, 38, 161], [246, 46, 30, 161], [290, 54, 34, 161], [328, 44, 32, 161]]) + tL(281, 42, 281, 162, "#8A8F98", 4)
+      + tR(430, 40, 200, 326, "#A67C52", 'stroke="#7A5A3C" stroke-width="4"') + [118, 204, 290].map(y => tR(432, y, 196, 8, "#7A5A3C")).join("")
+      + [[66, 0], [152, 3], [238, 5]].map(([y, k]) => [0, 1, 2, 3, 4, 5, 6, 7].map(i => (y === 66 && i === 2) ? "" : tR(442 + i * 23, y, 18, 52, ["#3B6EA5", "#C8423B", "#2E6B4F", "#F2C14E", "#6B4A8E"][(i + k) % 5], 'rx="2"') + tR(446 + i * 23, y + 10, 10, 14, "#FFF")).join("")).join("")
+      + tR(296, 250, 92, 124, "#9AA3AD", 'rx="3" stroke="#6B737B" stroke-width="2"') + [258, 297, 336].map(y => tR(303, y, 78, 32, "#B5BDC6", 'stroke="#7A838D"') + tR(330, y + 10, 24, 5, "#4B5563")).join("") + tR(330, 228, 26, 22, "#A46A43") + [[-9, -8], [9, -8], [0, -16]].map(([a, b]) => `<ellipse cx="${343 + a}" cy="${224 + b}" rx="8" ry="16" fill="#5E9A4B"/>`).join("")
+      + tR(118, 268, 128, 106, "#E4E7EA", 'rx="4" stroke="#9AA3AD" stroke-width="2"') + tR(128, 312, 108, 20, "#C3C9D1") + tR(128, 338, 108, 20, "#C3C9D1") + tR(170, 319, 24, 5, "#6B737B") + tR(170, 345, 24, 5, "#6B737B") + tR(112, 252, 140, 18, "#4B5563", 'rx="4"') + tR(214, 240, 32, 13, "#7FA9C6", 'rx="2"') + tG("124,250 196,250 214,204 142,204", "#D5DADF", 'stroke="#8A939B" stroke-width="2"') + tG("112,249 156,249 164,240 120,240", "#FFF", 'stroke="#999"') + tR(246, 292, 26, 6, "#8A939B") + tR(248, 287, 24, 5, "#FFF", 'stroke="#AAA"')
+      + tPerson(84, 380, { top: "#A9CBE8", bot: "#2F3542", hair: "#1E1E1E", glasses: true, arms: ["down", "front"] })
+      + tPerson(462, 388, { top: "#F2C14E", bot: "#3B4A6B", long: true, hair: "#4A2E1A", arms: ["down", "up"], s: 1.16 }) + tR(476, 150, 18, 52, "#2F7D7D", 'rx="2"') + tR(480, 160, 10, 14, "#FFF")
+  },
+  corner: {
+    desc: "A street corner in a city on a cloudy day. In the middle, a woman wearing a blue helmet and an orange top is riding a bicycle on the road. On the left, a man in a brown jacket and a little girl in a pink dress are standing at the crosswalk. On the right, a man with a red backpack and a woman with long hair in a green coat are standing on the sidewalk and looking at a map together. In the background, there are old brown buildings with many windows, and there is a traffic light on the corner.",
+    svg: () => tR(0, 0, 640, 250, "#D9DEE3") + [[90, 36, 60], [330, 26, 76], [540, 44, 58]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r}" ry="15" fill="#F2F4F6"/>`).join("")
+      + [[0, 62, 150, "#B98A6A"], [150, 40, 130, "#A67656"], [280, 74, 120, "#C79A78"], [400, 48, 130, "#AD7F5E"], [530, 66, 110, "#BD8E6C"]].map(([x, y, w, c]) => tR(x, y, w, 212 - y + 24, c) + tR(x - 3, y - 6, w + 6, 9, "#7A5A46") + [0, 1].map(r => [0, 1, 2].map(k => tR(x + w * (0.12 + k * 0.3), y + 20 + r * 52, w * 0.17, 32, "#5F7486", 'stroke="#EADFD2" stroke-width="3"')).join("")).join("") + tR(x + 12, 190, w - 24, 46, "#4B4038") + tR(x + 12, 182, w - 24, 10, "#8E3B46")).join("")
+      + tR(0, 236, 640, 34, "#C9C5BD") + tR(0, 268, 640, 6, "#A29E96") + tR(0, 274, 640, 126, "#7A7F85") + [0, 1, 2, 3, 4].map(k => tG(`${20 + k * 38},284 ${42 + k * 38},284 ${30 + k * 38},400 ${2 + k * 38},400`, "#F2F2F2")).join("") + tG("452,400 484,300 640,300 640,400", "#C9C5BD") + tG("446,400 478,296 640,296 640,302 484,302 456,400", "#A29E96")
+      + tL(424, 264, 424, 92, "#3B3F45", 7) + tR(411, 82, 27, 68, "#2F3338", 'rx="5"') + tC(424, 95, 8, "#C8423B") + tC(424, 116, 8, "#6B5A2A") + tC(424, 137, 8, "#2F5D3A")
+      + tPerson(96, 292, { top: "#7A5A3C", bot: "#2F3542", hair: "#1E1E1E", arms: ["down", "down"] }) + tPerson(136, 292, { s: 0.62, top: "#E87BA4", bot: "#E87BA4", skirt: true, long: true, hair: "#8A5A2E" })
+      + tBike(290, 352, { top: "#E8892B", bot: "#2F3542", long: true, hair: "#4A2E1A", helmet: "#3B6EA5" }, "#2F7D7D")
+      + tR(508, 282, 22, 46, "#C8423B", 'rx="7"') + tPerson(540, 392, { top: "#4F6D8F", bot: "#3B3B3B", hair: "#1E1E1E", arms: ["down", "front"] }) + tPerson(614, 392, { dir: -1, top: "#2E6B4F", bot: "#2F3542", long: true, hair: "#5A3A22", arms: ["down", "front"] }) + tG("560,278 577,284 594,278 594,306 577,312 560,306", "#F7F0D8", 'stroke="#8A7A4E" stroke-width="1.5"') + tL(577, 284, 577, 312, "#8A7A4E", 1.5) + tL(564, 292, 574, 300, "#C8423B", 2) + tL(581, 298, 590, 288, "#3B6EA5", 2)
+  }
+});
 const tPicSvg = k => `<svg viewBox="0 0 640 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="사진 묘사 그림">${TPICS[k].svg()}</svg>`;
 
 /* ---------- 토스 모의고사: 문제 ---------- */
@@ -2694,7 +2717,25 @@ const TSETS = [
       qs: ["What are the dates of the fair, and where will it take place?",
         "I want to go on all three days. My friend told me that a ticket for three days is thirty-six dollars. Is that right?",
         "I really want to hear the talks. Could you give me all the details about the talks at the fair?"] },
-    op: "Which is better for children to do in their free time: playing sports with friends or learning an art such as music or painting? Give specific reasons and examples to support your opinion." }
+    op: "Which is better for children to do in their free time: playing sports with friends or learning an art such as music or painting? Give specific reasons and examples to support your opinion." },
+  { id: "t14", by: "토스 트레이너", no: 10, name: "토스 트레이너 10회 (복사기 · 길모퉁이 / 캠핑 / 출장 일정)",
+    ra: ["Thank you for calling Green Valley Power Company. To pay your bill, please press one. To report a problem with your electricity, please press two. For questions about new accounts, moving dates, or payment plans, please press three. Please have your customer number ready before you speak with our staff. To hear this message again, please press zero.",
+      "Good morning, and welcome to Hillside Art School. I'm Kevin, a second-year student, and I will be your guide today. First, we will visit the painting studio. Then, we will walk through the music hall, the theater, and the outdoor garden. On the way, I will talk about our classes, our teachers, and life on campus. Please ask questions at any time."],
+    pics: ["copyroom", "corner"],
+    rq: { ctx: "Imagine that an outdoor equipment company is doing research in your country. You have agreed to participate in a telephone interview about camping.",
+      qs: ["When was the last time you went camping, and who did you go with?",
+        "When you travel, would you rather sleep in a tent or at a hotel? Why?",
+        "Which of the following is the most important to you when you choose a place to camp? Why?"],
+      opts: ["Clean bathrooms", "Beautiful scenery", "A short drive from home"] },
+    info: { title: "Business Trip Itinerary · Emily Carter", sub: ["Denver, May 10 – 12", "Hotel: Hillcrest Hotel"],
+      head: ["Date", "Time", "Schedule"],
+      rows: [["Mon., May 10", "8:40 A.M.", "Flight to Denver (BW415)"], ["Mon., May 10", "3:00 P.M.", "Meeting with branch manager"], ["Tues., May 11", "9:30 A.M.", "Visit to new store"], ["Tues., May 11", "6:30 P.M.", "Dinner with marketing team"],
+        ["Wed., May 12", "10:00 A.M.", "Sales presentation"], ["Wed., May 12", "5:20 P.M.", "Return flight (BW420)"]],
+      intro: "Hi, this is Emily Carter. I'm leaving for Denver next week, but I can't find my travel schedule. Could you check a few things for me?",
+      qs: ["What time does my flight to Denver leave, and what is the flight number?",
+        "I believe I'm giving the sales presentation on Tuesday. Is that correct?",
+        "Could you tell me about everything on my schedule for Tuesday, May eleventh?"] },
+    op: "If you were looking for a new home, which of the following would be the most important to you? Choose one and give specific reasons and examples to support your opinion.", opOpts: ["A short trip to work", "Cheap rent", "A quiet area"] }
 ];
 const TLEVELS = ["IM3 (130점)", "IH (140~150점)", "AL (160~170점)", "AM (180~190점)"];
 const TPART = { ra: "Read a Text Aloud", pic: "Describe a Picture", rq: "Respond to Questions", info: "Respond to Questions Using Information Provided", op: "Express an Opinion" };
