@@ -99,7 +99,9 @@ OPIc(영어 말하기 시험) 연습 페이지입니다. 토익스피킹(토스)
 ## 구조
 
 ```
-opic-practice.html   페이지 전체 (HTML · CSS · JavaScript 한 파일, 외부 라이브러리 없음)
+opic-practice.html   페이지 전체 (HTML · CSS · JavaScript, 외부 라이브러리 없음)
+audio/               토스 모의고사 안내·질문 음성 (영어 음성이 없는 화면에서 마이크를 켜 둔 채 재생)
+tools/make_audio.py  위 음성 만들기. 회차를 추가하거나 문장을 고치면 다시 실행
 docs/feedback.png    README용 녹음 피드백 화면
 README.md
 ```

@@ -1,0 +1,691 @@
+{
+"a": {
+"This practice test has eleven questions and takes about twenty minutes. For each part, you will hear directions and see how much time you have to prepare and to speak. Say as much as you can in the time allowed. Speak clearly, and answer each question according to the directions.": [
+"common",
+0.0,
+19.846
+],
+"In this part of the test, you will read aloud the text on the screen. You will have 45 seconds to prepare. Then you will have 45 seconds to read the text aloud.": [
+"common",
+20.246,
+12.827
+],
+"In this part of the test, you will describe the picture on your screen in as much detail as you can. You will have 45 seconds to prepare your response. Then you will have 30 seconds to speak about the picture.": [
+"common",
+33.473,
+15.122
+],
+"In this part of the test, you will answer three questions. You will have three seconds to prepare after you hear each question. You will have 15 seconds to respond to Questions 5 and 6, and 30 seconds to respond to Question 7.": [
+"common",
+48.995,
+17.292
+],
+"In this part of the test, you will answer three questions based on the information provided. You will have 45 seconds to read the information before the questions begin. You will have three seconds to prepare and 15 seconds to respond to Questions 8 and 9. You will hear Question 10 two times. You will have three seconds to prepare and 30 seconds to respond to Question 10.": [
+"common",
+66.687,
+27.054
+],
+"In this part of the test, you will give your opinion about a specific topic. Be sure to say as much as you can in the time allowed. You will have 45 seconds to prepare. Then you will have 60 seconds to speak.": [
+"common",
+94.142,
+15.967
+],
+"Begin preparing now.": [
+"common",
+110.508,
+2.219
+],
+"Begin reading aloud now.": [
+"common",
+113.128,
+2.294
+],
+"Begin speaking now.": [
+"common",
+115.822,
+2.069
+],
+"Now listen again.": [
+"common",
+118.291,
+2.044
+],
+"This is a sound check. Begin speaking now.": [
+"common",
+120.735,
+4.334
+],
+"Imagine that a Canadian marketing firm is doing research in your country. You have agreed to participate in a telephone interview about coffee shops.": [
+"t1",
+0.0,
+10.153
+],
+"How often do you go to a coffee shop, and how long do you usually stay there?": [
+"t1",
+10.553,
+6.049
+],
+"When you choose a coffee shop, is the location important to you? Why or why not?": [
+"t1",
+17.001,
+6.924
+],
+"Which of the following would most make you visit a new coffee shop? Why? Friendly staff, A comfortable place to work or study, Low prices.": [
+"t1",
+24.325,
+11.723
+],
+"Do you agree or disagree with the following statement? It is better for companies to let employees work from home a few days a week. Give specific reasons and examples to support your opinion.": [
+"t1",
+67.146,
+13.387
+],
+"Imagine that a friend of yours is moving to your neighborhood. You are having a telephone conversation about places to exercise.": [
+"t2",
+0.0,
+8.958
+],
+"Where do you usually exercise, and how often do you go there?": [
+"t2",
+9.358,
+5.054
+],
+"Do you prefer to exercise alone or with other people? Why?": [
+"t2",
+14.812,
+5.229
+],
+"If I want to start exercising, would you recommend joining a gym or exercising outdoors? Why?": [
+"t2",
+20.441,
+7.943
+],
+"Which do you think is more important when choosing a job: a high salary or a good relationship with coworkers? Give specific reasons and examples to support your opinion.": [
+"t2",
+57.578,
+11.958
+],
+"Imagine that a travel magazine is preparing an article. You have agreed to participate in a telephone interview about traveling.": [
+"t3",
+0.0,
+8.708
+],
+"When was the last time you went on a trip, and where did you go?": [
+"t3",
+9.108,
+4.669
+],
+"Do you usually plan your trips in detail before you leave? Why or why not?": [
+"t3",
+14.176,
+6.324
+],
+"What are the advantages of traveling with a tour group? Give reasons to support your answer.": [
+"t3",
+20.9,
+6.773
+],
+"Do you agree or disagree with the following statement? Children should learn to use computers from an early age. Give specific reasons and examples to support your opinion.": [
+"t3",
+53.178,
+12.222
+],
+"Imagine that a food company is doing research in your area. You have agreed to participate in a telephone interview about buying groceries.": [
+"t4",
+0.0,
+9.573
+],
+"How many times a week do you buy groceries, and who do you usually go with?": [
+"t4",
+9.973,
+5.874
+],
+"Do you cook at home more often now than you did a few years ago? Why or why not?": [
+"t4",
+16.246,
+6.339
+],
+"Which of the following would most make you shop at a new supermarket? Why? Fresh fruits and vegetables, A convenient location, Frequent sales.": [
+"t4",
+22.985,
+11.693
+],
+"Do you agree or disagree with the following statement? It is a good idea for companies to offer free meals to their employees at work. Give specific reasons and examples to support your opinion.": [
+"t4",
+65.281,
+13.452
+],
+"Imagine that a fashion company is doing research in your country. You have agreed to participate in a telephone interview about buying clothes.": [
+"t5",
+0.0,
+9.648
+],
+"When was the last time you bought clothes, and what did you buy?": [
+"t5",
+10.048,
+4.674
+],
+"Do you usually ask someone for advice when you buy clothes? Why or why not?": [
+"t5",
+15.122,
+6.499
+],
+"Do you prefer to buy clothes online or in a store? Why?": [
+"t5",
+22.02,
+5.064
+],
+"Do you agree or disagree with the following statement? Employees do better work when they can choose their own working hours. Give specific reasons and examples to support your opinion.": [
+"t5",
+54.638,
+12.782
+],
+"Imagine that a mobile phone company is doing research in your country. You have agreed to participate in a telephone interview about smartphones.": [
+"t6",
+0.0,
+9.828
+],
+"How long have you had your current smartphone, and what do you like about it?": [
+"t6",
+10.228,
+5.449
+],
+"What do you use your smartphone for the most? Why?": [
+"t6",
+16.077,
+4.754
+],
+"Do you think people spend too much time on their smartphones these days? Why or why not?": [
+"t6",
+21.23,
+7.094
+],
+"Would you rather live in a busy city or in a quiet town? Give specific reasons and examples to support your opinion.": [
+"t6",
+57.618,
+8.413
+],
+"Imagine that the city government is doing research in your area. You have agreed to participate in a telephone interview about public transportation.": [
+"t7",
+0.0,
+9.823
+],
+"What kind of public transportation do you use the most, and how often do you use it?": [
+"t7",
+10.223,
+6.273
+],
+"Do you use public transportation more often now than you did a few years ago? Why or why not?": [
+"t7",
+16.896,
+7.344
+],
+"What are the advantages of using public transportation instead of driving a car? Give reasons to support your answer.": [
+"t7",
+24.64,
+8.468
+],
+"Which of the following is the most important for a good team leader? Choose one and give specific reasons and examples to support your opinion. Listening to other people, Making decisions quickly, Having a lot of experience.": [
+"t7",
+60.847,
+15.767
+],
+"Imagine that a food magazine is doing research in your area. You have agreed to participate in a telephone interview about food delivery.": [
+"t8",
+0.0,
+9.378
+],
+"How often do you order food for delivery, and what do you usually order?": [
+"t8",
+9.778,
+5.474
+],
+"Do you order food more often now than you did a few years ago? Why or why not?": [
+"t8",
+15.652,
+6.339
+],
+"Which of the following is the most important to you when you order food? Why? Fast delivery, Good reviews, A low delivery fee.": [
+"t8",
+22.39,
+10.553
+],
+"Do you agree or disagree with the following statement? For a cafe to be successful, friendly service is more important than a good location. Give specific reasons and examples to support your opinion.": [
+"t8",
+62.212,
+14.572
+],
+"Imagine that a sports company is doing research in your country. You have agreed to participate in a telephone interview about riding bicycles.": [
+"t9",
+0.0,
+9.868
+],
+"When was the last time you rode a bicycle, and where did you ride it?": [
+"t9",
+10.268,
+4.934
+],
+"Is your neighborhood a good place to ride a bicycle? Why or why not?": [
+"t9",
+15.601,
+5.609
+],
+"Which of the following would make you ride a bicycle more often? Why? Safer bicycle roads, Cheap rental bicycles, Friends to ride with.": [
+"t9",
+21.61,
+11.578
+],
+"Do you agree or disagree with the following statement? High school students should spend some time helping people in their community before they graduate. Give specific reasons and examples to support your opinion.": [
+"t9",
+61.162,
+14.262
+],
+"Imagine that a technology magazine is doing research in your area. You have agreed to participate in a telephone interview about electronic products.": [
+"t10",
+0.0,
+10.378
+],
+"What electronic product do you use the most at home, and when did you buy it?": [
+"t10",
+10.778,
+5.664
+],
+"Do you read reviews before you buy an electronic product? Why or why not?": [
+"t10",
+16.841,
+6.244
+],
+"Which of the following is the most important to you when you buy an electronic product? Why? The price, The design, How long it lasts.": [
+"t10",
+23.485,
+11.113
+],
+"What is a better way for a company to thank its hardworking employees: giving them extra money or giving them extra days off? Give specific reasons and examples to support your opinion.": [
+"t10",
+61.788,
+12.537
+],
+"Imagine that a music magazine is doing research in your area. You have agreed to participate in a telephone interview about concerts and performances.": [
+"t11",
+0.0,
+10.278
+],
+"How often do you go to concerts or performances, and who do you usually go with?": [
+"t11",
+10.678,
+6.169
+],
+"Would you rather go to a small concert or a large concert? Why?": [
+"t11",
+17.246,
+5.444
+],
+"What are the advantages of watching a performance in person instead of on a screen? Give reasons to support your answer.": [
+"t11",
+23.09,
+8.188
+],
+"Which of the following would be the most useful for high school students to learn? Choose one and give specific reasons and examples to support your opinion. Managing money, Cooking, Speaking in public.": [
+"t11",
+59.477,
+14.552
+],
+"Imagine that a lifestyle magazine is doing research in your country. You have agreed to participate in a telephone interview about planning your day.": [
+"t12",
+0.0,
+9.883
+],
+"How often do you make a plan for your day, and when do you usually make it?": [
+"t12",
+10.283,
+5.374
+],
+"Do you prefer to write your plans on paper or on your smartphone? Why?": [
+"t12",
+16.057,
+6.059
+],
+"Which of the following would help you the most to finish your work on time? Why? Making a to-do list, Starting early in the morning, Turning off your phone.": [
+"t12",
+22.515,
+11.678
+],
+"Who would give the most useful advice to a person who is looking for a first job? Choose one and give specific reasons and examples to support your opinion. A family member, A friend who works in the same field, A career counselor.": [
+"t12",
+64.237,
+16.577
+],
+"Imagine that a health magazine is doing research in your area. You have agreed to participate in a telephone interview about breakfast.": [
+"t13",
+0.0,
+9.188
+],
+"When was the last time you had breakfast, and what did you have?": [
+"t13",
+9.588,
+4.849
+],
+"Do you prefer to have breakfast at home or outside? Why?": [
+"t13",
+14.837,
+5.119
+],
+"Which of the following would most make you buy breakfast at a new shop near your home? Why? Fast service, Healthy food, Low prices.": [
+"t13",
+20.356,
+11.223
+],
+"Which is better for children to do in their free time: playing sports with friends or learning an art such as music or painting? Give specific reasons and examples to support your opinion.": [
+"t13",
+61.308,
+12.442
+],
+"Imagine that an outdoor equipment company is doing research in your country. You have agreed to participate in a telephone interview about camping.": [
+"t14",
+0.0,
+9.783
+],
+"When was the last time you went camping, and who did you go with?": [
+"t14",
+10.183,
+4.889
+],
+"When you travel, would you rather sleep in a tent or at a hotel? Why?": [
+"t14",
+15.471,
+6.014
+],
+"Which of the following is the most important to you when you choose a place to camp? Why? Clean bathrooms, Beautiful scenery, A short drive from home.": [
+"t14",
+21.885,
+11.913
+],
+"If you were looking for a new home, which of the following would be the most important to you? Choose one and give specific reasons and examples to support your opinion. A short trip to work, Cheap rent, A quiet area.": [
+"t14",
+63.542,
+15.767
+]
+},
+"c": {
+"Hi, I'm planning to attend the Riverside Business Conference, but I don't have the schedule with me. I was hoping you could answer a few questions.": [
+"t1",
+36.448,
+10.648
+],
+"Where is the conference being held, and what time does it begin?": [
+"t1",
+47.495,
+4.794
+],
+"I heard that lunch is included in the registration fee. Is that correct?": [
+"t1",
+52.689,
+5.843
+],
+"I'm especially interested in marketing. Could you give me all the details about the sessions related to marketing?": [
+"t1",
+58.933,
+7.813
+],
+"Hi, this is Michael from the design team. I'm going to interview the applicants with you tomorrow, but I can't find the schedule. Could you help me?": [
+"t2",
+28.784,
+11.478
+],
+"What time is the first interview, and where will the interviews take place?": [
+"t2",
+40.662,
+5.324
+],
+"I think we're meeting with a web developer at ten thirty. Is that right?": [
+"t2",
+46.385,
+5.539
+],
+"Could you tell me about all the applicants for the graphic designer position?": [
+"t2",
+52.324,
+4.854
+],
+"Hello, I signed up for the Maple Valley weekend tour, but I lost the itinerary. Could you answer some questions for me?": [
+"t3",
+28.073,
+9.478
+],
+"What time do we leave on Saturday, and where should I meet the group?": [
+"t3",
+37.951,
+4.854
+],
+"I heard that I need to pay for the hotel separately. Is that right?": [
+"t3",
+43.205,
+5.324
+],
+"Can you tell me everything we're going to do on Sunday?": [
+"t3",
+48.929,
+3.849
+],
+"Hi, I became a member of your fitness center yesterday, and I'm thinking about taking some group classes. I have a few questions.": [
+"t4",
+35.078,
+10.068
+],
+"What time do you open in the morning, and which day are you closed?": [
+"t4",
+45.546,
+4.929
+],
+"I think I need to bring my own mat to the classes. Is that correct?": [
+"t4",
+50.875,
+5.674
+],
+"A friend of mine recommended Olivia Grant. Could you give me all the details about the classes she teaches?": [
+"t4",
+56.948,
+7.933
+],
+"Hello, I'm interested in the Small Business Skills Workshop, and I'd like to ask you a few questions about it.": [
+"t5",
+27.484,
+7.758
+],
+"Where will the workshop be held, and what time does registration start?": [
+"t5",
+35.642,
+5.364
+],
+"I heard that lunch is not included in the registration fee. Is that right?": [
+"t5",
+41.406,
+5.964
+],
+"I'm a big fan of Grace Miller. Could you tell me about all the sessions she is leading?": [
+"t5",
+47.77,
+6.469
+],
+"Hi, this is Daniel Reed. I'm leaving for Chicago soon, but I can't find my itinerary. Could you answer a few questions for me?": [
+"t6",
+28.724,
+11.313
+],
+"What time does my flight leave on Tuesday, and what is the flight number?": [
+"t6",
+40.437,
+5.239
+],
+"I think I'm having dinner with Ms. Carter on Tuesday evening. Is that still the plan?": [
+"t6",
+46.076,
+6.478
+],
+"Could you give me all the details of my schedule for Wednesday?": [
+"t6",
+52.954,
+4.264
+],
+"Hi, I saw an advertisement for your evening courses. I'd like to get some more information.": [
+"t7",
+33.508,
+7.598
+],
+"When do the courses begin, and when is the last day to register?": [
+"t7",
+41.506,
+4.799
+],
+"I'd like to sign up for the guitar course on Wednesday. Is there still a place for me?": [
+"t7",
+46.705,
+6.384
+],
+"I really want to learn how to cook. Could you give me all the details about the cooking courses?": [
+"t7",
+53.488,
+6.959
+],
+"Hi, I'm planning to visit Green Hills Zoo with my children this Saturday. Could you answer some questions for me?": [
+"t8",
+33.343,
+8.398
+],
+"What time does the zoo open, and how much is a ticket for a child?": [
+"t8",
+42.141,
+5.034
+],
+"I heard that the penguin feeding is only once a day, in the morning. Is that correct?": [
+"t8",
+47.575,
+6.683
+],
+"I'd like to know about the programs that cost extra. Could you give me all the details about them?": [
+"t8",
+54.658,
+7.153
+],
+"Hello, I'm looking for a job, and a friend told me about the Westside Job Fair. I have a few questions about it.": [
+"t9",
+33.588,
+9.128
+],
+"What date is the job fair, and where is it being held?": [
+"t9",
+43.117,
+4.299
+],
+"I heard that I have to buy a ticket to get in. Is that true?": [
+"t9",
+47.816,
+5.069
+],
+"I'd like to take part in some workshops. Could you tell me about all the workshops at the job fair?": [
+"t9",
+53.284,
+7.478
+],
+"Hi, this is Rebecca Moore. I'm not in the office now, and I need to check my schedule for tomorrow. Can you help me?": [
+"t10",
+34.998,
+10.038
+],
+"What is the first thing on my schedule tomorrow, and where is it?": [
+"t10",
+45.436,
+4.739
+],
+"I'm going to review the budget report at three thirty tomorrow. Is that right?": [
+"t10",
+50.575,
+5.984
+],
+"Could you tell me about all my appointments with clients tomorrow?": [
+"t10",
+56.959,
+4.429
+],
+"Hello, I'd like to join the Lakefront Bicycle Festival, but I need some more information first.": [
+"t11",
+31.678,
+7.368
+],
+"What date is the festival, and where do the rides start?": [
+"t11",
+39.446,
+4.309
+],
+"I'm planning to register when I get there on the day of the festival. Is that okay?": [
+"t11",
+44.155,
+6.154
+],
+"I want to join a ride that is longer than ten kilometers. Could you tell me about all the rides over ten kilometers?": [
+"t11",
+50.708,
+8.368
+],
+"Hello, I'm going to the yearly planning meeting of the Cedar Hill Library Board, and I want to check some details before I go.": [
+"t12",
+34.593,
+8.698
+],
+"What date is the meeting, and what time does it start?": [
+"t12",
+43.691,
+4.169
+],
+"I heard that the members have already chosen the new board president, and that the president will give the welcome speech. Is that right?": [
+"t12",
+48.26,
+9.088
+],
+"Could you tell me all the details about the group discussions, including who will lead them?": [
+"t12",
+57.748,
+6.088
+],
+"Hi, I'm thinking about going to the City Travel and Camping Fair, and I have a few questions.": [
+"t13",
+31.979,
+7.148
+],
+"What are the dates of the fair, and where will it take place?": [
+"t13",
+39.527,
+4.274
+],
+"I want to go on all three days. My friend told me that a ticket for three days is thirty-six dollars. Is that right?": [
+"t13",
+44.201,
+9.393
+],
+"I really want to hear the talks. Could you give me all the details about the talks at the fair?": [
+"t13",
+53.994,
+6.913
+],
+"Hi, this is Emily Carter. I'm leaving for Denver next week, but I can't find my travel schedule. Could you check a few things for me?": [
+"t14",
+34.198,
+11.183
+],
+"What time does my flight to Denver leave, and what is the flight number?": [
+"t14",
+45.781,
+5.134
+],
+"I believe I'm giving the sales presentation on Tuesday. Is that correct?": [
+"t14",
+51.315,
+6.044
+],
+"Could you tell me about everything on my schedule for Tuesday, May eleventh?": [
+"t14",
+57.758,
+5.384
+]
+}
+}
