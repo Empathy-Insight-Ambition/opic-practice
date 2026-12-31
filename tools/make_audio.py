@@ -1,9 +1,10 @@
-"""토스 모의고사 안내·질문 음성 만들기 (윈도우 영어 음성 Zira + ffmpeg).
-영어 음성이 없는 화면(Claude 데스크톱 앱 등)에서 마이크를 켜 둔 채 읽어 주려고 씀.
-회차를 추가하거나 문장을 고치면 다시 실행: python -X utf8 tools/make_audio.py
+"""토스 모의고사 안내·질문 음성 만들기 (무료 음성 AI Kokoro + ffmpeg, 이 PC 안에서만 돎).
+회차를 추가하거나 문장을 고치면 다시 실행 (이미 만든 문장은 ../tts/cache에서 가져와 금방 끝남):
+  ../tts/.venv/Scripts/python -X utf8 tools/make_audio.py
+준비: ../tts 폴더에 kokoro-v1.0.onnx, voices-v1.0.bin (github.com/thewh1teagle/kokoro-onnx 릴리스 model-files-v1.0), pip install kokoro-onnx soundfile
 결과: audio/<회차>.mp3, audio/index.json  {"a": {문장: [파일, 시작초, 길이초]}, "c": {전화 건 사람 문장: …}}"""
-import json, os, re, subprocess, tempfile, wave
-from xml.sax.saxutils import escape
+import hashlib, json, os, re, subprocess, sys, tempfile
+from concurrent.futures import ProcessPoolExecutor
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 src = open(os.path.join(ROOT, "opic-practice.html"), encoding="utf-8").read().replace("\r\n", "\n")
@@ -30,31 +31,37 @@ for s in sets:
     lines += [(f, "c", x) for x in [s["info"]["intro"], *s["info"]["qs"]]]
     lines.append((f, "a", s["op"] + tail(s.get("opOpts"))))
 
-PS = r'''param($list,$out)
-Add-Type -AssemblyName System.Speech
-$s = New-Object System.Speech.Synthesis.SpeechSynthesizer; $s.SelectVoice("Microsoft Zira Desktop")
-$fmt = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo(22050,[System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen,[System.Speech.AudioFormat.AudioChannel]::Mono)
-$i = 0
-foreach ($x in [IO.File]::ReadAllLines($list,[Text.Encoding]::UTF8)) { $s.SetOutputToWaveFile((Join-Path $out ("{0}.wav" -f $i)),$fmt); $s.SpeakSsml($x); $i++ }
-$s.SetOutputToNull(); $s.Dispose()'''
-index, total = {"a": {}, "c": {}}, 0
-os.makedirs(os.path.join(ROOT, "audio"), exist_ok=True)
-with tempfile.TemporaryDirectory() as tmp:
-    ssml = lambda k, t: ('<speak version="1.0" xmlns="http://www.w3.org/2001/10/synthesis" xml:lang="en-US"><prosody rate="-6%"'
-                         + (' pitch="-18%"' if k == "c" else "") + ">" + escape(t) + "</prosody></speak>")
-    open(f"{tmp}/list.txt", "w", encoding="utf-8").write("\n".join(ssml(k, t) for _, k, t in lines))
-    open(f"{tmp}/say.ps1", "w", encoding="utf-8").write(PS)
-    subprocess.run(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", f"{tmp}/say.ps1", f"{tmp}/list.txt", tmp], check=True)
-    for f in dict.fromkeys(x[0] for x in lines):
-        pcm, pos = b"", 0
-        for i, (g, k, t) in enumerate(lines):
-            if g != f: continue
-            w = wave.open(f"{tmp}/{i}.wav"); b = w.readframes(w.getnframes()); w.close()
-            index[k][t] = [f, round(pos / 44100, 3), round(len(b) / 44100, 3)]
-            gap = b"\0" * 17640; pcm += b + gap; pos = len(pcm)
-        o = wave.open(f"{tmp}/{f}.wav", "wb"); o.setparams((1, 2, 22050, 0, "NONE", "")); o.writeframes(pcm); o.close()
-        mp3 = os.path.join(ROOT, "audio", f + ".mp3")
-        subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{tmp}/{f}.wav", "-af", "loudnorm=I=-16:TP=-1.5", "-ar", "22050", "-ac", "1", "-b:a", "40k", mp3], check=True)
-        total += os.path.getsize(mp3); print(f, round(pos / 44100, 1), "s", os.path.getsize(mp3) // 1024, "KB")
-json.dump(index, open(os.path.join(ROOT, "audio", "index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
-print(len(lines), "문장", total // 1024, "KB")
+TTS = os.path.join(os.path.dirname(ROOT), "tts")
+VOICE, SPEED, SR, JOBS = {"a": "af_heart", "c": "am_michael"}, 0.95, 24000, 3
+path = lambda k, t: os.path.join(TTS, "cache", hashlib.sha1(f"{VOICE[k]}|{SPEED}|{t}".encode()).hexdigest()[:16] + ".npy")
+
+def make(part):
+    import numpy as np, onnxruntime as rt
+    from kokoro_onnx import Kokoro
+    o = rt.SessionOptions(); o.intra_op_num_threads = max(1, (os.cpu_count() or 4) // JOBS - 1)
+    ko = Kokoro.from_session(rt.InferenceSession(os.path.join(TTS, "kokoro-v1.0.onnx"), o, providers=["CPUExecutionProvider"]), os.path.join(TTS, "voices-v1.0.bin"))
+    for k, t in part:
+        a, sr = ko.create(t, voice=VOICE[k], speed=SPEED, lang="en-us"); assert sr == SR
+        np.save(path(k, t), np.asarray(a, dtype=np.float32))
+    return len(part)
+
+if __name__ == "__main__":
+    import numpy as np, soundfile as sf
+    os.makedirs(os.path.join(TTS, "cache"), exist_ok=True); os.makedirs(os.path.join(ROOT, "audio"), exist_ok=True)
+    todo = sorted({(k, t) for _, k, t in lines if not os.path.exists(path(k, t))}, key=lambda x: -len(x[1]))
+    print(len(lines), "문장, 새로 만들 것", len(todo), flush=True)
+    with ProcessPoolExecutor(JOBS) as ex: list(ex.map(make, [p for p in (todo[i::JOBS] for i in range(JOBS)) if p]))
+    index, total = {"a": {}, "c": {}}, 0
+    with tempfile.TemporaryDirectory() as tmp:
+        for f in dict.fromkeys(x[0] for x in lines):
+            out, pos = [], 0
+            for g, k, t in lines:
+                if g != f: continue
+                b = np.load(path(k, t)); index[k][t] = [f, round(pos / SR, 3), round(len(b) / SR, 3)]
+                out += [b, np.zeros(int(SR * .4), dtype=np.float32)]; pos += len(b) + int(SR * .4)
+            a = np.concatenate(out); sf.write(f"{tmp}/{f}.wav", a * min(1, .98 / float(abs(a).max())), SR)
+            mp3 = os.path.join(ROOT, "audio", f + ".mp3")
+            subprocess.run(["ffmpeg", "-y", "-loglevel", "error", "-i", f"{tmp}/{f}.wav", "-af", "loudnorm=I=-16:TP=-1.5", "-ar", str(SR), "-ac", "1", "-b:a", "56k", mp3], check=True)
+            total += os.path.getsize(mp3); print(f, round(pos / SR, 1), "s", os.path.getsize(mp3) // 1024, "KB")
+    json.dump(index, open(os.path.join(ROOT, "audio", "index.json"), "w", encoding="utf-8"), ensure_ascii=False, indent=0)
+    print(total // 1024, "KB")

@@ -2491,7 +2491,7 @@ const TCALLER = "rounded";
 /* 마이크가 켜져 있는 동안 Claude 음성은 거절(busy)돼서 브라우저 음성으로 읽음. 긴 글은 크롬이 중간에 끊어서 문장씩 */
 const canSynth = () => !!(synth && enVoice);
 const micLive = () => !!(dict && dict.active() && !dict.auto); /* 브라우저 음성 인식(auto)은 안내 음성과 같이 써도 됨 */
-/* 영어 음성이 없는 화면(Claude 데스크톱 앱 등)용 녹음: audio/index.json = {a|c: {문장: [파일, 시작초, 길이초]}}, tools/make_audio.py로 만듦.
+/* 시험 안내 목소리 녹음 (무료 음성 AI Kokoro, 전화 건 사람은 다른 목소리): audio/index.json = {a|c: {문장: [파일, 시작초, 길이초]}}, tools/make_audio.py로 만듦.
    이게 있으면 마이크를 처음부터 끝까지 켜 둔 채 읽어 줄 수 있음 */
 let clips = null, clipSrc = null; const clipBuf = {};
 fetch("audio/index.json").then(r => r.ok ? r.json() : null).then(j => { if (j && j.a && j.c) { clips = j; if (!TX.running) txReadyNote(); } }).catch(() => {});
@@ -2513,9 +2513,9 @@ async function txSynth(text, alive, who) {
 }
 async function txSay(text, alive, who) {
   if (!alive()) return;
-  if (micLive() || (TX.running && (TX.always || TX.auto))) { /* 마이크가 잠깐 끊겨도 같은 음성으로 */
+  if (await txClip(text, alive, who)) return; /* 녹음(audio/)이 먼저: 어느 화면에서나 같은 시험 안내 목소리 */
+  if (micLive() || (TX.running && (TX.always || TX.auto))) {
     if (canSynth()) return txSynth(text, alive, who);
-    if (await txClip(text, alive, who)) return;
     if (micLive()) return speakSynth(text, null, who);
   }
   if (!hasVoice()) return txWait(Math.min(6000, 600 + text.length * 25));
@@ -2750,7 +2750,7 @@ function txStart() {
   pickVoice(); /* 음성 목록이 늦게 뜨면 문항마다 마이크를 눌러야 하는 방식이 되니 여기서 한 번 더 확인 */
   Object.assign(TX, { micLog: [], micFail: 0, micTry: "", micWhy: "", micHeld: false, micAt: 0, micSoon: false, renew: false, running: true, set: S, items: txItems(S), i: 0, at: Date.now(), endedAt: null, reason: null, overall: null, dictOff: false, phase: "", cap: null, capHead: false, always: canLive() && !dict?.auto, auto: !!(dict && dict.auto), target: $("#txTarget").value });
   TX.rec = { id: "t" + TX.at, at: TX.at, endedAt: null, reason: null, setId: S.id, setName: S.name, target: TX.target, overall: null, micLog: TX.micLog, ctx: S.rq.ctx, info: S.info, items: TX.items };
-  if (!canSynth() && clips) { clipLoad("common"); clipLoad(S.id); }
+  if (clips) { clipLoad("common"); clipLoad(S.id); }
   const at = TX.at, mic = TX.always ? txMicOn() : Promise.resolve(); /* 누른 순간에 바로 켜야 함. 앞에 await 넣지 말 것 */
   LS.set("toeicTarget", TX.target);
   history.replaceState(null, "", "#toeic"); route(); txStep("exam");
@@ -2758,7 +2758,7 @@ function txStart() {
   Promise.race([mic, new Promise(r => setTimeout(r, 45000))]).then(() => { if (TX.running && TX.at === at) txRun(); });
 }
 $("#txQuit").onclick = () => armDelete($("#txQuit"), "시험 그만두기", "한 번 더 누르면 끝내기", () => txEnd("quit"));
-$("#txTest").onclick = () => { if (dict && !canSynth() && clips) txClip("This is a sound check. Begin speaking now.", () => true); else if (hasVoice()) speak("This is a sound check. Begin speaking now."); beep(); };
+$("#txTest").onclick = () => { if (clips) txClip("This is a sound check. Begin speaking now.", () => true); else if (hasVoice()) speak("This is a sound check. Begin speaking now."); beep(); };
 $("#txNew").onclick = () => txStep("intro");
 /* 고르기 목록의 묶음 (by 값, 화면에 보이는 이름) */
 const TBY = [["토스 트레이너", "토스 트레이너 (영상과 같은 유형으로 새로 쓴 문제)"], ["제이크", "제이크 (영상과 같은 유형으로 새로 쓴 문제)"], ["기본 연습", "기본 연습"]];
@@ -2774,7 +2774,7 @@ function txSetup() {
 }
 function txReadyNote() {
   txAutoShow();
-  $("#txVoice").textContent = dict && !canSynth() && clips ? "녹음된 음성으로 지문 안내와 질문을 읽어 줘요." : dict && canSynth() ? "브라우저 음성으로 지문 안내와 질문을 읽어 줘요." : ttsCap ? "Claude 음성으로 지문 안내와 질문을 읽어 줘요." : synth ? "브라우저 음성으로 읽어 줘요." : "이 화면에선 소리를 낼 수 없어서 질문을 글자로 보여 줘요.";
+  $("#txVoice").textContent = clips ? "녹음된 음성으로 지문 안내와 질문을 읽어 줘요." : dict && canSynth() ? "브라우저 음성으로 지문 안내와 질문을 읽어 줘요." : ttsCap ? "Claude 음성으로 지문 안내와 질문을 읽어 줘요." : synth ? "브라우저 음성으로 읽어 줘요." : "이 화면에선 소리를 낼 수 없어서 질문을 글자로 보여 줘요.";
   $("#txDictNote").textContent = webWill() ? "문제마다 마이크가 저절로 켜지고 꺼져요. 아무것도 안 눌러도 돼요." : dict ? (canLive() ? "답변 시간에 말한 것만 받아써요. 마이크가 1~2분마다 꺼져서, 노란 안내가 뜰 때마다 스페이스바를 한 번 눌러 주세요 (문제마다 한 번쯤). 처음 한 번 허용할지 물어봐요. 이어폰을 끼면 안내 음성이 섞이지 않아요." : "답변 시간마다 스페이스바를 누르면 받아써요.") : "이 화면에선 받아쓰기를 못 써요. 녹음해 두었다가 끝난 뒤 받아쓴 글을 붙여넣어 주세요.";
 }
 
