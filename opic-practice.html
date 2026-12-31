@@ -428,7 +428,7 @@ details summary{cursor:pointer;color:var(--sub)}
         <div class="label">소리 · 받아쓰기</div>
         <p id="txVoice"></p>
         <p class="small" id="txDictNote"></p>
-        <div id="txAuto" hidden><p class="small" id="txAutoNote" role="status"></p><div class="row"><button id="txAutoBtn">자동 마이크 켜기</button></div></div>
+        <p class="small" id="txAutoNote"></p>
         <div class="row"><button id="txTest">소리 확인</button></div>
         <div class="mictest" hidden><div class="row"><button class="mtBtn">마이크 테스트</button></div><p class="partial mtLive"></p><p class="small mtRes">시험 전에 마이크가 잘 들리는지 10초 안에 확인해요.</p></div>
       </div>
@@ -2557,7 +2557,7 @@ function txMicRetry(ms) {
     txMicOn().then(() => { if (!dict.active() && TX.micTry !== "no_gesture" && TX.micFail < 4) txMicRetry(1500 * TX.micFail); });
   }, ms);
 }
-/* Claude 받아쓰기는 한 번 켜면 60초 만에 time_limit으로 끊김 (문서엔 60분, 2026-12-31 시험 기록으로 확인). 다시 켜려면 꼭 눌러야 함.
+/* Claude 받아쓰기는 한 번 켜면 앱에선 60초, 크롬에선 100초쯤에 time_limit으로 끊김 (문서엔 60분, 2026-12-31 시험 기록으로 확인). 다시 켜려면 꼭 눌러야 함.
    그래서 "지금 누르면 이 답변이 끝날 때까지 버틸 수 있는 때"에만 눌러 달라고 함. sec = 지금부터 답변이 끝날 때까지 남은 초 */
 const txMicAge = () => TX.micAt ? (Date.now() - TX.micAt) / 1000 : 0;
 const txMicCap = () => Math.max(45, Math.min(+LS.get("txMicCap", 60) || 60, 3500)) - 2;
@@ -2774,8 +2774,8 @@ function txSetup() {
 }
 function txReadyNote() {
   txAutoShow();
-  $("#txVoice").textContent = dict && !dict.auto && !canSynth() && clips ? "녹음된 음성으로 지문 안내와 질문을 읽어 줘요." : dict && !dict.auto && canSynth() ? "브라우저 음성으로 지문 안내와 질문을 읽어 줘요. (마이크를 켠 동안엔 Claude 음성을 같이 쓸 수 없어요.)" : ttsCap ? "Claude 음성으로 지문 안내와 질문을 읽어 줘요." : synth ? "브라우저 음성으로 읽어 줘요." : "이 화면에선 소리를 낼 수 없어서 질문을 글자로 보여 줘요.";
-  $("#txDictNote").textContent = dict && (dict.auto || (webCan() && !noWeb)) ? "문제마다 마이크가 저절로 켜지고 꺼져요. 아무것도 안 눌러도 돼요." : dict ? (canLive() ? "답변 시간에 말한 것만 받아써요. 마이크가 한 번에 60초만 켜져서, 노란 안내가 뜰 때마다 스페이스바를 한 번 눌러 주세요 (문제마다 한 번쯤). 처음 한 번 허용할지 물어봐요. 이어폰을 끼면 안내 음성이 섞이지 않아요." : "답변 시간마다 스페이스바를 누르면 받아써요.") : "이 화면에선 받아쓰기를 못 써요. 녹음해 두었다가 끝난 뒤 받아쓴 글을 붙여넣어 주세요.";
+  $("#txVoice").textContent = dict && !webWill() && !canSynth() && clips ? "녹음된 음성으로 지문 안내와 질문을 읽어 줘요." : dict && !webWill() && canSynth() ? "브라우저 음성으로 지문 안내와 질문을 읽어 줘요. (마이크를 켠 동안엔 Claude 음성을 같이 쓸 수 없어요.)" : ttsCap ? "Claude 음성으로 지문 안내와 질문을 읽어 줘요." : synth ? "브라우저 음성으로 읽어 줘요." : "이 화면에선 소리를 낼 수 없어서 질문을 글자로 보여 줘요.";
+  $("#txDictNote").textContent = webWill() ? "문제마다 마이크가 저절로 켜지고 꺼져요. 아무것도 안 눌러도 돼요." : dict ? (canLive() ? "답변 시간에 말한 것만 받아써요. 마이크가 1~2분마다 꺼져서, 노란 안내가 뜰 때마다 스페이스바를 한 번 눌러 주세요 (문제마다 한 번쯤). 처음 한 번 허용할지 물어봐요. 이어폰을 끼면 안내 음성이 섞이지 않아요." : "답변 시간마다 스페이스바를 누르면 받아써요.") : "이 화면에선 받아쓰기를 못 써요. 녹음해 두었다가 끝난 뒤 받아쓴 글을 붙여넣어 주세요.";
 }
 
 /* ---------- 토스 모의고사: 결과 ---------- */
@@ -3144,22 +3144,13 @@ function micMux(nat) {
   return mux;
 }
 const webCan = () => !!web && !inApp && webState !== "unavailable";
+function webWill() { return !!dict && (dict.auto || (webCan() && !noWeb)); } /* 시험 시작을 누르면 자동 마이크로 보게 되는지 */
 function txAutoShow() {
-  const b = $("#txAuto"); b.hidden = !dict || dict.auto; if (b.hidden) return;
-  $("#txAutoBtn").hidden = !webCan();
-  const n = $("#txAutoNote"); if (n.dataset.keep) return;
-  n.textContent = webCan() ? (Date.now() - LS.get("webTry", 0) < 180000 ? "허용했으면 이제 시험 시작만 누르면 돼요." : "시험 시작을 누르면 자동 마이크도 같이 켜져요. 처음엔 마이크를 허용해 주세요. 화면이 새로고침되면 시험 시작을 한 번 더 누르면 돼요. 말한 소리는 브라우저의 음성 인식(크롬은 구글)으로 보내져요.")
-    : "크롬에서 이 페이지를 열면 문제마다 마이크가 저절로 켜지고 꺼져요. 이 화면에서는 문제마다 한 번씩 눌러야 해요.";
+  $("#txAutoNote").textContent = !dict ? "" : webWill() ? (Date.now() - LS.get("webTry", 0) < 180000 ? "허용했으면 이제 시험 시작만 누르면 돼요." : "처음엔 마이크를 쓸지 물어봐요. 허용을 누르고, 화면이 새로고침되면 시험 시작을 한 번 더 눌러 주세요. 말한 소리는 브라우저의 음성 인식(크롬은 구글)으로 보내져요.")
+    : noWeb ? "" : "크롬에서 이 페이지를 열면 문제마다 마이크가 저절로 켜지고 꺼져요.";
 }
 const webProbe = () => { LS.set("webTry", Date.now()); dictMode = "probe"; return web.start().then(() => web.stop()).then(() => { LS.set("webTry", 0); }); };
 function webOn(on) { if (dict && !dict.active()) { dict.auto = on; LS.set("webMic", on ? 1 : 0); txReadyNote(); } }
-$("#txAutoBtn").onclick = () => { /* 허용하면 페이지가 한 번 새로고침될 수 있음 */
-  if (!web || !dict || dict.active()) return;
-  const n = $("#txAutoNote"), b = $("#txAutoBtn"); n.dataset.keep = "1"; n.textContent = "마이크를 켜 보는 중이에요. 물어보면 허용을 눌러 주세요."; b.disabled = true;
-  webProbe().then(() => { delete n.dataset.keep; noWeb = false; webOn(true); }, e => {
-    n.textContent = e && e.code === "not_granted" ? "마이크가 막혀 있어요. 주소창 왼쪽 아이콘에서 마이크를 허용하고 다시 눌러 주세요. 안 되면 그냥 시험을 시작해도 돼요." : "음성 인식이 켜지지 않았어요. 다시 눌러 보고, 안 되면 그냥 시험을 시작해도 돼요.";
-  }).then(() => { b.disabled = false; });
-};
 use("dictation").then(nat => {
   const d = nat || (web && !inApp) ? micMux(nat) : null;
   if (d && web && !inApp && LS.get("webMic", 0)) d.auto = true;
