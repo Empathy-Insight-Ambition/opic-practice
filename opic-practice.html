@@ -2513,7 +2513,7 @@ async function txSynth(text, alive, who) {
 }
 async function txSay(text, alive, who) {
   if (!alive()) return;
-  if (micLive() || (TX.running && TX.always)) { /* 마이크가 잠깐 끊겨도 같은 음성으로 */
+  if (micLive() || (TX.running && (TX.always || TX.auto))) { /* 마이크가 잠깐 끊겨도 같은 음성으로 */
     if (canSynth()) return txSynth(text, alive, who);
     if (await txClip(text, alive, who)) return;
     if (micLive()) return speakSynth(text, null, who);
@@ -2774,7 +2774,7 @@ function txSetup() {
 }
 function txReadyNote() {
   txAutoShow();
-  $("#txVoice").textContent = dict && !webWill() && !canSynth() && clips ? "녹음된 음성으로 지문 안내와 질문을 읽어 줘요." : dict && !webWill() && canSynth() ? "브라우저 음성으로 지문 안내와 질문을 읽어 줘요. (마이크를 켠 동안엔 Claude 음성을 같이 쓸 수 없어요.)" : ttsCap ? "Claude 음성으로 지문 안내와 질문을 읽어 줘요." : synth ? "브라우저 음성으로 읽어 줘요." : "이 화면에선 소리를 낼 수 없어서 질문을 글자로 보여 줘요.";
+  $("#txVoice").textContent = dict && !canSynth() && clips ? "녹음된 음성으로 지문 안내와 질문을 읽어 줘요." : dict && canSynth() ? "브라우저 음성으로 지문 안내와 질문을 읽어 줘요." : ttsCap ? "Claude 음성으로 지문 안내와 질문을 읽어 줘요." : synth ? "브라우저 음성으로 읽어 줘요." : "이 화면에선 소리를 낼 수 없어서 질문을 글자로 보여 줘요.";
   $("#txDictNote").textContent = webWill() ? "문제마다 마이크가 저절로 켜지고 꺼져요. 아무것도 안 눌러도 돼요." : dict ? (canLive() ? "답변 시간에 말한 것만 받아써요. 마이크가 1~2분마다 꺼져서, 노란 안내가 뜰 때마다 스페이스바를 한 번 눌러 주세요 (문제마다 한 번쯤). 처음 한 번 허용할지 물어봐요. 이어폰을 끼면 안내 음성이 섞이지 않아요." : "답변 시간마다 스페이스바를 누르면 받아써요.") : "이 화면에선 받아쓰기를 못 써요. 녹음해 두었다가 끝난 뒤 받아쓴 글을 붙여넣어 주세요.";
 }
 
