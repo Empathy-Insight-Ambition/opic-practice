@@ -428,6 +428,7 @@ details summary{cursor:pointer;color:var(--sub)}
         <div class="label">소리 · 받아쓰기</div>
         <p id="txVoice"></p>
         <p class="small" id="txDictNote"></p>
+        <div id="txAuto" hidden><p class="small" id="txAutoNote" role="status"></p><div class="row"><button id="txAutoBtn">자동 마이크 켜기</button></div></div>
         <div class="row"><button id="txTest">소리 확인</button></div>
         <div class="mictest" hidden><div class="row"><button class="mtBtn">마이크 테스트</button></div><p class="partial mtLive"></p><p class="small mtRes">시험 전에 마이크가 잘 들리는지 10초 안에 확인해요.</p></div>
       </div>
@@ -1967,7 +1968,7 @@ function buildPrompt(m, q, scr) {
 
 Rules
 - Write all feedback in short Korean (해요체). Start with problems. No praise sentences.
-- The transcript comes from speech-to-text. Articles (a/an/the), plural -s and filler sounds may be misrecognized: for errors that hinge on those, set "sure": false.
+- The transcript comes from speech-to-text. It may have no punctuation or capital letters: never mention that. Articles (a/an/the), plural -s and filler sounds may be misrecognized: for errors that hinge on those, set "sure": false.
 - Natural spoken fillers (you know, I mean, let me see, how can I put this) are good for OPIc; never list them as errors.
 - IGNORE disfluency completely: stuttering, repeated words ("I I"), false starts and self-corrections ("re- um really"), um/uh/mm sounds and pauses. Never mention them in any field. Read the transcript as if they were not there.
 - "errors": every grammar or word-choice mistake, most important first. In "said", quote the words with the stutters, repeats and um/uh removed. Past events must use past tense.
@@ -2489,7 +2490,7 @@ function beep() {
 const TCALLER = "rounded";
 /* 마이크가 켜져 있는 동안 Claude 음성은 거절(busy)돼서 브라우저 음성으로 읽음. 긴 글은 크롬이 중간에 끊어서 문장씩 */
 const canSynth = () => !!(synth && enVoice);
-const micLive = () => !!(dict && dict.active());
+const micLive = () => !!(dict && dict.active() && !dict.auto); /* 브라우저 음성 인식(auto)은 안내 음성과 같이 써도 됨 */
 /* 영어 음성이 없는 화면(Claude 데스크톱 앱 등)용 녹음: audio/index.json = {a|c: {문장: [파일, 시작초, 길이초]}}, tools/make_audio.py로 만듦.
    이게 있으면 마이크를 처음부터 끝까지 켜 둔 채 읽어 줄 수 있음 */
 let clips = null, clipSrc = null; const clipBuf = {};
@@ -2521,13 +2522,13 @@ async function txSay(text, alive, who) {
   try { await speak(text, null, who); } catch (e) {}
   if (alive() && micLive() && canSynth()) await txSynth(text, alive, who); /* 읽는 중에 마이크를 켜면 음성이 끊기니 다시 읽기 */
 }
-async function txCount(label, sec, alive) {
+async function txCount(label, sec, alive, onTick) {
   const box = $("#txClock"); box.hidden = false;
   $("#txClockL").textContent = label;
   const end = Date.now() + sec * 1000;
   while (alive()) {
     const left = Math.max(0, Math.ceil((end - Date.now()) / 1000));
-    $("#txClockV").textContent = txClockFmt(left);
+    $("#txClockV").textContent = txClockFmt(left); if (onTick) onTick(left);
     if (left <= 0) break;
     await txWait(200);
   }
@@ -2541,6 +2542,7 @@ function txMicOn() {
   dictMode = "toeic"; exPart = "";
   return dict.start().then(() => { TX.micFail = 0; }, e => {
     const c = e && e.code; TX.micFail = (TX.micFail || 0) + 1; TX.micTry = c;
+    const l = (TX.micLog || []).slice(-1)[0]; if (l && !l.err) l.err = c || "?"; /* 저절로 다시 켜기가 왜 안 됐는지 기록에 남김 */
     if (c === "not_granted" || c === "unavailable") TX.dictOff = true;
   }).then(txMicShow);
 }
@@ -2555,11 +2557,15 @@ function txMicRetry(ms) {
     txMicOn().then(() => { if (!dict.active() && TX.micTry !== "no_gesture" && TX.micFail < 4) txMicRetry(1500 * TX.micFail); });
   }, ms);
 }
-/* 받아쓰기는 한 번 켜면 몇 분 만에 time_limit으로 끊김 (문서엔 60분이지만 실제론 훨씬 짧음).
-   끊기기 전에 답변 시간이 아닐 때 한 번 누르게 해서 새로 켬. 끊긴 시간은 기억해 두고 그보다 일찍 알려 줌 */
+/* Claude 받아쓰기는 한 번 켜면 60초 만에 time_limit으로 끊김 (문서엔 60분, 2026-12-31 시험 기록으로 확인). 다시 켜려면 꼭 눌러야 함.
+   그래서 "지금 누르면 이 답변이 끝날 때까지 버틸 수 있는 때"에만 눌러 달라고 함. sec = 지금부터 답변이 끝날 때까지 남은 초 */
 const txMicAge = () => TX.micAt ? (Date.now() - TX.micAt) / 1000 : 0;
-const txMicCap = () => Math.max(60, Math.min(+LS.get("txMicCap", 170) || 170, 3500) - 10);
-function txMicNeed(sec) { TX.micSoon = !!(TX.always && dict && dict.active() && txMicAge() + sec > txMicCap()); txMicShow(); }
+const txMicCap = () => Math.max(45, Math.min(+LS.get("txMicCap", 60) || 60, 3500)) - 2;
+function txMicNeed(sec, force) {
+  const on = !!(dict && dict.active()), age = txMicAge();
+  TX.micSoon = !!(TX.always && dict && !TX.dictOff && !TX.renew && (force || sec <= txMicCap()) && (!on || (age > 5 && age + sec > txMicCap())));
+  txMicShow();
+}
 function txMicRenew() { /* 누른 순간에 이어서 불러야 함 */
   TX.renew = true; TX.micSoon = false; dictMode = "toeic";
   dict.stop().catch(() => {});
@@ -2568,9 +2574,10 @@ function txMicRenew() { /* 누른 순간에 이어서 불러야 함 */
 document.addEventListener("visibilitychange", () => { if (!document.hidden) { TX.micFail = 0; txMicRetry(300); } });
 const TXWHY = { hidden: "다른 창이나 탭으로 넘어가서", viewer_stopped: "정지를 눌러서", time_limit: "한 번에 쓸 수 있는 시간이 다 돼서", rate_limited: "다른 곳에서 마이크를 쓰고 있어서", upstream_error: "받아쓰기 연결이 끊겨서" };
 function txMicEnded(reason) {
-  const age = Math.round(txMicAge()); TX.micAt = 0; TX.micSoon = false;
+  const age = Math.round(txMicAge()); TX.micAt = 0;
+  if (TX.auto && reason === "stopped") return; /* 문제마다 저절로 끄는 것 */
   if (reason === "time_limit" && age >= 30) LS.set("txMicCap", age);
-  if (!TX.running || !TX.always || TX.renew) return;
+  if (!TX.running || !(TX.always || TX.auto) || TX.renew) return;
   TX.micHeld = reason === "viewer_stopped"; TX.micWhy = reason || "";
   (TX.micLog = TX.micLog || []).push({ n: TX.items[TX.i] ? TX.items[TX.i].n : 0, phase: TX.phase, reason: reason || "", age });
   TX.micFail = 0; txMicRetry(300);
@@ -2578,16 +2585,18 @@ function txMicEnded(reason) {
 function txMicShow() {
   const b = $("#txMic"); b.hidden = !TX.running || !dict;
   if (b.hidden) return;
-  const on = dict.active(), rec = on && TX.phase === "resp", off = !on && !TX.dictOff && !TX.renew && txMicWanted(), soon = on && !rec && TX.micSoon && !TX.renew;
+  const on = dict.active(), resp = TX.phase === "resp", rec = on && resp, off = resp && !on && !TX.dictOff && !TX.renew, soon = !resp && TX.micSoon && !TX.renew;
   b.className = "txmic" + (rec ? " on" : off || soon ? " off" : "");
   b.textContent = TX.dictOff ? "마이크가 막혀 있어서 받아쓰지 못해요. 끝난 뒤 답변을 붙여넣을 수 있어요."
-    : TX.renew ? "마이크를 새로 켜는 중" : rec ? "● 받아쓰는 중" : soon ? "지금 스페이스바를 한 번 눌러 주세요. 답변 중에 마이크가 꺼지지 않게 새로 켜요." : on ? "마이크 켜짐" : off ? `${TXWHY[TX.micWhy] ? TXWHY[TX.micWhy] + " " : ""}마이크가 꺼졌어요. 스페이스바를 한 번 누르면 이어서 받아써요.` : "답변 시간에 스페이스바를 누르면 받아써요.";
+    : TX.renew ? "마이크를 켜는 중" : rec ? "● 받아쓰는 중" : soon ? "지금 스페이스바를 한 번 눌러 주세요. 이번 답변 동안 마이크가 켜져요."
+    : off ? `${TXWHY[TX.micWhy] ? TXWHY[TX.micWhy] + " " : ""}마이크가 꺼졌어요. 스페이스바를 한 번 누르면 이어서 받아써요.`
+    : TX.auto ? "마이크는 답변 시간에 저절로 켜져요." : TX.always ? "누를 때가 되면 여기가 노랗게 바뀌어요." : "답변 시간에 스페이스바를 누르면 받아써요.";
 }
 const txMicTap = e => {
-  const renew = TX.running && TX.always && dict && dict.active() && TX.phase !== "resp" && TX.phase !== "end" && !TX.renew && (TX.micSoon || txMicAge() > 45);
+  const renew = TX.running && TX.always && dict && dict.active() && TX.phase !== "resp" && TX.phase !== "end" && !TX.renew && TX.micSoon;
   if (!TX.running || !dict || (dict.active() && !renew) || TX.dictOff || !txMicWanted() || (e.target.closest && e.target.closest("#txQuit"))) return;
   if (e.type === "keydown") { if (e.repeat || (e.key !== " " && e.key !== "Enter")) return; e.preventDefault(); }
-  TX.micHeld = false; TX.micTry = ""; TX.micFail = 0; clearTimeout(txMicTimer); if (renew) txMicRenew(); else txMicOn();
+  TX.micHeld = false; TX.micTry = ""; TX.micFail = 0; TX.micSoon = false; clearTimeout(txMicTimer); if (renew) txMicRenew(); else txMicOn();
 };
 $("#txScr").addEventListener("click", txMicTap); document.addEventListener("keydown", txMicTap);
 /* 답변 받아 적기: 첫 마디엔 안내 음성("Begin speaking now.")이 섞여 들어올 수 있어서 떼어 냄 */
@@ -2598,13 +2607,14 @@ function txHear(text) {
   TX.capHead = false; it.transcript = (it.transcript.trim() + " " + text).trim();
 }
 async function txCapEnd() {
+  if (TX.auto) await txStopDict(); /* 끄면서 마지막 말까지 받음 */
   if (micLive()) {
     const t = Date.now();
     while (Date.now() - t < 700 || (exPart.trim() && Date.now() - t < 1800)) await txWait(100);
   }
   if (exPart.trim()) txHear(exPart);
   exPart = ""; TX.cap = null;
-  if (!TX.always) await txStopDict();
+  if (!TX.always && !TX.auto) await txStopDict();
   txMicShow();
 }
 async function txStopDict() {
@@ -2630,13 +2640,13 @@ async function txDirections(type, alive) {
   if (alive()) await txWait(1500);
 }
 /* 실제 시험 순서: "Begin preparing now." → 삐 → 준비 → "Begin speaking now." → 삐 → 답변 */
-async function txPrep(sec, alive) {
+async function txPrep(sec, alive, resp) {
   await txSay("Begin preparing now.", alive); if (!alive()) return;
-  await beep(); await txCount("PREPARATION TIME", sec, alive);
+  await beep(); await txCount("PREPARATION TIME", sec, alive, resp && (left => txMicNeed(left + 3.5 + resp)));
 }
 async function txItem(i, alive) {
   const it = TX.items[i], S = TX.set, head = `Question ${it.n} of 11`;
-  TX.i = i; TX.phase = "show"; txMicNeed({ ra: 0, pic: 0, rq: 15, info: 12, op: 20 }[it.type] + it.prep + it.resp + 8);
+  TX.i = i; TX.phase = "show"; txMicNeed({ ra: 5, pic: 5, rq: 10, info: it.n === 10 ? 17 : 9, op: 15 }[it.type] + it.prep + it.resp + 5);
   const opts = () => { const ul = h("ul", "txopts"); it.opts.forEach(o => ul.append(h("li", null, o))); return ul; };
   const ask = it.en + (it.opts ? " " + it.opts.join(", ") + "." : "");
   if (it.type === "ra") txScreen(head, [h("p", "txtext", it.en)]);
@@ -2654,13 +2664,15 @@ async function txItem(i, alive) {
   }
   if (it.type === "op") { txScreen(head, [h("p", "txtext", it.en), ...(it.opts ? [opts()] : [])]); await txSay(ask, alive); }
   if (!alive()) return;
-  TX.phase = "prep"; TX.micFail = 0; txMicRetry(0); await txPrep(it.prep, alive);
+  TX.phase = "prep"; TX.micFail = 0; txMicRetry(0); await txPrep(it.prep, alive, it.resp);
   if (!alive()) return;
+  txMicNeed(it.resp + 3, true);
   await txSay(it.type === "ra" ? "Begin reading aloud now." : "Begin speaking now.", alive);
   if (!alive()) return;
+  if (TX.auto) txMicOn(); /* 브라우저 음성 인식은 누르지 않아도 켜짐 → 문제마다 켜고 끔 */
   await beep();
   if (!alive()) return;
-  TX.phase = "resp"; it.sec = it.resp; TX.cap = it; TX.capHead = true; txMicShow();
+  TX.phase = "resp"; it.sec = it.resp; TX.cap = it; TX.capHead = !TX.auto; TX.micSoon = false; txMicShow();
   await txCount("RESPONSE TIME", it.resp, alive);
   if (!alive()) return;
   TX.phase = "end";
@@ -2725,7 +2737,7 @@ $("#txGo").onclick = () => {
   if (dict && dict.active()) { dict.stop().catch(() => {}); $("#txDictNote").textContent = "마이크 테스트를 멈췄어요. 시험 시작을 한 번 더 눌러 주세요."; return; }
   const S = TSETS.find(s => s.id === $("#txSet").value) || TSETS[0];
   pickVoice(); /* 음성 목록이 늦게 뜨면 문항마다 마이크를 눌러야 하는 방식이 되니 여기서 한 번 더 확인 */
-  Object.assign(TX, { micLog: [], micFail: 0, micTry: "", micWhy: "", micHeld: false, micAt: 0, micSoon: false, renew: false, running: true, set: S, items: txItems(S), i: 0, at: Date.now(), endedAt: null, reason: null, overall: null, dictOff: false, phase: "", cap: null, capHead: false, always: canLive(), target: $("#txTarget").value });
+  Object.assign(TX, { micLog: [], micFail: 0, micTry: "", micWhy: "", micHeld: false, micAt: 0, micSoon: false, renew: false, running: true, set: S, items: txItems(S), i: 0, at: Date.now(), endedAt: null, reason: null, overall: null, dictOff: false, phase: "", cap: null, capHead: false, always: canLive() && !dict?.auto, auto: !!(dict && dict.auto), target: $("#txTarget").value });
   TX.rec = { id: "t" + TX.at, at: TX.at, endedAt: null, reason: null, setId: S.id, setName: S.name, target: TX.target, overall: null, micLog: TX.micLog, ctx: S.rq.ctx, info: S.info, items: TX.items };
   if (!canSynth() && clips) { clipLoad("common"); clipLoad(S.id); }
   const at = TX.at, mic = TX.always ? txMicOn() : Promise.resolve(); /* 누른 순간에 바로 켜야 함. 앞에 await 넣지 말 것 */
@@ -2750,8 +2762,9 @@ function txSetup() {
   if (!TLEVELS.includes(tg.value)) tg.value = TLEVELS[2];
 }
 function txReadyNote() {
-  $("#txVoice").textContent = dict && !canSynth() && clips ? "녹음된 음성으로 지문 안내와 질문을 읽어 줘요." : dict && canSynth() ? "브라우저 음성으로 지문 안내와 질문을 읽어 줘요. (마이크를 켠 동안엔 Claude 음성을 같이 쓸 수 없어요.)" : ttsCap ? "Claude 음성으로 지문 안내와 질문을 읽어 줘요." : synth ? "브라우저 음성으로 읽어 줘요." : "이 화면에선 소리를 낼 수 없어서 질문을 글자로 보여 줘요.";
-  $("#txDictNote").textContent = dict ? (canLive() ? "시험 시작을 누르면 마이크가 켜져요. 답변 시간에 말한 것만 받아써요. 받아쓰기가 몇 분마다 끊겨서, 노란 안내가 뜨면 스페이스바를 한 번만 눌러 주세요 (파트마다 한 번쯤). 처음 한 번 허용할지 물어봐요. 이어폰을 끼면 안내 음성이 섞이지 않아요." : "답변 시간마다 스페이스바를 누르면 받아써요.") : "이 화면에선 받아쓰기를 못 써요. 녹음해 두었다가 끝난 뒤 받아쓴 글을 붙여넣어 주세요.";
+  txAutoShow();
+  $("#txVoice").textContent = dict && !dict.auto && !canSynth() && clips ? "녹음된 음성으로 지문 안내와 질문을 읽어 줘요." : dict && !dict.auto && canSynth() ? "브라우저 음성으로 지문 안내와 질문을 읽어 줘요. (마이크를 켠 동안엔 Claude 음성을 같이 쓸 수 없어요.)" : ttsCap ? "Claude 음성으로 지문 안내와 질문을 읽어 줘요." : synth ? "브라우저 음성으로 읽어 줘요." : "이 화면에선 소리를 낼 수 없어서 질문을 글자로 보여 줘요.";
+  $("#txDictNote").textContent = dict && dict.auto ? "문제마다 마이크가 저절로 켜지고 꺼져요. 아무것도 안 눌러도 돼요." : dict ? (canLive() ? "답변 시간에 말한 것만 받아써요. 마이크가 한 번에 60초만 켜져서, 노란 안내가 뜰 때마다 스페이스바를 한 번 눌러 주세요 (문제마다 한 번쯤). 처음 한 번 허용할지 물어봐요. 이어폰을 끼면 안내 음성이 섞이지 않아요." : "답변 시간마다 스페이스바를 누르면 받아써요.") : "이 화면에선 받아쓰기를 못 써요. 녹음해 두었다가 끝난 뒤 받아쓴 글을 붙여넣어 주세요.";
 }
 
 /* ---------- 토스 모의고사: 결과 ---------- */
@@ -2781,7 +2794,7 @@ function txPrompt(it, m) {
 
 Rules
 - Write all feedback in short Korean (해요체). Start with problems. No praise sentences.
-- The transcript comes from speech-to-text. Articles (a/an/the), plural -s and filler sounds may be misrecognized: for errors that hinge on those, set "sure": false.
+- The transcript comes from speech-to-text. It may have no punctuation or capital letters: never mention that. Articles (a/an/the), plural -s and filler sounds may be misrecognized: for errors that hinge on those, set "sure": false.
 - IGNORE disfluency completely: stuttering, repeated words, false starts, self-corrections and um/uh. Never mention them.
 - "errors": grammar, word choice and factual mistakes, most important first. In "said", quote the words with stutters removed.
 - "delivery": comments on length, use of the ${it.resp}-second response time and structure for this task.
@@ -2811,7 +2824,8 @@ function txRenderDone() {
   const answered = TX.items.filter(it => countWords(it.transcript) > 0).length;
   const why = TX.reason === "quit" ? "중간에 끝냈어요. " : TX.reason ? "" : "시험 도중에 화면이 닫혔어요. ";
   $("#txInfo").textContent = `${why}${stamp(TX.at)} · ${TX.set.name} · 받아쓴 문항 ${answered} / 11 · 목표 ${TX.target}`;
-  if ((TX.micLog || []).length) $("#txInfo").textContent += ` · 시험 중 마이크 끊김 ${TX.micLog.length}번 (${TX.micLog.map(m => `${m.n}번 ${{ prep: "준비", resp: "답변" }[m.phase] || "안내"}, ${TXWHY[m.reason] || m.reason || "이유 모름"}, ${Math.floor(m.age / 60)}분 ${m.age % 60}초 만에`).join(", ")})`;
+  const cuts = (TX.micLog || []).filter(m => m.phase === "resp");
+  if (cuts.length) $("#txInfo").textContent += ` · 답변 중 마이크 끊김 ${cuts.length}번 (${cuts.map(m => `${m.n}번 ${{ prep: "준비", resp: "답변" }[m.phase] || "안내"}, ${TXWHY[m.reason] || m.reason || "이유 모름"}, ${Math.floor(m.age / 60)}분 ${m.age % 60}초 만에`).join(", ")})`;
   $("#txErr").hidden = true;
   const ov = $("#txOverall"); ov.replaceChildren(); if (TX.overall) renderOverall(TX.overall, ov);
   const box = $("#txItems"); box.replaceChildren();
@@ -3051,7 +3065,98 @@ use("tts").then(t => {
   $("#askSay").hidden = false;
   t.onState(({ state }) => sayLabel(state === "speaking"));
 });
-use("dictation").then(d => {
+/* ---------- 마이크 두 가지 ----------
+   1) 브라우저 음성 인식 (크롬·엣지): 한 번 허용하면 누르지 않아도 켜고 끌 수 있음. Claude 데스크톱 앱에서는 막혀 있음
+   2) Claude 받아쓰기: 켤 때마다 눌러야 하고 60초 만에 끊김
+   아래 micMux가 둘을 같은 모양(start·stop·active·onPartial·onFinal·onState)으로 묶음. auto = 1)을 쓰는 중 */
+function webMic() {
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SR) return null;
+  const P = [], F = [], S = [], fire = (l, e) => l.forEach(x => x(e));
+  let rec = null, st = "idle", want = false, part = "", ok = null, no = null, done = [], fails = 0, code = "", tm = 0;
+  const set = (s, reason) => { st = s; fire(S, reason ? { state: s, reason } : { state: s }); };
+  const settle = () => { if (part.trim()) { const t = part; part = ""; fire(F, { text: " " + t.trim() }); } fire(P, { text: "" }); };
+  const finish = reason => {
+    clearTimeout(tm); want = false; rec = null; settle();
+    const n = no; ok = no = null; set("idle", reason); if (n) n({ code: reason, message: reason });
+    done.splice(0).forEach(x => x());
+  };
+  function open() {
+    const me = rec = new SR(), t0 = Date.now(); let live = false;
+    me.lang = "en-US"; me.continuous = true; me.interimResults = true;
+    me.onstart = () => { if (rec !== me) return; live = true; if (st === "starting") { const o = ok; ok = no = null; set("listening"); if (o) o(); } };
+    me.onresult = e => {
+      if (rec !== me) return; let cur = ""; fails = 0;
+      for (let i = e.resultIndex; i < e.results.length; i++) {
+        const t = e.results[i][0].transcript;
+        if (e.results[i].isFinal) { part = ""; if (t.trim()) fire(F, { text: " " + t.trim() }); } else cur += t;
+      }
+      part = cur; fire(P, { text: cur });
+    };
+    me.onerror = e => { if (rec !== me) return; if (e.error === "not-allowed" || e.error === "service-not-allowed") code = "not_granted"; else if (e.error === "audio-capture") code = "upstream_error"; };
+    me.onend = () => {
+      if (rec !== me) return;
+      if (code) return finish(code);
+      if (!want) return finish("stopped");
+      settle(); /* 말이 없으면 크롬이 혼자 끊음 → 답변 중이면 바로 다시 켬 */
+      fails = live && Date.now() - t0 > 1500 ? 0 : fails + 1;
+      if (fails > 5) return finish("upstream_error");
+      tm = setTimeout(() => { if (rec === me && want) open(); }, 80 * (fails + 1));
+    };
+    try { me.start(); } catch (e) { code = "upstream_error"; finish(code); }
+  }
+  return {
+    start() {
+      if (st === "finishing") return new Promise(x => done.push(x)).then(() => this.start());
+      if (st !== "idle") return Promise.resolve();
+      return new Promise((a, b) => { ok = a; no = b; want = true; code = ""; part = ""; fails = 0; set("starting"); open(); });
+    },
+    stop() {
+      if (st === "idle") return Promise.resolve();
+      const p = new Promise(x => done.push(x)), me = rec; clearTimeout(tm);
+      if (st !== "finishing") {
+        want = false; set("finishing");
+        try { me.stop(); } catch (e) {}
+        tm = setTimeout(() => { if (rec === me) { try { me.abort(); } catch (e) {} finish("stopped"); } }, 2500);
+      }
+      return p;
+    },
+    active: () => st !== "idle", onPartial: x => P.push(x), onFinal: x => F.push(x), onState: x => S.push(x)
+  };
+}
+const web = webMic(), inApp = /Electron|Claude\//i.test(navigator.userAgent);
+let webState = ""; /* 이 화면에서 쓸 수 있는지: granted · prompt · unavailable … */
+function micMux(nat) {
+  const all = [nat, web].filter(Boolean), cur = () => mux.auto ? web : nat || web;
+  const mux = { auto: false, start: () => cur().start(), stop: () => cur().stop(), active: () => all.some(x => x.active()),
+    onPartial: x => all.forEach(a => a.onPartial(x)), onFinal: x => all.forEach(a => a.onFinal(x)), onState: x => all.forEach(a => a.onState(x)) };
+  return mux;
+}
+const webCan = () => !!web && !inApp && webState !== "unavailable";
+function txAutoShow() {
+  const b = $("#txAuto"); b.hidden = !dict || dict.auto; if (b.hidden) return;
+  $("#txAutoBtn").hidden = !webCan();
+  const n = $("#txAutoNote"); if (n.dataset.keep) return;
+  n.textContent = webCan() ? (Date.now() - LS.get("webTry", 0) < 180000 ? "거의 다 됐어요. 버튼을 한 번만 더 눌러 주세요. 크롬이 마이크를 물어보면 허용을 눌러 주세요." : "이 버튼을 켜면 문제마다 마이크가 저절로 켜지고 꺼져요. 처음 한 번만 허용하면 돼요. 말한 소리는 브라우저의 음성 인식(크롬은 구글)으로 보내져요.")
+    : "크롬에서 이 페이지를 열면 문제마다 마이크가 저절로 켜지고 꺼져요. 이 화면에서는 문제마다 한 번씩 눌러야 해요.";
+}
+function webOn(on) { if (dict && !dict.active()) { dict.auto = on; LS.set("webMic", on ? 1 : 0); txReadyNote(); } }
+$("#txAutoBtn").onclick = () => { /* 허용하면 페이지가 한 번 새로고침될 수 있음 */
+  if (!web || !dict || dict.active()) return;
+  const n = $("#txAutoNote"), b = $("#txAutoBtn"); n.dataset.keep = "1"; n.textContent = "마이크를 켜 보는 중이에요. 물어보면 허용을 눌러 주세요."; b.disabled = true;
+  LS.set("webTry", Date.now()); dictMode = "probe";
+  web.start().then(() => web.stop()).then(() => { delete n.dataset.keep; LS.set("webTry", 0); webOn(true); }, e => {
+    n.textContent = e && e.code === "not_granted" ? "마이크가 막혀 있어요. 주소창 왼쪽 아이콘에서 마이크를 허용하고 다시 눌러 주세요. 안 되면 그냥 시험을 시작해도 돼요." : "음성 인식이 켜지지 않았어요. 다시 눌러 보고, 안 되면 그냥 시험을 시작해도 돼요.";
+  }).then(() => { b.disabled = false; });
+};
+use("dictation").then(nat => {
+  const d = nat || (web && !inApp) ? micMux(nat) : null;
+  if (d && web && !inApp && LS.get("webMic", 0)) d.auto = true;
+  use("permissions").then(p => p && p.state ? p.state("speech") : "").then(v => {
+    webState = typeof v === "string" ? v : (v && v.state) || "";
+    if (dict && dict.auto && webState === "unavailable" && !dict.active()) dict.auto = false;
+    if (!TX.running) txReadyNote();
+  }).catch(() => {});
   const btn = $("#recBtn");
   if (!d) { btn.disabled = true; if (!tabPicked) tab("file"); $("#liveNote").textContent = "이 화면에선 바로 말하기를 못 써요. 녹음 파일과 받아쓰기 붙여넣기는 그대로 쓸 수 있어요."; return; }
   dict = d; txReadyNote();
@@ -3063,9 +3168,10 @@ use("dictation").then(d => {
     heard = true; clearTimeout(quiet);
   };
   const show = () => $("#clock").textContent = fmt(acc + (t0 ? (performance.now() - t0) / 1000 : 0));
-  d.onPartial(({ text }) => { if (dictMode === "test") { if (mt) { mt.part = text; mt.box.querySelector(".mtLive").textContent = (mt.text + " " + text).trim(); } return; }
+  d.onPartial(({ text }) => { if (dictMode === "probe") return; if (dictMode === "test") { if (mt) { mt.part = text; mt.box.querySelector(".mtLive").textContent = (mt.text + " " + text).trim(); } return; }
     if (text.trim()) gotWords(); if (dictMode === "exam" || dictMode === "toeic") exPart = text; else $("#partial").textContent = text; });
   d.onFinal(({ text }) => {
+    if (dictMode === "probe") return;
     if (dictMode === "test") {
       if (!mt) return;
       mt.text = (mt.text + " " + text).trim(); mt.part = ""; mt.box.querySelector(".mtLive").textContent = mt.text;
@@ -3084,6 +3190,8 @@ use("dictation").then(d => {
     $("#partial").textContent = ""; refresh();
   });
   d.onState(({ state, reason }) => {
+    if (dictMode === "probe") return;
+    if (state === "idle" && reason === "not_granted" && d.auto) setTimeout(() => webOn(false), 0); /* 허용이 풀림 → 예전 방식으로 */
     if (dictMode === "test") {
       if (!mt) return;
       if (state === "listening") {
