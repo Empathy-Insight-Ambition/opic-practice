@@ -432,7 +432,7 @@ details summary{cursor:pointer;color:var(--sub)}
         <div class="row"><button id="txTest">소리 확인</button></div>
         <div class="mictest" hidden><div class="row"><button class="mtBtn">마이크 테스트</button></div><p class="partial mtLive"></p><p class="small mtRes">시험 전에 마이크가 잘 들리는지 10초 안에 확인해요.</p></div>
       </div>
-      <div class="block"><div class="row"><button class="fill" id="txGo">시험 시작</button></div></div>
+      <div class="block"><div class="row"><button class="fill" id="txGo">시험 시작</button></div><p class="small" id="txGoNote" role="status"></p></div>
     </section>
 
     <section class="step" data-tstep="exam" hidden>
@@ -2733,8 +2733,19 @@ function txReopen(r) {
   $("#txSaved").textContent = "저장된 기록이에요. 피드백을 받거나 답변을 고치면 같이 저장돼요.";
   txRenderDone(); txStep("done"); location.hash = "toeic";
 }
+/* 자동 마이크를 쓸 수 있는 브라우저면 시작 버튼을 누른 순간에 먼저 켜 봄: 허용 창이 시험 중간에 뜨지 않고, 따로 버튼을 안 눌러도 됨.
+   안 되면 (noWeb) 예전 방식. 처음 허용할 땐 페이지가 새로고침될 수 있어서 그때는 시작을 한 번 더 눌러야 함 */
+let noWeb = false;
 $("#txGo").onclick = () => {
   if (dict && dict.active()) { dict.stop().catch(() => {}); $("#txDictNote").textContent = "마이크 테스트를 멈췄어요. 시험 시작을 한 번 더 눌러 주세요."; return; }
+  if (!dict || noWeb || !webCan()) return txStart();
+  const b = $("#txGo"), n = $("#txGoNote"); b.disabled = true; b.textContent = "마이크를 켜는 중"; n.textContent = "마이크를 쓸지 물어보면 허용을 눌러 주세요.";
+  webProbe().then(() => { n.textContent = ""; webOn(true); txStart(); }, () => {
+    noWeb = true; webOn(false);
+    n.textContent = "자동 마이크가 켜지지 않았어요. 시험 시작을 한 번 더 누르면 노란 안내가 뜰 때마다 스페이스바를 누르는 방식으로 봐요. 자동으로 보려면 주소창 왼쪽 아이콘에서 마이크를 허용하고 새로고침해 주세요.";
+  }).then(() => { b.disabled = false; b.textContent = "시험 시작"; });
+};
+function txStart() {
   const S = TSETS.find(s => s.id === $("#txSet").value) || TSETS[0];
   pickVoice(); /* 음성 목록이 늦게 뜨면 문항마다 마이크를 눌러야 하는 방식이 되니 여기서 한 번 더 확인 */
   Object.assign(TX, { micLog: [], micFail: 0, micTry: "", micWhy: "", micHeld: false, micAt: 0, micSoon: false, renew: false, running: true, set: S, items: txItems(S), i: 0, at: Date.now(), endedAt: null, reason: null, overall: null, dictOff: false, phase: "", cap: null, capHead: false, always: canLive() && !dict?.auto, auto: !!(dict && dict.auto), target: $("#txTarget").value });
@@ -2745,7 +2756,7 @@ $("#txGo").onclick = () => {
   history.replaceState(null, "", "#toeic"); route(); txStep("exam");
   txScreen("", [h("p", "txq", "마이크를 켜는 중이에요. 허용할지 물어보면 허용을 눌러 주세요.")], "dir"); txMicShow();
   Promise.race([mic, new Promise(r => setTimeout(r, 45000))]).then(() => { if (TX.running && TX.at === at) txRun(); });
-};
+}
 $("#txQuit").onclick = () => armDelete($("#txQuit"), "시험 그만두기", "한 번 더 누르면 끝내기", () => txEnd("quit"));
 $("#txTest").onclick = () => { if (dict && !canSynth() && clips) txClip("This is a sound check. Begin speaking now.", () => true); else if (hasVoice()) speak("This is a sound check. Begin speaking now."); beep(); };
 $("#txNew").onclick = () => txStep("intro");
@@ -2764,7 +2775,7 @@ function txSetup() {
 function txReadyNote() {
   txAutoShow();
   $("#txVoice").textContent = dict && !dict.auto && !canSynth() && clips ? "녹음된 음성으로 지문 안내와 질문을 읽어 줘요." : dict && !dict.auto && canSynth() ? "브라우저 음성으로 지문 안내와 질문을 읽어 줘요. (마이크를 켠 동안엔 Claude 음성을 같이 쓸 수 없어요.)" : ttsCap ? "Claude 음성으로 지문 안내와 질문을 읽어 줘요." : synth ? "브라우저 음성으로 읽어 줘요." : "이 화면에선 소리를 낼 수 없어서 질문을 글자로 보여 줘요.";
-  $("#txDictNote").textContent = dict && dict.auto ? "문제마다 마이크가 저절로 켜지고 꺼져요. 아무것도 안 눌러도 돼요." : dict ? (canLive() ? "답변 시간에 말한 것만 받아써요. 마이크가 한 번에 60초만 켜져서, 노란 안내가 뜰 때마다 스페이스바를 한 번 눌러 주세요 (문제마다 한 번쯤). 처음 한 번 허용할지 물어봐요. 이어폰을 끼면 안내 음성이 섞이지 않아요." : "답변 시간마다 스페이스바를 누르면 받아써요.") : "이 화면에선 받아쓰기를 못 써요. 녹음해 두었다가 끝난 뒤 받아쓴 글을 붙여넣어 주세요.";
+  $("#txDictNote").textContent = dict && (dict.auto || (webCan() && !noWeb)) ? "문제마다 마이크가 저절로 켜지고 꺼져요. 아무것도 안 눌러도 돼요." : dict ? (canLive() ? "답변 시간에 말한 것만 받아써요. 마이크가 한 번에 60초만 켜져서, 노란 안내가 뜰 때마다 스페이스바를 한 번 눌러 주세요 (문제마다 한 번쯤). 처음 한 번 허용할지 물어봐요. 이어폰을 끼면 안내 음성이 섞이지 않아요." : "답변 시간마다 스페이스바를 누르면 받아써요.") : "이 화면에선 받아쓰기를 못 써요. 녹음해 두었다가 끝난 뒤 받아쓴 글을 붙여넣어 주세요.";
 }
 
 /* ---------- 토스 모의고사: 결과 ---------- */
@@ -3137,15 +3148,15 @@ function txAutoShow() {
   const b = $("#txAuto"); b.hidden = !dict || dict.auto; if (b.hidden) return;
   $("#txAutoBtn").hidden = !webCan();
   const n = $("#txAutoNote"); if (n.dataset.keep) return;
-  n.textContent = webCan() ? (Date.now() - LS.get("webTry", 0) < 180000 ? "거의 다 됐어요. 버튼을 한 번만 더 눌러 주세요. 크롬이 마이크를 물어보면 허용을 눌러 주세요." : "이 버튼을 켜면 문제마다 마이크가 저절로 켜지고 꺼져요. 처음 한 번만 허용하면 돼요. 말한 소리는 브라우저의 음성 인식(크롬은 구글)으로 보내져요.")
+  n.textContent = webCan() ? (Date.now() - LS.get("webTry", 0) < 180000 ? "허용했으면 이제 시험 시작만 누르면 돼요." : "시험 시작을 누르면 자동 마이크도 같이 켜져요. 처음엔 마이크를 허용해 주세요. 화면이 새로고침되면 시험 시작을 한 번 더 누르면 돼요. 말한 소리는 브라우저의 음성 인식(크롬은 구글)으로 보내져요.")
     : "크롬에서 이 페이지를 열면 문제마다 마이크가 저절로 켜지고 꺼져요. 이 화면에서는 문제마다 한 번씩 눌러야 해요.";
 }
+const webProbe = () => { LS.set("webTry", Date.now()); dictMode = "probe"; return web.start().then(() => web.stop()).then(() => { LS.set("webTry", 0); }); };
 function webOn(on) { if (dict && !dict.active()) { dict.auto = on; LS.set("webMic", on ? 1 : 0); txReadyNote(); } }
 $("#txAutoBtn").onclick = () => { /* 허용하면 페이지가 한 번 새로고침될 수 있음 */
   if (!web || !dict || dict.active()) return;
   const n = $("#txAutoNote"), b = $("#txAutoBtn"); n.dataset.keep = "1"; n.textContent = "마이크를 켜 보는 중이에요. 물어보면 허용을 눌러 주세요."; b.disabled = true;
-  LS.set("webTry", Date.now()); dictMode = "probe";
-  web.start().then(() => web.stop()).then(() => { delete n.dataset.keep; LS.set("webTry", 0); webOn(true); }, e => {
+  webProbe().then(() => { delete n.dataset.keep; noWeb = false; webOn(true); }, e => {
     n.textContent = e && e.code === "not_granted" ? "마이크가 막혀 있어요. 주소창 왼쪽 아이콘에서 마이크를 허용하고 다시 눌러 주세요. 안 되면 그냥 시험을 시작해도 돼요." : "음성 인식이 켜지지 않았어요. 다시 눌러 보고, 안 되면 그냥 시험을 시작해도 돼요.";
   }).then(() => { b.disabled = false; });
 };
@@ -3155,6 +3166,7 @@ use("dictation").then(nat => {
   use("permissions").then(p => p && p.state ? p.state("speech") : "").then(v => {
     webState = typeof v === "string" ? v : (v && v.state) || "";
     if (dict && dict.auto && webState === "unavailable" && !dict.active()) dict.auto = false;
+    if (dict && web && !inApp && webState === "granted" && !dict.active() && !TX.running && !EX.running) dict.auto = true;
     if (!TX.running) txReadyNote();
   }).catch(() => {});
   const btn = $("#recBtn");
