@@ -404,6 +404,31 @@
 "t14",
 50.603,
 13.077
+],
+"Imagine that a car magazine is doing research in your country. You have agreed to participate in a telephone interview about driving.": [
+"t15",
+0.0,
+7.829
+],
+"When did you learn to drive, and how often do you drive these days?": [
+"t15",
+8.229,
+3.712
+],
+"Do you think people in your city will use their cars less in the future? Why or why not?": [
+"t15",
+12.341,
+5.184
+],
+"If you were going to buy a car, which of the following would you care about the most? Why? Safety, Low fuel costs, The way it looks.": [
+"t15",
+17.925,
+7.851
+],
+"Do you agree or disagree with the following statement? Buying clothes on the Internet is better than buying them at a store. Give specific reasons and examples to support your opinion.": [
+"t15",
+49.835,
+11.136
 ]
 },
 "c": {
@@ -686,6 +711,26 @@
 "t14",
 45.531,
 4.672
+],
+"Hello, I'm planning to go to the film festival this Saturday, and I have a few questions about it.": [
+"t15",
+26.176,
+5.845
+],
+"Where will the festival take place, and how much is a ticket for one film?": [
+"t15",
+32.421,
+4.885
+],
+"I heard that the documentary starts at three P.M. Is that right?": [
+"t15",
+37.707,
+4.8
+],
+"I love comedies. Could you tell me all the details about the comedies that will be shown on Saturday?": [
+"t15",
+42.907,
+6.528
 ]
 }
 }

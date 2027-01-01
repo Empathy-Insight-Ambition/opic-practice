@@ -2219,7 +2219,9 @@ const PHOTOS = {
   lobby: "A hotel lobby. In the middle, a female receptionist with long dark hair is standing behind a wooden front desk and handing a key card to a guest. On the right, a man with glasses in a dark gray jacket is taking the card. On the left side of the desk, another man with glasses in a gray suit is standing with two blue suitcases. On the far left, a woman in an orange sweater is sitting on a gray sofa and reading a magazine. There is a tall green plant next to the sofa, and there is a clock on the wall.",
   clothes: "Inside a clothing store. On the left, a woman with long hair in a yellow sweater is standing in front of a tall mirror and holding up a red sweater. On the right, a male store clerk with a beard in a white shirt and a blue apron is hanging up a dark jacket. In front of them, there is a round white table with many folded clothes in different colors. In the background, many jackets are hanging on the racks, and there are black bags and shoes on the shelves.",
   busker: "A public square in an old city. On the left, a man with a brown hat and a denim jacket is playing the guitar and singing in front of a microphone. There is an open guitar case on the ground next to him. On the right, a woman with long wavy hair in a red coat is taking a video of him with her phone. Next to her, a man in a green jacket is holding a cup of coffee and watching the performance. In the background, there is a large stone fountain, some people and old buildings.",
-  clinic: "A doctor's office. On the right, a male doctor with glasses in a white coat is sitting at a desk and writing something on a clipboard. In the middle, a female patient with long dark hair in a yellow sweater is sitting across from him with her back to the camera. On the left, a nurse with a ponytail in light blue clothes is standing and holding a bottle of medicine. There is a computer on the desk, an eye chart on the wall, a wooden cabinet, and some green plants."
+  clinic: "A doctor's office. On the right, a male doctor with glasses in a white coat is sitting at a desk and writing something on a clipboard. In the middle, a female patient with long dark hair in a yellow sweater is sitting across from him with her back to the camera. On the left, a nurse with a ponytail in light blue clothes is standing and holding a bottle of medicine. There is a computer on the desk, an eye chart on the wall, a wooden cabinet, and some green plants.",
+  teahouse: "Inside a cozy cafe. On the right, a man with short curly brown hair in a light green shirt is sitting at a wooden table and reading a newspaper. In the middle, a woman with long dark hair in a cream sweater is sitting at the next table and drinking from a white cup. On the left, a male waiter with curly hair in a white shirt and a black apron is standing and wiping the table with a cloth. There is a croissant on a white plate on each table. In the background, there are some green plants on a wooden shelf, two lamps hanging from the ceiling, and some empty tables and chairs.",
+  waitingroom: "An office waiting room. On the left, a woman with glasses and brown hair in a light blue sweater is sitting in a gray armchair and reading a magazine. In the middle, a woman with short blonde hair in a white blouse and black pants is standing and watering a green plant on a small white round table. On the right, a man with a beard in a dark blue suit is sitting in a gray armchair and talking on his phone. He has a laptop on his lap. In the background, there is a large picture of green hills on the wall and a water dispenser."
 };
 const tPicHtml = k => `<img src="photo/${k}.jpg" alt="사진 묘사 문제 사진" width="1000" height="750">`;
 
@@ -2473,7 +2475,25 @@ const TSETS = [
       qs: ["What time does my flight to Denver leave, and what is the flight number?",
         "I believe I'm giving the sales presentation on Tuesday. Is that correct?",
         "Could you tell me about everything on my schedule for Tuesday, May eleventh?"] },
-    op: "If you were looking for a new home, which of the following would be the most important to you? Choose one and give specific reasons and examples to support your opinion.", opOpts: ["A short trip to work", "Cheap rent", "A quiet area"] }
+    op: "If you were looking for a new home, which of the following would be the most important to you? Choose one and give specific reasons and examples to support your opinion.", opOpts: ["A short trip to work", "Cheap rent", "A quiet area"] },
+  { id: "t15", by: "토스 트레이너", no: 11, name: "토스 트레이너 11회 (카페 · 대기실 / 운전 / 영화제)",
+    ra: ["Good afternoon, everyone, and thank you for flying with us on Flight 382 to Singapore. We expect to land in about six hours and twenty minutes. Before we take off, please fasten your seat belt, put your bags under the seat in front of you, and turn off your laptop computers. Dinner and drinks will be served about one hour after we leave.",
+      "Good morning, and welcome to this year's Green City Conference. I am very happy to introduce our first speaker, Dr. Martin Hayes. Dr. Hayes teaches city planning at Lakeview University, and he has written many popular articles about parks, public transportation, and clean energy. This morning, he will share some simple ideas that can make our cities better. Please give him a warm welcome."],
+    pics: ["teahouse", "waitingroom"],
+    rq: { ctx: "Imagine that a car magazine is doing research in your country. You have agreed to participate in a telephone interview about driving.",
+      qs: ["When did you learn to drive, and how often do you drive these days?",
+        "Do you think people in your city will use their cars less in the future? Why or why not?",
+        "If you were going to buy a car, which of the following would you care about the most? Why?"],
+      opts: ["Safety", "Low fuel costs", "The way it looks"] },
+    info: { title: "Riverside Film Festival", sub: ["Saturday, June 14 · Harbor Arts Center", "Tickets: $9 per film (students: $6)"],
+      head: ["Time", "Film", "Type", "Place"],
+      rows: [["11:00 A.M.", "My Noisy Neighbors", "Comedy", "Theater 1"], ["1:15 P.M.", "Under the Ice", "Documentary", "Theater 2"], ["3:00 P.M.", "The Last Letter", "Drama", "Theater 1"],
+        ["5:30 P.M.", "Grandpa's New Phone (talk with the director after the film)", "Comedy", "Theater 2"], ["8:00 P.M.", "Night Train", "Action", "Theater 1"]],
+      intro: "Hello, I'm planning to go to the film festival this Saturday, and I have a few questions about it.",
+      qs: ["Where will the festival take place, and how much is a ticket for one film?",
+        "I heard that the documentary starts at three P.M. Is that right?",
+        "I love comedies. Could you tell me all the details about the comedies that will be shown on Saturday?"] },
+    op: "Do you agree or disagree with the following statement? Buying clothes on the Internet is better than buying them at a store. Give specific reasons and examples to support your opinion." }
 ];
 const TLEVELS = ["IM3 (130점)", "IH (140~150점)", "AL (160~170점)", "AM (180~190점)"];
 const TPART = { ra: "Read a Text Aloud", pic: "Describe a Picture", rq: "Respond to Questions", info: "Respond to Questions Using Information Provided", op: "Express an Opinion" };
