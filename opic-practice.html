@@ -2220,7 +2220,7 @@ const PHOTOS = {
   clothes: "Inside a clothing store. On the left, a woman with long hair in a yellow sweater is standing in front of a tall mirror and holding up a red sweater. On the right, a male store clerk with a beard in a white shirt and a blue apron is hanging up a dark jacket. In front of them, there is a round white table with many folded clothes in different colors. In the background, many jackets are hanging on the racks, and there are black bags and shoes on the shelves.",
   busker: "A public square in an old city. On the left, a man with a brown hat and a denim jacket is playing the guitar and singing in front of a microphone. There is an open guitar case on the ground next to him. On the right, a woman with long wavy hair in a red coat is taking a video of him with her phone. Next to her, a man in a green jacket is holding a cup of coffee and watching the performance. In the background, there is a large stone fountain, some people and old buildings.",
   clinic: "A doctor's office. On the right, a male doctor with glasses in a white coat is sitting at a desk and writing something on a clipboard. In the middle, a female patient with long dark hair in a yellow sweater is sitting across from him with her back to the camera. On the left, a nurse with a ponytail in light blue clothes is standing and holding a bottle of medicine. There is a computer on the desk, an eye chart on the wall, a wooden cabinet, and some green plants.",
-  teahouse: "Inside a cozy cafe. On the right, a man with short curly brown hair in a light green shirt is sitting at a wooden table and reading a newspaper. In the middle, a woman with long dark hair in a cream sweater is sitting at the next table and drinking from a white cup. On the left, a male waiter with curly hair in a white shirt and a black apron is standing and wiping the table with a cloth. There is a croissant on a white plate on each table. In the background, there are some green plants on a wooden shelf, two lamps hanging from the ceiling, and some empty tables and chairs.",
+  teahouse: "Inside a cozy cafe. On the right, a man with short curly brown hair and a light beard in a light green shirt is sitting at a wooden table and reading a newspaper. In the middle, a woman with long dark hair in a cream sweater is sitting at the next table and drinking from a white cup. On the left, a male waiter with curly hair in a white shirt and a black apron is standing and wiping the table with a cloth. There is a croissant on a white plate on each table. In the background, there are some green plants on a wooden shelf, two lamps hanging from the ceiling, and some empty tables and chairs.",
   waitingroom: "An office waiting room. On the left, a woman with glasses and brown hair in a light blue sweater is sitting in a gray armchair and reading a magazine. In the middle, a woman with short blonde hair in a white blouse and black pants is standing and watering a green plant on a small white round table. On the right, a man with a beard in a dark blue suit is sitting in a gray armchair and talking on his phone. He has a laptop on his lap. In the background, there is a large picture of green hills on the wall and a water dispenser."
 };
 const tPicHtml = k => `<img src="photo/${k}.jpg" alt="사진 묘사 문제 사진" width="1000" height="750">`;
@@ -2891,6 +2891,14 @@ function txReadyNote() {
 }
 
 /* ---------- 토스 모의고사: 결과 ---------- */
+/* 사진 묘사는 실제 채점처럼: 작은 차이는 넘어가고, 스크립트는 30초에 말할 수 있는 5문장 */
+const PICRULES = `- Picture task: the lines below override the rules above. Be as lenient as a real rater. "errors" holds at most 3 items: only broken grammar (for example "there is a man is reading"), words that make the meaning unclear, or a clearly wrong main action or place. If there are none, use an empty array.
+- NEVER list these as errors, checks or score reasons: a close color or clothing word (white for cream, shirt for blouse, T-shirt for sweater), hair or beard details, a natural guess (coffee in a cafe), "I think this picture was taken", "I can see", plain words like nice, a slightly different position, or details and people the learner left out.
+- "can't see" in the transcript is almost always a misheard "can see": ignore it.
+- "delivery": at most 2 comments. Mention the background or extra objects only if the answer was clearly too short.
+- "ih": exactly these 5 items: 장소 말하기, 눈에 띄는 사람 2명의 동작, 위치 표현, 문장 구조, 끝까지 말하기.
+- "script": exactly 5 sentences, 12 words or fewer each, 50 words or fewer in total, easy words this learner already uses. Order: place, person 1, person 2, other people or objects, closing impression.
+`;
 function txPrompt(it, m) {
   const S = TX.set, tgt = TX.target;
   const ctx = it.type === "ra" ? `Passage to read aloud:\n"""\n${it.en}\n"""`
@@ -2900,19 +2908,19 @@ function txPrompt(it, m) {
     : `Question: ${it.en}${it.opts ? "\nOptions: " + it.opts.join(" / ") : ""}`;
   const focus = {
     ra: "pronunciation, word stress, pausing at commas and periods, intonation for lists (rise, rise, fall) and questions, and skipped or added words. Compare the transcript with the passage word by word and list skipped, added or changed words as errors with \"sure\": false. Speech-to-text cleans up pronunciation, so never say the pronunciation was good; in \"delivery\" name the 3-5 words in this passage Korean learners most often mispronounce or mis-stress and how to say them.",
-    pic: "first sentence naming the place, then the people and what each is doing in the present progressive, location phrases (on the left, in the background), clothing and objects, and a closing impression. Scored on grammar, vocabulary and cohesion. Point out details in the picture the learner missed.",
+    pic: "first sentence naming the place, then the two most noticeable people with a location phrase and what each is doing in the present progressive, then one sentence on other people or objects, and a short closing impression. Real raters judge the whole answer: is it easy to follow, are the main features there, is the last sentence finished? They do not check details one by one.",
     rq: it.n === 7 ? "an answer or opinion in the first sentence, two reasons with a short example, and a closing line within 30 seconds." : "a direct answer in the first sentence that reuses the question's words, then one reason or detail, within 15 seconds.",
     info: "accuracy against the information on the screen (times, places, prices, names). Natural ways to say times and prices. If the question contains a wrong assumption, politely correct it (I'm sorry, but ...). For a question asking for all items, list every matching item in order (First, ... Second, ...). Any wrong fact is an error.",
     op: "a clear opinion in the first sentence, two reasons, a concrete personal example, and a conclusion, within 60 seconds. Scored 0-5 on grammar, vocabulary, cohesion and relevance."
   }[it.type];
   const scale = {
     ra: "",
-    pic: "0-3. 3 = main features described, easy to follow, coherent. 2 = connected to the picture but meaning unclear in places, limited vocabulary or structures. 1 = barely intelligible or very limited.",
+    pic: "0-3. 3 = main features described, easy to follow, coherent; small slips and missing details are fine. 2 = connected to the picture but meaning unclear in places, limited vocabulary or structures. 1 = barely intelligible or very limited.",
     rq: "0-3. 3 = full, relevant answer to every part of the question, fitting words and structures. 2 = partly effective: incomplete, or needs some effort to follow. 1 = does not really answer.",
     info: "0-3. 3 = full and accurate information, turned into natural spoken sentences. 2 = incomplete or partly wrong, mixed with irrelevant details, or just reads the written notes aloud. 1 = does not answer.",
     op: "0-5. 5 = clear opinion with well developed reasons and details, linked ideas, good control of basic and complex structures. 4 = clear opinion with reasons explained, though not fully developed. 3 = opinion with at least one reason but little or repeated explanation, mostly basic sentences. 2 = opinion with missing or incoherent support. 1 = only repeats the prompt or single words."
   }[it.type];
-  const words = { pic: "55-75", rq: it.n === 7 ? "60-80" : "25-40", info: it.n === 10 ? "50-75" : "20-35", op: "120-150" }[it.type];
+  const words = { pic: "40-50", rq: it.n === 7 ? "60-80" : "25-40", info: it.n === 10 ? "50-75" : "20-35", op: "120-150" }[it.type];
   return `You are a TOEIC Speaking coach for a Korean learner aiming for ${tgt}. Analyze ONE spoken answer and reply with JSON only.
 
 Rules
@@ -2925,7 +2933,7 @@ Rules
 - Focus for this task: ${focus}
 ${scale ? `- Rating scale: ${scale}\n- Start "summary" with the estimated score in the form "예상 2/${it.type === "op" ? 5 : 3}점 · ", judging only from the transcript (pronunciation is not included), then the one change that would raise it by a point.\n` : ""}- "script": ${it.type === "ra" ? "an empty array." : `a model answer for THIS learner at ${tgt}. Keep their ideas when they are usable, fix grammar, about ${words} words so it fits the time. One sentence per item with a natural Korean translation in "ko". Use "I would", never "I'd".`}
 - "expressions": an empty array.
-
+${it.type === "pic" ? PICRULES : ""}
 Task: Question ${it.n} of 11 · ${TPART[it.type]}
 ${ctx}
 Measured: response time ${it.resp} s, ${m.words} words
@@ -2995,7 +3003,7 @@ $("#txAll").onclick = async () => {
   if (!sample) return;
   const rec = TX.rec, btn = $("#txAll"); btn.disabled = true; btn.textContent = "분석 중…"; $("#txErr").hidden = true;
   const lines = TX.items.map(it => `Q${it.n} (${TPART[it.type]}, ${it.resp} s): ${it.type === "pic" ? "[picture: " + PHOTOS[it.pic] + "]" : it.en}\nAnswer: ${clean(it.transcript || "") || "(no response)"}`).join("\n\n");
-  const prompt = `You are a TOEIC Speaking rater. A Korean learner aiming for ${TX.target} took a full 11-question practice test. Transcripts come from speech-to-text, so pronunciation cannot be judged and disfluency should be ignored. Questions 8-10 were about this information:\n${infoText(TX.set.info)}\n\n${lines}\n\nEstimate the TOEIC Speaking grade on the current scale (AH 200, AM 180-190, AL 160-170, IH 140-150, IM3 130, IM2 120, IM1 110, IL 90-100, NH 60-80, NM/NL 0-50; do not use the old Level 1-8 scale) and reply with JSON only, all text in short Korean (해요체), problems first, no praise:\n{"estimate":"IH (140~150점)","why":"근거 2-3문장","top":["가장 큰 문제 3개"],"per":[{"n":1,"note":"문항별 한 줄"}],"next":"다음 연습 한두 문장"}`;
+  const prompt = `You are a TOEIC Speaking rater. A Korean learner aiming for ${TX.target} took a full 11-question practice test. Transcripts come from speech-to-text, so pronunciation cannot be judged and disfluency should be ignored. For the pictures (Questions 3-4), judge like a real rater: clear main features are enough, and never criticize a close color or clothing word, a natural guess, or small details left out. Questions 8-10 were about this information:\n${infoText(TX.set.info)}\n\n${lines}\n\nEstimate the TOEIC Speaking grade on the current scale (AH 200, AM 180-190, AL 160-170, IH 140-150, IM3 130, IM2 120, IM1 110, IL 90-100, NH 60-80, NM/NL 0-50; do not use the old Level 1-8 scale) and reply with JSON only, all text in short Korean (해요체), problems first, no praise:\n{"estimate":"IH (140~150점)","why":"근거 2-3문장","top":["가장 큰 문제 3개"],"per":[{"n":1,"note":"문항별 한 줄"}],"next":"다음 연습 한두 문장"}`;
   try {
     const r = await sample.json(prompt, { modelTier: "default" });
     if (!r || typeof r !== "object") throw { message: "답이 비어 있어요. 다시 눌러 주세요." };
