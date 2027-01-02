@@ -2899,6 +2899,29 @@ const PICRULES = `- Picture task: the lines below override the rules above. Be a
 - "ih": exactly these 5 items: 장소 말하기, 눈에 띄는 사람 2명의 동작, 위치 표현, 문장 구조, 끝까지 말하기.
 - "script": exactly 5 sentences, 12 words or fewer each, 50 words or fewer in total, easy words this learner already uses. Order: place, person 1, person 2, other people or objects, closing impression.
 `;
+/* 5~11번도 실제 채점처럼: 진짜 틀린 것만 잡고, 질문에 다 답했으면 짧아도 만점 */
+const SPKIH = {
+  rq: "질문에 모두 답하기, 이유나 설명 하나, 알아듣기 쉬운 문장, 끝까지 말하기",
+  rq7: "의견 말하기, 이유와 설명, 알아듣기 쉬운 문장, 끝까지 말하기",
+  info: "질문에 모두 답하기, 시간·장소·숫자 정확히, 문장으로 말하기, 끝까지 말하기",
+  op: "의견 말하기, 이유, 구체적인 경험이나 예시, 문장 연결, 끝까지 말하기"
+};
+const SPKSCORE = {
+  rq: `Give 3 when every part of the question is answered in clear sentences, even if the answer is only one or two short sentences with a small slip. Give 2 only when a part is unanswered, the answer stops in the middle, or a listener would have to guess the meaning.`,
+  rq7: `Give 3 when there is a clear choice and its reasons are explained enough to follow (two short reasons, or one reason with a detail or example). A closing line is not required. Give 2 when a reason is only named and not explained, the same idea is just repeated, or the answer stops in the middle.`,
+  info: `Give 3 when every fact the caller asked for is given correctly in understandable sentences. Short is fine, and extra correct facts from the screen are fine. Give 2 when one asked fact is wrong or missing, or the answer is only a list of notes with no sentences. A wrong time, date, price, place or name is always an error.`,
+  op: `Give 4 when the opinion is clear and at least one reason is explained with a detail or experience, even with several small grammar slips. Give 5 when it is also well developed to the end. Give 3 when the reasons are only named or repeated.`
+};
+const spkRules = it => { const k = it.type === "rq" && it.n === 7 ? "rq7" : it.type; return `- Questions 5-11: the lines below override the rules above. Be as fair as a real rater: they judge the whole answer once by ear, not sentence by sentence.
+- "errors" holds at most 3 items, and only these: grammar a listener would really notice (for example "there is a woman is reading", "I go" for a past event, "will held"), a word that changes the meaning, a wrong fact, or a sentence left unfinished. If there are none, use an empty array.
+- NEVER list something that is already correct. If "why" would say "틀린 건 아니지만", "문법은 맞지만" or "더 자연스러워요", leave it out. Do not list plain words (really, great, thing), a missing detail, a repeated word, "for me" or "to me", a missing "First" or "Second", or a polite phrase you would word differently ("I'm afraid", "I'm sorry, but" and "you have the wrong information" are all fine).
+- Speech-to-text mishears this learner. When a word sounds like the right word and the right word fits the context (live for leave, could get for cook, can't for can, Mets for mats, campaign for camping, where for wear), treat it as the right word: not an error, and it never lowers the score. You may name one such word in "delivery" as a pronunciation check. Numbers written as 11:00 a.m. or $9 are only how speech-to-text writes them. A number that differs from the screen is still a wrong fact.
+- Score: ${SPKSCORE[k]} Do not lower the score for a low word count, unused time, a missing closing line or small grammar slips. Do not raise it when something asked for is missing or wrong.
+- "summary": if the score is already the maximum, give one small optional tip after it instead of a problem.
+- "delivery": at most 2 comments. Never give a target number of words.
+- "ih": exactly these items: ${SPKIH[k]}. "ok" is false only when it is clearly missing or wrong.
+- "script": keep the learner's own sentences and ideas wherever they work, and only repair and complete them. Short, easy sentences this learner can really say in ${it.resp} seconds.
+`; };
 function txPrompt(it, m) {
   const S = TX.set, tgt = TX.target;
   const ctx = it.type === "ra" ? `Passage to read aloud:\n"""\n${it.en}\n"""`
@@ -2909,9 +2932,9 @@ function txPrompt(it, m) {
   const focus = {
     ra: "pronunciation, word stress, pausing at commas and periods, intonation for lists (rise, rise, fall) and questions, and skipped or added words. Compare the transcript with the passage word by word and list skipped, added or changed words as errors with \"sure\": false. Speech-to-text cleans up pronunciation, so never say the pronunciation was good; in \"delivery\" name the 3-5 words in this passage Korean learners most often mispronounce or mis-stress and how to say them.",
     pic: "first sentence naming the place, then the two most noticeable people with a location phrase and what each is doing in the present progressive, then one sentence on other people or objects, and a short closing impression. Real raters judge the whole answer: is it easy to follow, are the main features there, is the last sentence finished? They do not check details one by one.",
-    rq: it.n === 7 ? "an answer or opinion in the first sentence, two reasons with a short example, and a closing line within 30 seconds." : "a direct answer in the first sentence that reuses the question's words, then one reason or detail, within 15 seconds.",
-    info: "accuracy against the information on the screen (times, places, prices, names). Natural ways to say times and prices. If the question contains a wrong assumption, politely correct it (I'm sorry, but ...). For a question asking for all items, list every matching item in order (First, ... Second, ...). Any wrong fact is an error.",
-    op: "a clear opinion in the first sentence, two reasons, a concrete personal example, and a conclusion, within 60 seconds. Scored 0-5 on grammar, vocabulary, cohesion and relevance."
+    rq: it.n === 7 ? "an answer or opinion in the first sentence, with reasons explained by a short detail or example, within 30 seconds." : "a direct answer to every part of the question, then one reason or detail if time allows, within 15 seconds.",
+    info: "accuracy against the information on the screen (times, places, prices, names). Natural ways to say times and prices. If the question contains a wrong assumption, politely correct it in any polite way. For a question asking for all items, give every matching item. Any wrong fact is an error.",
+    op: "a clear opinion, reasons that are explained, and a concrete personal example, within 60 seconds. Scored 0-5 on grammar, vocabulary, cohesion and relevance."
   }[it.type];
   const scale = {
     ra: "",
@@ -2920,7 +2943,7 @@ function txPrompt(it, m) {
     info: "0-3. 3 = full and accurate information, turned into natural spoken sentences. 2 = incomplete or partly wrong, mixed with irrelevant details, or just reads the written notes aloud. 1 = does not answer.",
     op: "0-5. 5 = clear opinion with well developed reasons and details, linked ideas, good control of basic and complex structures. 4 = clear opinion with reasons explained, though not fully developed. 3 = opinion with at least one reason but little or repeated explanation, mostly basic sentences. 2 = opinion with missing or incoherent support. 1 = only repeats the prompt or single words."
   }[it.type];
-  const words = { pic: "40-50", rq: it.n === 7 ? "60-80" : "25-40", info: it.n === 10 ? "50-75" : "20-35", op: "120-150" }[it.type];
+  const words = { pic: "40-50", rq: it.n === 7 ? "50-65" : "20-30", info: it.n === 10 ? "45-60" : "15-30", op: "90-115" }[it.type];
   return `You are a TOEIC Speaking coach for a Korean learner aiming for ${tgt}. Analyze ONE spoken answer and reply with JSON only.
 
 Rules
@@ -2933,7 +2956,7 @@ Rules
 - Focus for this task: ${focus}
 ${scale ? `- Rating scale: ${scale}\n- Start "summary" with the estimated score in the form "예상 2/${it.type === "op" ? 5 : 3}점 · ", judging only from the transcript (pronunciation is not included), then the one change that would raise it by a point.\n` : ""}- "script": ${it.type === "ra" ? "an empty array." : `a model answer for THIS learner at ${tgt}. Keep their ideas when they are usable, fix grammar, about ${words} words so it fits the time. One sentence per item with a natural Korean translation in "ko". Use "I would", never "I'd".`}
 - "expressions": an empty array.
-${it.type === "pic" ? PICRULES : ""}
+${it.type === "pic" ? PICRULES : it.type === "ra" ? "" : spkRules(it)}
 Task: Question ${it.n} of 11 · ${TPART[it.type]}
 ${ctx}
 Measured: response time ${it.resp} s, ${m.words} words
@@ -3003,7 +3026,7 @@ $("#txAll").onclick = async () => {
   if (!sample) return;
   const rec = TX.rec, btn = $("#txAll"); btn.disabled = true; btn.textContent = "분석 중…"; $("#txErr").hidden = true;
   const lines = TX.items.map(it => `Q${it.n} (${TPART[it.type]}, ${it.resp} s): ${it.type === "pic" ? "[picture: " + PHOTOS[it.pic] + "]" : it.en}\nAnswer: ${clean(it.transcript || "") || "(no response)"}`).join("\n\n");
-  const prompt = `You are a TOEIC Speaking rater. A Korean learner aiming for ${TX.target} took a full 11-question practice test. Transcripts come from speech-to-text, so pronunciation cannot be judged and disfluency should be ignored. For the pictures (Questions 3-4), judge like a real rater: clear main features are enough, and never criticize a close color or clothing word, a natural guess, or small details left out. Questions 8-10 were about this information:\n${infoText(TX.set.info)}\n\n${lines}\n\nEstimate the TOEIC Speaking grade on the current scale (AH 200, AM 180-190, AL 160-170, IH 140-150, IM3 130, IM2 120, IM1 110, IL 90-100, NH 60-80, NM/NL 0-50; do not use the old Level 1-8 scale) and reply with JSON only, all text in short Korean (해요체), problems first, no praise:\n{"estimate":"IH (140~150점)","why":"근거 2-3문장","top":["가장 큰 문제 3개"],"per":[{"n":1,"note":"문항별 한 줄"}],"next":"다음 연습 한두 문장"}`;
+  const prompt = `You are a TOEIC Speaking rater. A Korean learner aiming for ${TX.target} took a full 11-question practice test. Transcripts come from speech-to-text, so pronunciation cannot be judged and disfluency should be ignored. For the pictures (Questions 3-4), judge like a real rater: clear main features are enough, and never criticize a close color or clothing word, a natural guess, or small details left out. For Questions 5-11, judge each whole answer as heard once: a short answer that covers everything asked is a full answer, and small grammar slips, plain words, a missing closing line or unused time are not problems. Treat a word that only looks misheard by speech-to-text (live for leave, could get for cook, Mets for mats) as the right word. Do count wrong facts, unanswered parts, unfinished answers and reasons that are never explained. Questions 8-10 were about this information:\n${infoText(TX.set.info)}\n\n${lines}\n\nEstimate the TOEIC Speaking grade on the current scale (AH 200, AM 180-190, AL 160-170, IH 140-150, IM3 130, IM2 120, IM1 110, IL 90-100, NH 60-80, NM/NL 0-50; do not use the old Level 1-8 scale) and reply with JSON only, all text in short Korean (해요체), problems first, no praise:\n{"estimate":"IH (140~150점)","why":"근거 2-3문장","top":["가장 큰 문제 3개"],"per":[{"n":1,"note":"문항별 한 줄"}],"next":"다음 연습 한두 문장"}`;
   try {
     const r = await sample.json(prompt, { modelTier: "default" });
     if (!r || typeof r !== "object") throw { message: "답이 비어 있어요. 다시 눌러 주세요." };
